@@ -1,0 +1,14 @@
+# Ignore vs files
+.vs/
+
+# Ignore compiled files
+x64/Private/
+x64/Release/
+x64/Debug/
+Private/
+Release/
+Debug/
+
+# Ignore binary files
+*.dll
+*.sys
