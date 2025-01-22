@@ -2,19 +2,23 @@
 #include "interaction/windows.h"
 #include "memory/memoryi.h"
 #include "utility/utility.h"
+#include "sdk/sdk.h"
 
 struct ClassLookup {
-    uintptr_t* mValue;
+    void* mValue;
+    void* mStaticFields;
     uint64_t mHash;
 };
 
 ClassLookup lClasses[] = {
-    { &klBasePlayer, H( "BasePlayer" ) },
-    { &klScientistNPC, H( "ScientistNPC" ) },
-    { &klTunnelDweller, H( "TunnelDweller" ) },
-    { &klUnderwaterDweller, H( "UnderwaterDweller" ) },
-    { &klScarecrowNPC, H( "ScarecrowNPC" ) },
-    { &klGingerbreadNPC, H( "GingerbreadNPC" ) }
+    { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
+    { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
+    { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
+    { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
+    { &TunnelDweller::klass, nullptr, H( "TunnelDweller" ) },
+    { &UnderwaterDweller::klass, nullptr, H( "UnderwaterDweller" ) },
+    { &ScarecrowNPC::klass, nullptr, H( "ScarecrowNPC" ) },
+    { &GingerbreadNPC::klass, nullptr, H( "GingerbreadNPC" ) }
 };
 
 int lPopulateCount = 0;
@@ -48,7 +52,14 @@ bool PopulateClasses() {
             ClassLookup* lookup = &lClasses[ j ];
 
             if ( hash == lookup->mHash ) {
-                *lookup->mValue = klass;
+                if ( lookup->mValue ) {
+                    *( ( uintptr_t* )lookup->mValue ) = klass;
+                }
+
+                if ( lookup->mStaticFields ) {
+                    *( ( uintptr_t* )lookup->mStaticFields ) = ReadMemory<uintptr_t>( klass + 0xB8 );
+                }
+
                 lPopulateCount++;
                 continue;
             }
@@ -56,6 +67,69 @@ bool PopulateClasses() {
     }
 
     return lPopulateCount == _countof( lClasses );
+}
+
+void Collect() {
+    static utility::Timer entityTimer;
+    static utility::Timer playerTimer;
+
+    while ( true ) {
+        LI_FN( Sleep ).cached()( 1 );
+
+        if ( entityTimer.HasElapsed( 100 ) ) {
+            BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
+            if ( !clientEntities )
+                continue;
+
+            ListDictionary<uint64_t, BaseNetworkable*>* entityList = clientEntities->entityList;
+            if ( !entityList )
+                continue;
+
+            BufferList<BaseNetworkable*>* vals = entityList->vals;
+            if ( !vals )
+                continue;
+
+            Array<BaseNetworkable*>* buffer = vals->buffer;
+            if ( !buffer )
+                continue;
+
+            BaseNetworkable** entities = buffer->ReadAll( vals->count );
+            for ( int i = 0, n = vals->count; i < n; i++ ) {
+                BaseNetworkable* entity = entities[ i ];
+                if ( !entity )
+                    continue;
+
+                LOG( "%d\n", entity->prefabID );
+            }
+
+            crt::free( entities );
+        }
+
+        if ( playerTimer.HasElapsed( 50 ) ) {
+            ListDictionary<uint64_t, BasePlayer*>* visiblePlayerList = BasePlayer::static_fields->visiblePlayerList;
+            if ( !visiblePlayerList )
+                continue;
+
+            BufferList<BasePlayer*>* vals = visiblePlayerList->vals;
+            if ( !vals )
+                continue;
+
+            Array<BasePlayer*>* buffer = vals->buffer;
+            if ( !buffer )
+                continue;
+
+            BasePlayer** players = buffer->ReadAll( vals->count );
+            for ( int i = 0, n = vals->count; i < n; i++ ) {
+                BasePlayer* player = players[ i ];
+                if ( !player )
+                    continue;
+
+                LOG( "%llu\n", player->userID );
+            }
+
+            crt::free( players );
+        }
+    }
 }
 
 int main() {
@@ -76,6 +150,8 @@ int main() {
 
     if ( !PopulateClasses() ) 
         return 5;
+
+    Collect();
 
     return 0;
 }

@@ -170,6 +170,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="cheat\collection\collection.cpp" />
     <ClCompile Include="crt\math\math.cpp" />
     <ClCompile Include="crt\memory\memory.cpp" />
     <ClCompile Include="crt\string\string.cpp" />
@@ -183,6 +184,7 @@
     <ClCompile Include="memory\memoryi.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="cheat\collection\collection.h" />
     <ClInclude Include="crt\crt.h" />
     <ClInclude Include="crt\math\math.h" />
     <ClInclude Include="crt\memory\memory.h" />
@@ -200,6 +202,7 @@
     <ClInclude Include="global.h" />
     <ClInclude Include="common.h" />
     <ClInclude Include="interaction\windows.h" />
+    <ClInclude Include="math\vector.h" />
     <ClInclude Include="memory\memoryi.h" />
     <ClInclude Include="sdk\offsets.h" />
     <ClInclude Include="sdk\sdk.h" />

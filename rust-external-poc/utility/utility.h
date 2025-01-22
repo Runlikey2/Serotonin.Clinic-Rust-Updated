@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <intrin.h>
+#include <winnt.h>
 
 namespace utility {
 	class Mutex {
@@ -21,6 +22,42 @@ namespace utility {
 		}
 	private:
 		char* mLock;
+	};
+
+	typedef struct _KSYSTEM_TIME {
+		ULONG LowPart;
+		LONG High1Time;
+		LONG High2Time;
+	} KSYSTEM_TIME, *PK_SYSTEM_TIME;
+
+	typedef struct _KUSER_SHARED_DATA {
+		ULONG TickCountLowDeprecated;
+		ULONG TickCountMultiplier;
+		KSYSTEM_TIME InterruptTime;
+		KSYSTEM_TIME SystemTime;
+	} KUSER_SHARED_DATA, *PKUSER_SHARED_DATA;
+
+#define KUSER_SHARED_DATA_ADDRESS ( ( PKUSER_SHARED_DATA )0x7FFE0000 )
+
+	class Timer {
+	public:
+		Timer() :
+			mPreviousTime( GetTime() ) {}
+
+		bool HasElapsed( uint64_t ms ) {
+			if ( ( ( GetTime() - mPreviousTime ) / 10000 ) > ms ) {
+				mPreviousTime = GetTime();
+				return true;
+			}
+
+			return false;
+		}
+	private:
+		uint64_t GetTime() {
+			return ( ( uint64_t )KUSER_SHARED_DATA_ADDRESS->SystemTime.High1Time << 32 ) | KUSER_SHARED_DATA_ADDRESS->SystemTime.LowPart;
+		}
+
+		uint64_t mPreviousTime;
 	};
 
 	inline constexpr uint64_t Hash( const char* str ) {
