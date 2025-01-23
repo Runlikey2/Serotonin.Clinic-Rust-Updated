@@ -338,18 +338,19 @@ public:
 class Transform : public Component {
 public:
     Vector3 get_localPosition() {
-        TransformInternal transformInternal( m_CachedPtr );
-        return transformInternal.localPosition();
+        return TransformInternal( m_CachedPtr ).localPosition();
+    }
+
+    Vector3 get_localPositionFast() {
+        return ReadChain<Vector3>( m_CachedPtr, 0x30, 0x30, 0x8, 0x38, 0x90 );
     }
 
     Vector3 get_localScale() {
-        TransformInternal transformInternal( m_CachedPtr );
-        return transformInternal.localScale();
+        return TransformInternal( m_CachedPtr ).localScale();
     }
 
     Vector3 get_position() {
-        TransformInternal transformInternal( m_CachedPtr );
-        return transformInternal.position();
+        return TransformInternal( m_CachedPtr ).position();
     }
 };
 

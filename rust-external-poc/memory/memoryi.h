@@ -25,7 +25,7 @@ T ReadChain( uintptr_t address, Offsets... offsets ) {
 
     for ( int i = 0; i < _countof( pack ) - 1; i++ ) {
         if ( !current ) {
-            return ( T )0;
+            return T();
         }
 
         current = ReadMemory<uintptr_t>( current + pack[ i ] );
