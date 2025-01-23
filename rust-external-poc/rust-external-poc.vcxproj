@@ -180,7 +180,9 @@
     <ClCompile Include="include\imgui\imgui_draw.cpp" />
     <ClCompile Include="include\imgui\imgui_tables.cpp" />
     <ClCompile Include="include\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="interaction\windows.cpp" />
+    <ClCompile Include="interaction\crocus\crocus.cpp" />
+    <ClCompile Include="interaction\crocus\sdk\CoreSDK.cpp" />
+    <ClCompile Include="interaction\windows\windows.cpp" />
     <ClCompile Include="memory\memoryi.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -201,7 +203,13 @@
     <ClInclude Include="include\nanoprintf.h" />
     <ClInclude Include="global.h" />
     <ClInclude Include="common.h" />
+    <ClInclude Include="interaction\crocus\crocus.h" />
+    <ClInclude Include="interaction\crocus\sdk\CoreSDK.h" />
+    <ClInclude Include="interaction\crocus\sdk\SafeOSD.h" />
+    <ClInclude Include="interaction\crocus\sdk\String.h" />
+    <ClInclude Include="interaction\crocus\sdk\Watch.h" />
     <ClInclude Include="interaction\windows.h" />
+    <ClInclude Include="interaction\windows\windows.h" />
     <ClInclude Include="math\vector.h" />
     <ClInclude Include="memory\memoryi.h" />
     <ClInclude Include="sdk\offsets.h" />

@@ -1,12 +1,12 @@
 #include "windows.h"
-#include "../common.h"
+#include "../../common.h"
 
 #include <tlhelp32.h>
 #include <windows.h>
 
 HANDLE hProcess;
 
-uint32_t wini::GetProcessID( const char* name ) {
+uint32_t wini::GetProcessID( uint64_t hash ) {
     HANDLE snapshot = LI_FN( CreateToolhelp32Snapshot )( TH32CS_SNAPPROCESS, 0 );
     if ( snapshot == INVALID_HANDLE_VALUE ) 
         return 0;
@@ -17,7 +17,7 @@ uint32_t wini::GetProcessID( const char* name ) {
 
     if ( LI_FN( Process32First )( snapshot, &processEntry ) ) {
         do {
-            if ( !crt::strcmp( processEntry.szExeFile, name ) ) {
+            if ( utility::Hash( processEntry.szExeFile ) == hash ) {
                 LI_FN( CloseHandle )( snapshot );
                 return processEntry.th32ProcessID;
             }
@@ -29,7 +29,7 @@ uint32_t wini::GetProcessID( const char* name ) {
     return 0;
 }
 
-uintptr_t wini::GetModuleBaseAddress( uint32_t processID, const char* name ) {
+uintptr_t wini::GetModuleBaseAddress( uint32_t processID, uint64_t hash ) {
     HANDLE snapshot = LI_FN( CreateToolhelp32Snapshot )( TH32CS_SNAPMODULE, processID );
     if ( snapshot == INVALID_HANDLE_VALUE ) 
         return 0;
@@ -40,7 +40,7 @@ uintptr_t wini::GetModuleBaseAddress( uint32_t processID, const char* name ) {
 
     if ( LI_FN( Module32First )( snapshot, &moduleEntry ) ) {
         do {
-            if ( !crt::strcmp( moduleEntry.szModule, name ) ) {
+            if ( utility::Hash( moduleEntry.szModule ) == hash ) {
                 LI_FN( CloseHandle )( snapshot );
                 return ( uintptr_t )moduleEntry.modBaseAddr;
             }

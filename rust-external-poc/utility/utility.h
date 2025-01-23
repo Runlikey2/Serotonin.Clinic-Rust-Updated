@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include <intrin.h>
-#include <winnt.h>
+#include <windows.h>
 
 namespace utility {
 	class Mutex {

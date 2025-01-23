@@ -1,5 +1,6 @@
 #include "common.h"
-#include "interaction/windows.h"
+#include "interaction/windows/windows.h"
+#include "interaction/crocus/crocus.h"
 #include "memory/memoryi.h"
 #include "utility/utility.h"
 #include "sdk/sdk.h"
@@ -224,18 +225,18 @@ void Collect() {
 }
 
 int main() {
-    uint32_t processID = wini::GetProcessID( S( "RustClient.exe" ) );
+    uint32_t processID = wini::GetProcessID( H( "RustClient.exe" ) );
     if ( !processID ) 
         return 1;
 
-    if ( !wini::Initialize( processID ) ) 
+    if ( !crocus::Initialize( processID ) ) 
         return 2;
 
-    hGameAssembly = wini::GetModuleBaseAddress( processID, S( "GameAssembly.dll" ) );
+    hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
     if ( !hGameAssembly ) 
         return 3;
 
-    hUnityPlayer = wini::GetModuleBaseAddress( processID, S( "UnityPlayer.dll" ) );
+    hUnityPlayer = crocus::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
     if ( !hUnityPlayer ) 
         return 4;
 
