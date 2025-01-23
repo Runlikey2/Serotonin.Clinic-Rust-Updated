@@ -43,7 +43,7 @@ namespace utility {
 	class Timer {
 	public:
 		Timer() :
-			mPreviousTime( 0ull ) {}
+			mPreviousTime( GetTime() ) {}
 
 		bool HasElapsed( uint64_t ms ) {
 			if ( ( ( GetTime() - mPreviousTime ) / 10000 ) > ms ) {
@@ -52,6 +52,10 @@ namespace utility {
 			}
 
 			return false;
+		}
+
+		uint64_t GetElapsed() {
+			return ( GetTime() - mPreviousTime ) / 10000;
 		}
 
 	private:
