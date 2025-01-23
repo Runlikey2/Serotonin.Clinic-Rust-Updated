@@ -203,7 +203,8 @@ class BaseNetworkable;
 
 class Object {
 public:
-
+    WRAP_PLACEMENT( uintptr_t, il2cpp_class, 0x0 );
+    WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
 };
 
 class GameObject : public Object {
@@ -211,17 +212,148 @@ public:
     
 };
 
-class Component {
+class Component : public Object {
 public:
-
+    Transform* get_transform() {
+        return ReadChain<Transform*>( m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
+    }
 };
 
-class Transform {
-public:
+class TransformInternal {
+private:
+    struct TransformAccess {
+        uintptr_t mHierarchyAddress;
+        int mIndex;
+    };
 
+    struct TransformData {
+        uintptr_t mLocalTransforms;
+        uintptr_t mParentIndices;
+    };
+
+    class trsX {
+    public:
+        Vector3 t;
+    private:
+        char _[ 4 ];
+    public:
+        Vector4 q;
+        Vector3 s;
+    private:
+        char __[ 4 ];
+    };
+
+    template <typename T>
+    class ResizableBuffer {
+    public:
+        T* mBuffer;
+        int mCapacity;
+
+        ResizableBuffer() : mBuffer( nullptr ), mCapacity( 100 ) {
+            mBuffer = new T[ mCapacity ];
+        }
+
+        void UpdateBuffer( uintptr_t address, int capacity ) {
+            if ( capacity > mCapacity ) {
+                if ( mBuffer ) {
+                    delete[] mBuffer;
+                }
+
+                mBuffer = new T[ capacity ];
+                mCapacity = capacity;
+            }
+
+            ReadMemory( address, mBuffer, sizeof( T ) * capacity );
+        }
+
+        T& operator[]( int index ) {
+            return mBuffer[ index ];
+        }
+    };
+
+    struct ThreadInfo {
+        ResizableBuffer<trsX> mtrsBuffer;
+        ResizableBuffer<int> mParentIndicesBuffer;
+    };
+
+    static inline utility::ThreadLocalStorage<ThreadInfo, 2> mTls;
+
+    ThreadInfo* mThreadSpecific;
+    TransformAccess mTransformAccess;
+    TransformData mTransformData;
+
+    void UpdateTrsXBuffer() {
+        mThreadSpecific->mtrsBuffer.UpdateBuffer( 
+            mTransformData.mLocalTransforms, ( mTransformAccess.mIndex * 2 ) + sizeof( trsX ) );
+    }
+
+    void UpdateParentIndicesBuffer() {
+        mThreadSpecific->mParentIndicesBuffer.UpdateBuffer( 
+            mTransformData.mParentIndices, ( mTransformAccess.mIndex * 2 ) + sizeof( int ) );
+    }
+
+public:
+    TransformInternal( uintptr_t address ) : mThreadSpecific( mTls.Get() ) {
+        mTransformAccess = ReadMemory<TransformAccess>( address + 0x38 );
+        mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
+    }
+
+    Vector3 localPosition() {
+        return ReadMemory<trsX>( 
+            mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).t;
+    }
+
+    Vector3 localScale() {
+        return ReadMemory<trsX>(
+            mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).s;
+    }
+
+    Vector4 localRotation() {
+        return ReadMemory<trsX>( 
+            mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).q;
+    }
+
+    Vector3 position() {
+        UpdateTrsXBuffer();
+        UpdateParentIndicesBuffer();
+
+        Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
+        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
+
+        int iterations = 0;
+        while ( index >= 0 && iterations++ < 256 ) {
+            auto& parent = mThreadSpecific->mtrsBuffer[ index ];
+
+            worldPosition = parent.q * worldPosition;
+            worldPosition = worldPosition * parent.s;
+            worldPosition = worldPosition + parent.t;
+
+            index = mThreadSpecific->mParentIndicesBuffer[ index ];
+        }
+
+        return worldPosition;
+    }
 };
 
-class BaseNetworkable {
+class Transform : public Component {
+public:
+    Vector3 get_localPosition() {
+        TransformInternal transformInternal( m_CachedPtr );
+        return transformInternal.localPosition();
+    }
+
+    Vector3 get_localScale() {
+        TransformInternal transformInternal( m_CachedPtr );
+        return transformInternal.localScale();
+    }
+
+    Vector3 get_position() {
+        TransformInternal transformInternal( m_CachedPtr );
+        return transformInternal.position();
+    }
+};
+
+class BaseNetworkable : public Component {
 public:
     template <typename T>
     class EncryptedValue {
@@ -271,7 +403,7 @@ public:
         WRAP_PLACEMENT_HIDDEN_VALUE( EntityRealm*, clientEntities, Offsets::BaseNetworkable_Static::clientEntities );
     };
 
-    WRAP_PLACEMENT( int, prefabID, Offsets::BaseNetworkable::prefabID );
+    WRAP_PLACEMENT( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID );
     WRAP_PLACEMENT( int, net, Offsets::BaseNetworkable::net );
     WRAP_PLACEMENT( int, parentEntity, Offsets::BaseNetworkable::parentEntity );
     WRAP_PLACEMENT( int, children, Offsets::BaseNetworkable::children );
@@ -279,12 +411,12 @@ public:
     static inline StaticFields* static_fields;
 };
 
-class BaseEntity {
+class BaseEntity : public BaseNetworkable {
 public:
 
 };
 
-class BasePlayer {
+class BasePlayer : public BaseEntity {
 public:
     template <typename T>
     class EncryptedValue {

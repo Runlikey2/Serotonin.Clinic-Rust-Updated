@@ -20,6 +20,7 @@ namespace utility {
 		~Mutex() {
 			*mLock = false;
 		}
+
 	private:
 		char* mLock;
 	};
@@ -42,7 +43,7 @@ namespace utility {
 	class Timer {
 	public:
 		Timer() :
-			mPreviousTime( GetTime() ) {}
+			mPreviousTime( 0ull ) {}
 
 		bool HasElapsed( uint64_t ms ) {
 			if ( ( ( GetTime() - mPreviousTime ) / 10000 ) > ms ) {
@@ -52,12 +53,44 @@ namespace utility {
 
 			return false;
 		}
+
 	private:
 		uint64_t GetTime() {
 			return ( ( uint64_t )KUSER_SHARED_DATA_ADDRESS->SystemTime.High1Time << 32 ) | KUSER_SHARED_DATA_ADDRESS->SystemTime.LowPart;
 		}
 
 		uint64_t mPreviousTime;
+	};
+
+#define THREAD_ID *( uint32_t* )( __readgsqword( 0x30 ) + 0x48 )
+
+	template <typename T, int N>
+	class ThreadLocalStorage {
+	public:
+		T* Get() {
+			for ( int i = 0; i < N; i++ ) {
+				if ( mThreadIDs[ i ] == THREAD_ID ) {
+					return &mBuffer[ i ];
+				}
+			}
+
+			Mutex mutex( &mLock );
+
+			for ( int j = 0; j < N; j++ ) {
+				if ( mThreadIDs[ j ] == 0 ) {
+					mThreadIDs[ j ] = THREAD_ID;
+					mBuffer[ j ] = T();
+					return &mBuffer[ j ];
+				}
+			}
+
+			return nullptr;
+		}
+
+	private:
+		T mBuffer[ N ];
+		uint32_t mThreadIDs[ N ];
+		char mLock;
 	};
 
 	inline constexpr uint64_t Hash( const char* str ) {

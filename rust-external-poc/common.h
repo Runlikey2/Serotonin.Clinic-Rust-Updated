@@ -11,6 +11,7 @@
 
 #include "global.h"
 #include "crt/crt.h"
+#include "include/imgui/imgui.h"
 #include "include/lazy_importer.h"
 
 #include <windows.h>

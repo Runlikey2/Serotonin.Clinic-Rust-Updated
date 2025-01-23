@@ -76,7 +76,9 @@ void Collect() {
     while ( true ) {
         LI_FN( Sleep ).cached()( 1 );
 
-        if ( entityTimer.HasElapsed( 100 ) ) {
+        ImVector<BaseNetworkable*> collectables;
+
+        if ( entityTimer.HasElapsed( 50000 ) ) {
             BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
             if ( !clientEntities )
                 continue;
@@ -99,7 +101,90 @@ void Collect() {
                 if ( !entity )
                     continue;
 
-                LOG( "%d\n", entity->prefabID );
+                switch ( entity->prefabID ) {
+                    case 4124824587: case 266547145: 
+                    case 723721358: case 960501790: {
+                        //LOG( "%p\n", entity->get_transform() );
+                        //Vector3 position = entity->get_transform()->get_localScale();
+                        //LOG( "%.2f %.2f %.2f\n", position.x, position.y, position.z );
+                        //collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 3774647716: case 4225479497: 
+                    case 3345228353: case 3327726152: {
+                        // Metal Ore
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 3058967796: case 1227527004: 
+                    case 2204178116: case 152562243: {
+                        // Sulfur Ore
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 2891219449: {
+                        // Wood Pile
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 3006540952: {
+                        // Hemp
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 2697239269: case 178882626: {
+                        // Mushroom
+                        collectables.push_back( entity );
+                        break;
+                    }
+                 
+                    case 2251957318: {
+                        // Pumpkin
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 3019211920: {
+                        // Corn
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 726972295: {
+                        // Potato
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 2422310333: case 672070572: {
+                        // Stone
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 4060169083: case 3781241805: {
+                        // Metal
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 2972237931: case 1753158463: {
+                        // Sulfur
+                        collectables.push_back( entity );
+                        break;
+                    }
+
+                    case 2107058515: case 3406326145: {
+                        // Wood
+                        collectables.push_back( entity );
+                        break;
+                    }
+                }
             }
 
             crt::free( entities );
@@ -124,7 +209,13 @@ void Collect() {
                 if ( !player )
                     continue;
 
-                LOG( "%llu\n", player->userID );
+                if ( player->il2cpp_class == ScientistNPC::klass ) {
+                    Transform* transform = player->get_transform();
+                    if ( transform ) {
+                        Vector3 position = transform->get_position();
+                        LOG( "ScientistNPC: %.2f %.2f %.2f\n", position.x, position.y, position.z );
+                    }
+                }
             }
 
             crt::free( players );
