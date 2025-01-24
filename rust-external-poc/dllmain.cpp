@@ -14,6 +14,7 @@ struct ClassLookup {
 ClassLookup lClasses[] = {
     { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
     { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
+    { nullptr, &MainCamera::static_fields, H( "MainCamera") },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
     { &TunnelDweller::klass, nullptr, H( "TunnelDweller" ) },

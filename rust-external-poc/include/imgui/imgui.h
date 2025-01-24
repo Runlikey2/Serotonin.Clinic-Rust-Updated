@@ -2109,6 +2109,9 @@ struct ImVector
     inline bool         find_erase(const T& v)              { const T* it = find(v); if (it < Data + Size) { erase(it); return true; } return false; }
     inline bool         find_erase_unsorted(const T& v)     { const T* it = find(v); if (it < Data + Size) { erase_unsorted(it); return true; } return false; }
     inline int          index_from_ptr(const T* it) const   { IM_ASSERT(it >= Data && it < Data + Size); const ptrdiff_t off = it - Data; return (int)off; }
+
+    template <typename... Args>
+    inline T& emplace_back( Args&&... args ) { if ( Size == Capacity ) reserve( _grow_capacity( Size + 1 ) ); return *new ( &Data[ Size++ ] ) T( std::forward<Args>( args )... ); }
 };
 IM_MSVC_RUNTIME_CHECKS_RESTORE
 

@@ -115,45 +115,12 @@ struct Rect {
 struct Matrix4x4 {
     union {
         struct {
-            float m00, m10, m20, m30;
-            float m01, m11, m21, m31;
-            float m02, m12, m22, m32;
-            float m03, m13, m23, m33;
-        };
-
-        struct {
-            Vector4 column0;
-            Vector4 column1;
-            Vector4 column2;
-            Vector4 column3;
-        };
+            float _11, _12, _13, _14;
+            float _21, _22, _23, _24;
+            float _31, _32, _33, _34;
+            float _41, _42, _43, _44;
+        }; float m[ 4 ][ 4 ];
     };
-
-    Matrix4x4() :
-        column0( Vector4() ), column1( Vector4() ), column2( Vector4() ), column3( Vector4() ) {};
-
-    Matrix4x4( Vector4 _column0, Vector4 _column1, Vector4 _column2, Vector4 _column3 ) : 
-        column0( _column0 ), column1( _column1 ), column2( _column2 ), column3( _column3 ) {};
-
-    static Matrix4x4* get_identity() {
-        static Matrix4x4 identity = Matrix4x4(
-            { 1.f, 0.f, 0.f, 0.f },
-            { 0.f, 1.f, 0.f, 0.f },
-            { 0.f, 0.f, 1.f, 0.f },
-            { 0.f, 0.f, 0.f, 1.f }
-        );
-
-        return &identity;
-    }
-
-    static Matrix4x4 Translate( Vector3 vector ) {
-        return Matrix4x4(
-            { 1.f, 0.f, 0.f, 0.f },
-            { 0.f, 1.f, 0.f, 0.f },
-            { 0.f, 0.f, 1.f, 0.f },
-            { vector.x, vector.y, vector.z, 1.f }
-        );
-    }
 };
 
 template <typename T>
@@ -417,7 +384,14 @@ public:
 
 };
 
-class BasePlayer : public BaseEntity {
+class BaseCombatEntity : public BaseEntity {
+public:
+    WRAP_PLACEMENT( int, lifestate, Offsets::BaseCombatEntity::lifestate );
+    WRAP_PLACEMENT( float, _health, Offsets::BaseCombatEntity::_health );
+    WRAP_PLACEMENT( float, _maxHealth, Offsets::BaseCombatEntity::_maxHealth );
+};
+
+class BasePlayer : public BaseCombatEntity {
 public:
     template <typename T>
     class EncryptedValue {
@@ -499,3 +473,18 @@ public:
     static inline uintptr_t klass;
 };
 
+class Camera : public Component {
+public:
+
+};
+
+class MainCamera {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( Camera*, mainCamera, Offsets::MainCamera::mainCamera );
+        WRAP_PLACEMENT( Transform*, mainCameraTransform, Offsets::MainCamera::mainCameraTransform );
+    };
+
+    static inline StaticFields* static_fields;
+};

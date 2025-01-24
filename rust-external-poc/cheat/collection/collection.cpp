@@ -15,7 +15,7 @@ void tCollect() {
     while ( true ) {
         LI_FN( Sleep ).cached()( 1 );
 
-        if ( tEntities.HasElapsed( 250 ) ) {
+        if ( tEntities.HasElapsed( 100 ) ) {
             BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
             if ( !clientEntities )
                 continue;
@@ -46,112 +46,98 @@ void tCollect() {
                     continue;
 
                 switch ( entity->prefabID ) {
-                    // Stone Ore
-                    case 4124824587: case 266547145:
-                    case 723721358: case 960501790: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Resource::stone_ore: case Resource::stone_ore_sand:
+                    case Resource::stone_ore_snow: case Resource::stone_ore_radtown: {
+                        msg->mEntities.mResources.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Metal Ore
-                    case 3774647716: case 4225479497:
-                    case 3345228353: case 3327726152: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Resource::metal_ore: case Resource::metal_ore_sand:
+                    case Resource::metal_ore_snow: case Resource::metal_ore_radtown: {
+                        msg->mEntities.mResources.emplace_back(
+                            entity->get_transform()->get_localPositionFast() );
+
+                        break;
+                    }
+                                 
+                    case Resource::sulfur_ore: case Resource::sulfur_ore_sand:
+                    case Resource::sulfur_ore_snow: case Resource::sulfur_ore_radtown: {
+                        msg->mEntities.mResources.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Sulfur Ore
-                    case 3058967796: case 1227527004:
-                    case 2204178116: case 152562243: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Resource::wood_pile: {
+                        msg->mEntities.mResources.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Wood Pile
-                    case 2891219449: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::hemp: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Hemp
-                    case 3006540952: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::mushroom_cluster_5: case Collectable::mushroom_cluster_6: {
+                        msg->mEntities.mCollectables.emplace_back(
+                            entity->get_transform()->get_localPositionFast() );
+                        break;
+                    }
+
+                    case Collectable::pumpkin: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Mushroom
-                    case 2697239269: case 178882626: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::corn: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Pumpkin
-                    case 2251957318: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::potato: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Corn
-                    case 3019211920: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::stone: case Collectable::halloween_stone: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Potato
-                    case 726972295: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::metal: case Collectable::halloween_metal: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Stone
-                    case 2422310333: case 672070572: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::sulfur: case Collectable::halloween_sulfur: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
                     }
 
-                    // Metal
-                    case 4060169083: case 3781241805: {
-                        msg->mEntities.mCollectables.push_back(
+                    case Collectable::wood: case Collectable::halloween_wood: {
+                        msg->mEntities.mCollectables.emplace_back(
                             entity->get_transform()->get_localPositionFast() );
 
                         break;
-                    }
-
-                    // Sulfur
-                    case 2972237931: case 1753158463: {
-                        msg->mEntities.mCollectables.push_back(
-                            entity->get_transform()->get_localPositionFast() );
-
-                        break;
-                    }
-
-                    // Wood
-                    case 2107058515: case 3406326145: {
-                        msg->mEntities.mCollectables.push_back(
-                            entity->get_transform()->get_localPositionFast() );
-
-                        break;
-                    }
+                    }         
                 }
             }
 
@@ -178,6 +164,9 @@ void tCollect() {
                 continue;
 
             BasePlayer** players = buffer->ReadAll( vals->count );
+            if ( !players )
+                continue;
+
             for ( int i = 0, n = vals->count; i < n; i++ ) {
                 BasePlayer* player = players[ i ];
                 if ( !player )

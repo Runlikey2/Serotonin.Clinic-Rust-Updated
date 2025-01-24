@@ -53,6 +53,14 @@ struct Vector3 {
 	Vector3 operator/( Vector3 value ) {
 		return Vector3( this->x / value.x, this->y / value.y, this->z / value.z );
 	}
+
+	float Dot( Vector3 value ) {
+		return ( this->x * value.x + this->y * value.y + this->z * value.z );
+	}
+
+	static float Dot( Vector3 lhs, Vector3 rhs ) {
+		return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+	}
 };
 
 struct Vector4 {
