@@ -45,24 +45,30 @@ enum Collectable : uint32_t {
     diesel = 1388355532
 };
 
+enum Loot : uint32_t {
+    crate_normal = 2857304752
+};
+
 struct Entity {
     Vector3 mPosition;
+    Transform* mTransform;
+    bool mParented;
 
-    Entity( Vector3 position ) :
-        mPosition( position ) {};
+    Entity( Vector3 position, Transform* transform, bool parented ) :
+        mPosition( position ), mTransform( transform ), mParented( parented ) {};
 };
 
 struct HEntity : public Entity {
     float mHealth;
 
-    HEntity( Vector3 position, float health ) :
-        Entity( position ), mHealth( health ) {};
+    HEntity( Vector3 position, Transform* transform, bool parented, float health ) :
+        Entity( position, transform, parented ), mHealth( health ) {};
 };
 
 struct Entities {
     ImVector<Entity> mResources;
     ImVector<Entity> mCollectables;
-
+    ImVector<Entity> mLoot;
 
     ImVector<HEntity> mAnimals;
     ImVector<HEntity> mVehicles;

@@ -9,6 +9,21 @@ struct CollectionContext {
 
 static CollectionContext lContext;
 
+void CacheEntity( ImVector<Entity>& list, BaseNetworkable* entity ) {
+    uintptr_t cachedPtr = 0;
+    BaseEntity* parentEntity = nullptr;
+
+    if ( ReadMemoryMulti<uintptr_t, BaseEntity*>( ( uintptr_t )entity, { { Offsets::Object::m_CachedPtr, &cachedPtr }, { Offsets::BaseNetworkable::parentEntity, &parentEntity } } ) ) {
+        Transform* transform = parentEntity->get_transform( cachedPtr );
+        if ( !transform ) {
+            return;
+        }
+
+        bool parented = parentEntity != nullptr;
+        list.emplace_back( parented ? transform->get_position() : transform->get_localPositionFast(), transform, parented );
+    }
+}
+
 void tCollect() {
     static utility::Timer tEntities, tPlayers;
 
@@ -48,96 +63,76 @@ void tCollect() {
                 switch ( entity->prefabID ) {
                     case Resource::stone_ore: case Resource::stone_ore_sand:
                     case Resource::stone_ore_snow: case Resource::stone_ore_radtown: {
-                        msg->mEntities.mResources.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mResources, entity );
                         break;
                     }
 
                     case Resource::metal_ore: case Resource::metal_ore_sand:
                     case Resource::metal_ore_snow: case Resource::metal_ore_radtown: {
-                        msg->mEntities.mResources.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mResources, entity );
                         break;
                     }
                                  
                     case Resource::sulfur_ore: case Resource::sulfur_ore_sand:
                     case Resource::sulfur_ore_snow: case Resource::sulfur_ore_radtown: {
-                        msg->mEntities.mResources.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mResources, entity );
                         break;
                     }
 
                     case Resource::wood_pile: {
-                        msg->mEntities.mResources.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mResources, entity );
                         break;
                     }
 
                     case Collectable::hemp: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::mushroom_cluster_5: case Collectable::mushroom_cluster_6: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::pumpkin: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::corn: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::potato: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::stone: case Collectable::halloween_stone: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::metal: case Collectable::halloween_metal: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::sulfur: case Collectable::halloween_sulfur: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::wood: case Collectable::halloween_wood: {
-                        msg->mEntities.mCollectables.emplace_back(
-                            entity->get_transform()->get_localPositionFast() );
-
+                        CacheEntity( msg->mEntities.mCollectables, entity );
                         break;
-                    }         
+                    }     
+
+                    case Loot::crate_normal: {
+                        CacheEntity( msg->mEntities.mLoot, entity );
+                        break;
+                    }
                 }
             }
 
@@ -146,8 +141,14 @@ void tCollect() {
             crt::free( entities );
         }
 
-        else {
+        else if ( lContext.mSentMessage ) {
+            Entities* sentEntities = &lContext.mSentMessage->mEntities;
 
+            for ( Entity& loot : sentEntities->mLoot ) {
+                if ( loot.mParented ) {
+                    loot.mPosition = loot.mTransform->get_position();
+                }
+            }
         }
 
         if ( tPlayers.HasElapsed( 50 ) ) {

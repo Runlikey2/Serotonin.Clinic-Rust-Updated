@@ -167,6 +167,7 @@ class GameObject;
 class Component;
 class Transform;
 class BaseNetworkable;
+class BaseEntity;
 
 class Object {
 public:
@@ -183,6 +184,10 @@ class Component : public Object {
 public:
     Transform* get_transform() {
         return ReadChain<Transform*>( m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
+    }
+
+    Transform* get_transform( uintptr_t cachedPtr ) {
+        return ReadChain<Transform*>( cachedPtr, 0x30, 0x30, 0x8, 0x28 );
     }
 };
 
@@ -373,7 +378,7 @@ public:
 
     WRAP_PLACEMENT( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID );
     WRAP_PLACEMENT( int, net, Offsets::BaseNetworkable::net );
-    WRAP_PLACEMENT( int, parentEntity, Offsets::BaseNetworkable::parentEntity );
+    WRAP_PLACEMENT( BaseEntity*, parentEntity, Offsets::BaseNetworkable::parentEntity );
     WRAP_PLACEMENT( int, children, Offsets::BaseNetworkable::children );
 
     static inline StaticFields* static_fields;

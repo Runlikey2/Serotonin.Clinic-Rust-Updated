@@ -89,16 +89,14 @@ struct Vector4 {
 		return Vector4( this->x / value.x, this->y / value.y, this->z / value.z, this->w / value.w );
 	}
 
-	inline Vector4 operator*( const Vector4& rhs ) const
-	{
-		return {
-			w * rhs.x + x * rhs.w + y * rhs.z - z * rhs.y,
-			w * rhs.y + y * rhs.w + z * rhs.x - x * rhs.z,
-			w * rhs.z + z * rhs.w + x * rhs.y - y * rhs.x,
-			w * rhs.w - x * rhs.x - y * rhs.y - z * rhs.z
-		};
+	Vector4 operator*( const Vector4& value ) {
+		return Vector4(
+			w * value.x + x * value.w + y * value.z - z * value.y,
+			w * value.y + y * value.w + z * value.x - x * value.z,
+			w * value.z + z * value.w + x * value.y - y * value.x,
+			w * value.w - x * value.x - y * value.y - z * value.z
+		);
 	}
-
 
 	Vector3 operator*( Vector3 value ) {
 		float x = this->x * 2.f;
