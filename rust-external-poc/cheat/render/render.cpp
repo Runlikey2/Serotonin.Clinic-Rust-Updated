@@ -54,7 +54,7 @@ void tRender() {
             for ( Entity& resource : lContext.mMessage->mEntities.mLoot ) {
                 Vector2 screen;
                 if ( WorldToScreen( &resource.mPosition, &screen ) ) {
-                    SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::Green, L"Military Crate" );
+                    SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::Green, rEntities.Get ( resource.mID )->mWideName );
                 }
             }
         }

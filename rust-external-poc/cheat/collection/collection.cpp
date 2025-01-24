@@ -9,8 +9,9 @@ struct CollectionContext {
 
 static CollectionContext lContext;
 
-void CacheEntity( ImVector<Entity>& list, BaseNetworkable* entity ) {
+void CacheEntity( int id, ImVector<Entity>& list, BaseNetworkable* entity ) {
     uintptr_t cachedPtr = 0;
+
     BaseEntity* parentEntity = nullptr;
 
     if ( ReadMemoryMulti<uintptr_t, BaseEntity*>( ( uintptr_t )entity, { { Offsets::Object::m_CachedPtr, &cachedPtr }, { Offsets::BaseNetworkable::parentEntity, &parentEntity } } ) ) {
@@ -20,11 +21,12 @@ void CacheEntity( ImVector<Entity>& list, BaseNetworkable* entity ) {
         }
 
         bool parented = parentEntity != nullptr;
-        list.emplace_back( parented ? transform->get_position() : transform->get_localPositionFast(), transform, parented );
+        list.emplace_back( id, parented ? transform->get_position() : transform->get_localPositionFast(), transform, parented );
     }
 }
 
 void tCollect() {
+    new( &rEntities ) EntityRegistry();
     static utility::Timer tEntities, tPlayers;
 
     while ( true ) {
@@ -63,74 +65,74 @@ void tCollect() {
                 switch ( entity->prefabID ) {
                     case Resource::stone_ore: case Resource::stone_ore_sand:
                     case Resource::stone_ore_snow: case Resource::stone_ore_radtown: {
-                        CacheEntity( msg->mEntities.mResources, entity );
+                        CacheEntity( EntityRegistry::STONE_ORE, msg->mEntities.mResources, entity );
                         break;
                     }
 
                     case Resource::metal_ore: case Resource::metal_ore_sand:
                     case Resource::metal_ore_snow: case Resource::metal_ore_radtown: {
-                        CacheEntity( msg->mEntities.mResources, entity );
+                        CacheEntity( EntityRegistry::METAL_ORE, msg->mEntities.mResources, entity );
                         break;
                     }
                                  
                     case Resource::sulfur_ore: case Resource::sulfur_ore_sand:
                     case Resource::sulfur_ore_snow: case Resource::sulfur_ore_radtown: {
-                        CacheEntity( msg->mEntities.mResources, entity );
+                        CacheEntity( EntityRegistry::SULFUR_ORE, msg->mEntities.mResources, entity );
                         break;
                     }
 
                     case Resource::wood_pile: {
-                        CacheEntity( msg->mEntities.mResources, entity );
+                        CacheEntity( EntityRegistry::WOOD_PILE, msg->mEntities.mResources, entity );
                         break;
                     }
 
                     case Collectable::hemp: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::HEMP, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::mushroom_cluster_5: case Collectable::mushroom_cluster_6: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::MUSHROOM, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::pumpkin: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::PUMPKIN, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::corn: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::CORN, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::potato: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::POTATO, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::stone: case Collectable::halloween_stone: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::STONE, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::metal: case Collectable::halloween_metal: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::METAL, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::sulfur: case Collectable::halloween_sulfur: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::SULFUR, msg->mEntities.mCollectables, entity );
                         break;
                     }
 
                     case Collectable::wood: case Collectable::halloween_wood: {
-                        CacheEntity( msg->mEntities.mCollectables, entity );
+                        CacheEntity( EntityRegistry::WOOD, msg->mEntities.mCollectables, entity );
                         break;
                     }     
 
                     case Loot::crate_normal: {
-                        CacheEntity( msg->mEntities.mLoot, entity );
+                        CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mEntities.mLoot, entity );
                         break;
                     }
                 }

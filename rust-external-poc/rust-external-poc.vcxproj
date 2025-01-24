@@ -187,9 +187,12 @@
     <ClCompile Include="memory\memoryi.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="cheat\prefab.h" />
+    <ClInclude Include="cheat\registry.h" />
     <ClInclude Include="cheat\render\render.h" />
     <ClInclude Include="cheat\structs.h" />
     <ClInclude Include="cheat\collection\collection.h" />
+    <ClInclude Include="config\config.h" />
     <ClInclude Include="crt\crt.h" />
     <ClInclude Include="crt\math\math.h" />
     <ClInclude Include="crt\memory\memory.h" />

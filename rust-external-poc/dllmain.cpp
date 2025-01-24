@@ -76,19 +76,23 @@ int main() {
     if ( !processID ) 
         return 1;
 
-    if ( !wini::Initialize( processID ) )
+    hWindow = ( uintptr_t )FindWindowA( S( "UnityWndClass" ), S( "Rust" ) );
+    if ( hWindow == ( uintptr_t )-1 )
         return 2;
+
+    if ( !wini::Initialize( processID ) )
+        return 3;
 
     hGameAssembly = wini::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
     if ( !hGameAssembly ) 
-        return 3;
+        return 4;
 
     hUnityPlayer = wini::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
     if ( !hUnityPlayer ) 
-        return 4;
+        return 5;
 
     if ( !PopulateClasses() ) 
-        return 5;
+        return 6;
 
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tCollect, NULL, NULL, NULL );
 
