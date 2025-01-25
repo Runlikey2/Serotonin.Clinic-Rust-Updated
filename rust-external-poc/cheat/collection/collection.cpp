@@ -11,17 +11,43 @@ static CollectionContext lContext;
 
 void CacheEntity( int id, ImVector<Entity>& list, BaseNetworkable* entity ) {
     uintptr_t cachedPtr = 0;
-
     BaseEntity* parentEntity = nullptr;
 
-    if ( ReadMemoryMulti<uintptr_t, BaseEntity*>( ( uintptr_t )entity, { { Offsets::Object::m_CachedPtr, &cachedPtr }, { Offsets::BaseNetworkable::parentEntity, &parentEntity } } ) ) {
+    bool read = ReadMemoryMulti<uintptr_t, BaseEntity*>( ( uintptr_t )entity, {
+        { Offsets::Object::m_CachedPtr, &cachedPtr },
+        { Offsets::BaseNetworkable::parentEntity, &parentEntity }
+     } );
+
+    if ( read ) {
         Transform* transform = parentEntity->get_transform( cachedPtr );
-        if ( !transform ) {
+        if ( !transform ) 
             return;
-        }
 
         bool parented = parentEntity != nullptr;
         list.emplace_back( id, parented ? transform->get_position() : transform->get_localPositionFast(), transform, parented );
+    }
+}
+
+void CacheHEntity( int id, ImVector<HEntity>& list, BaseNetworkable* entity ) {
+    uintptr_t cachedPtr = 0;
+    BaseEntity* parentEntity = nullptr;
+    int lifestate = 0;
+    float health = 0.f;
+
+    bool read = ReadMemoryMulti<uintptr_t, BaseEntity*, int, float>( ( uintptr_t )entity, {
+        { Offsets::Object::m_CachedPtr, &cachedPtr },
+        { Offsets::BaseNetworkable::parentEntity, &parentEntity },
+        { Offsets::BaseCombatEntity::lifestate, &lifestate },
+        { Offsets::BaseCombatEntity::_health, &health }
+    } );
+
+    if ( read ) {
+        Transform* transform = parentEntity->get_transform( cachedPtr );
+        if ( !transform ) 
+            return;
+
+        bool parented = parentEntity != nullptr;
+        list.emplace_back( id, parented ? transform->get_position() : transform->get_localPositionFast(), transform, parented, lifestate, health );
     }
 }
 
@@ -74,7 +100,7 @@ void tCollect() {
                         CacheEntity( EntityRegistry::METAL_ORE, msg->mEntities.mResources, entity );
                         break;
                     }
-                                 
+
                     case Resource::sulfur_ore: case Resource::sulfur_ore_sand:
                     case Resource::sulfur_ore_snow: case Resource::sulfur_ore_radtown: {
                         CacheEntity( EntityRegistry::SULFUR_ORE, msg->mEntities.mResources, entity );
@@ -130,6 +156,100 @@ void tCollect() {
                         CacheEntity( EntityRegistry::WOOD, msg->mEntities.mCollectables, entity );
                         break;
                     }     
+                    case Vehicle::rowboat: {
+                        CacheHEntity( EntityRegistry::ROWBOAT, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::rhib: {
+                        CacheHEntity( EntityRegistry::RHIB, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::minicopter: {
+                        CacheHEntity( EntityRegistry::MINICOPTER, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::scrap_transport_helicopter: {
+                        CacheHEntity( EntityRegistry::SCRAP_HELICOPTER, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::attack_helicopter: {
+                        CacheHEntity( EntityRegistry::ATTACK_HELICOPTER, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::tugboat: {
+                        CacheHEntity( EntityRegistry::TUGBOAT, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::submarine_solo: case Vehicle::submarine_duo: {
+                        CacheHEntity( EntityRegistry::SUBMARINE, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::hot_air_balloon: {
+                        CacheHEntity( EntityRegistry::HOT_AIR_BALLOON, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::diver_propulsion_vehicle: {
+                        CacheHEntity( EntityRegistry::DIVER_PROPULSION_VEHICLE, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::patrol_helicopter: {
+                        CacheHEntity( EntityRegistry::PATROL_HELICOPTER, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Vehicle::bradley: {
+                        CacheHEntity( EntityRegistry::BRADLEY, msg->mEntities.mVehicles, entity );
+                        break;
+                    }
+
+                    case Animal::bear: {
+                        CacheHEntity( EntityRegistry::BEAR, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::polar_bear: {
+                        CacheHEntity( EntityRegistry::POLAR_BEAR, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::boar: {
+                        CacheHEntity( EntityRegistry::BOAR, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::chicken: {
+                        CacheHEntity( EntityRegistry::CHICKEN, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::horse: {
+                        CacheHEntity( EntityRegistry::HORSE, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::stag: {
+                        CacheHEntity( EntityRegistry::STAG, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::wolf: {
+                        CacheHEntity( EntityRegistry::WOLF, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
+
+                    case Animal::shark: {
+                        CacheHEntity( EntityRegistry::SHARK, msg->mEntities.mAnimals, entity );
+                        break;
+                    }
 
                     case Loot::crate_normal: {
                         CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mEntities.mLoot, entity );
@@ -145,6 +265,10 @@ void tCollect() {
 
         else if ( lContext.mSentMessage ) {
             Entities* sentEntities = &lContext.mSentMessage->mEntities;
+
+            for ( HEntity& animal : sentEntities->mAnimals ) {
+                animal.mPosition = animal.mTransform->get_localPositionFast();
+            }
 
             for ( Entity& loot : sentEntities->mLoot ) {
                 if ( loot.mParented ) {
@@ -175,12 +299,28 @@ void tCollect() {
                 if ( !player )
                     continue;
 
-                if ( player->il2cpp_class == ScientistNPC::klass ) {
-                    Transform* transform = player->get_transform();
-                    if ( transform ) {
-                        //Vector3 position = transform->get_position();
-                        //LOG( "ScientistNPC: %.2f %.2f %.2f\n", position.x, position.y, position.z );
-                    }
+                if ( player->il2cpp_class == BasePlayer::klass ) {
+                    
+                }
+
+                else if ( player->il2cpp_class == ScientistNPC::klass ) {
+
+                }
+
+                else if ( player->il2cpp_class == TunnelDweller::klass ) {
+
+                }
+
+                else if ( player->il2cpp_class == UnderwaterDweller::klass ) {
+
+                }
+
+                else if ( player->il2cpp_class == ScarecrowNPC::klass ) {
+
+                }
+
+                else if ( player->il2cpp_class == GingerbreadNPC::klass ) {
+
                 }
             }
 

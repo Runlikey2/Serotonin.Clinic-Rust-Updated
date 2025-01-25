@@ -18,13 +18,14 @@ struct EntityListing {
 class EntityRegistry {
 private:
 	EntityListing* mEntities;
-	int mIndex = 0;
+	int mIndex;
 
 public:
 	static inline int STONE_ORE;
 	static inline int METAL_ORE;
 	static inline int SULFUR_ORE;
 	static inline int WOOD_PILE;
+
 	static inline int HEMP;
 	static inline int MUSHROOM;
 	static inline int PUMPKIN;
@@ -34,13 +35,64 @@ public:
 	static inline int METAL;
 	static inline int SULFUR;
 	static inline int WOOD;
-	static inline int MILITARY_CRATE;
 
-	EntityRegistry() : mEntities( new EntityListing[ ENTITY_REGISTRY_COUNT ] ) {
+	static inline int ROWBOAT;
+	static inline int RHIB;
+	static inline int MINICOPTER;
+	static inline int SCRAP_HELICOPTER;
+	static inline int ATTACK_HELICOPTER;
+	static inline int TUGBOAT;
+	static inline int SUBMARINE;
+	static inline int HOT_AIR_BALLOON;
+	static inline int TRAIN;
+	static inline int MODULAR_CAR;
+	static inline int BIKE;
+	static inline int DIVER_PROPULSION_VEHICLE;
+	static inline int PATROL_HELICOPTER;
+	static inline int BRADLEY;
+
+	static inline int BEAR;
+	static inline int POLAR_BEAR;
+	static inline int BOAR;
+	static inline int CHICKEN;
+	static inline int HORSE;
+	static inline int STAG;
+	static inline int WOLF;
+	static inline int SHARK;
+
+	static inline int SHOTGUN_TRAP;
+	static inline int FLAME_TURRET;
+	static inline int LAND_MINE;
+	static inline int BEAR_TRAP;
+	static inline int SAM_SITE;
+	static inline int AUTO_TURRET;
+
+	static inline int HACKABLE_CRATE;
+	static inline int HELI_CRATE;
+	static inline int BRADLEY_CRATE;
+	static inline int CRATE;
+	static inline int UNDERWATER_CRATE;
+	static inline int MILITARY_CRATE;
+	static inline int ELITE_CRATE;
+	static inline int MEDICAL_CRATE;
+	static inline int AMMO_CRATE;
+	static inline int BARREL;
+	static inline int OIL_BARREL;
+	static inline int DIESEL_BARREL;
+	static inline int TOOL_BOX;
+	static inline int VEHICLE_PARTS;
+	static inline int TECH_PARTS;
+	static inline int MINE_CRATE;
+	static inline int FUEL_CRATE;
+	static inline int FOOD;
+	static inline int AIRDROP;
+
+	EntityRegistry() : mEntities( new EntityListing[ ENTITY_REGISTRY_COUNT ] ), mIndex( 0 ) {
 		STONE_ORE = Register( S( "Stone Ore" ) );
 		METAL_ORE = Register( S( "Metal Ore" ) );
 		SULFUR_ORE = Register( S( "Sulfur Ore" ) );
 		WOOD_PILE = Register( S( "Wood Pile" ) );
+
 		HEMP = Register( S( "Hemp" ) );
 		MUSHROOM = Register( S( "Mushroom" ) );
 		PUMPKIN = Register( S( "Pumpkin" ) );
@@ -50,7 +102,57 @@ public:
 		METAL = Register( S( "Metal" ) );
 		SULFUR = Register( S( "Sulfur" ) );
 		WOOD = Register( S( "Wood" ) );
+
+		ROWBOAT = Register( S( "Rowboat" ) );
+		RHIB = Register( S( "Rhib" ) );
+		MINICOPTER = Register( S( "Minicopter" ) );
+		SCRAP_HELICOPTER = Register( S( "Scrap Helicopter" ) );
+		ATTACK_HELICOPTER = Register( S( "Attack Helicopter" ) );
+		TUGBOAT = Register( S( "Tugboat" ) );
+		SUBMARINE = Register( S( "Submarine" ) );
+		HOT_AIR_BALLOON = Register( S( "Hot Air Balloon" ) );
+		TRAIN = Register( S( "Train" ) );
+		MODULAR_CAR = Register( S( "Modular Car" ) );
+		BIKE = Register( S( "Bike" ) );
+		DIVER_PROPULSION_VEHICLE = Register( S( "DPV" ) );
+		PATROL_HELICOPTER = Register( S( "Patrol Helicopter" ) );
+		BRADLEY = Register( S( "Bradley" ) );
+
+		BEAR = Register( S( "Bear" ) );
+		POLAR_BEAR = Register( S( "Polar Bear" ) );
+		BOAR = Register( S( "Boar" ) );
+		CHICKEN = Register( S( "Chicken" ) );
+		HORSE = Register( S( "Horse" ) );
+		STAG = Register( S( "Stag" ) );
+		WOLF = Register( S( "Wolf" ) );
+		SHARK = Register( S( "Shark" ) );
+
+		SHOTGUN_TRAP = Register( S( "Shotgun Trap" ) );
+		FLAME_TURRET = Register( S( "Flame Turret" ) );
+		LAND_MINE = Register( S( "Land Mine" ) );
+		BEAR_TRAP = Register( S( "Bear Trap" ) );
+		SAM_SITE = Register( S( "Sam Site" ) );
+		AUTO_TURRET = Register( S( "Auto Turret" ) );
+
+		HACKABLE_CRATE = Register( S( "Hackable Crate" ) );
+		HELI_CRATE = Register( S( "Heli Crate" ) );
+		BRADLEY_CRATE = Register( S( "Bradley Crate" ) );
+		CRATE = Register( S( "Crate" ) );
+		UNDERWATER_CRATE = Register( S( "Crate" ) );
 		MILITARY_CRATE = Register( S( "Military Crate" ) );
+		ELITE_CRATE = Register( S( "Elite Crate" ) );
+		MEDICAL_CRATE = Register( S( "Medical Crate" ) );
+		AMMO_CRATE = Register( S( "Ammo Crate" ) );
+		BARREL = Register( S( "Barrel" ) );
+		OIL_BARREL = Register( S( "Oil Barrel" ) );
+		DIESEL_BARREL = Register( S( "Diesel Barrel" ) );
+		TOOL_BOX = Register( S( "Tool Box" ) );
+		VEHICLE_PARTS = Register( S( "Vehicle Parts" ) );
+		TECH_PARTS = Register( S( "Tech Parts" ) );
+		MINE_CRATE = Register( S( "Mine Crate" ) );
+		FUEL_CRATE = Register( S( "Fuel Crate" ) );
+		FOOD = Register( S( "Food" ) );
+		AIRDROP = Register( S( "Airdrop" ) );
 	}
 
 	EntityListing* Get( int id ) {

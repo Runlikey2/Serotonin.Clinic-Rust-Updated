@@ -93,16 +93,7 @@ struct Color {
 };
 
 struct Rect {
-    union {
-        struct {
-            float x, y, w, h;
-        };
-
-        struct {
-            Vector2 position;
-            Vector2 size;
-        };
-    };
+    float x, y, w, h;
 
     Rect() : x( 1.f ), y( 1.f ), w( 1.f ), h( 1.f ) {};
     Rect( float _x, float _y, float _w, float _h ) : x( _x ), y( _y ), w( _w ), h( _h ) {};
@@ -387,6 +378,11 @@ public:
 class BaseEntity : public BaseNetworkable {
 public:
 
+};
+
+enum LifeState {
+    Alive,
+    Dead
 };
 
 class BaseCombatEntity : public BaseEntity {

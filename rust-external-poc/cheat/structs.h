@@ -17,10 +17,11 @@ struct Entity {
 };
 
 struct HEntity : public Entity {
+    int mLifestate;
     float mHealth;
 
-    HEntity( int id, Vector3 position, Transform* transform, bool parented, float health ) :
-        Entity( id, position, transform, parented ), mHealth( health ) {};
+    HEntity( int id, Vector3 position, Transform* transform, bool parented, int lifestate, float health ) :
+        Entity( id, position, transform, parented ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
 struct Entities {

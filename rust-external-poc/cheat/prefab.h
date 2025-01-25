@@ -43,6 +43,21 @@ enum Collectable : uint32_t {
     diesel = 1388355532
 };
 
+enum Vehicle : uint32_t {
+    rowboat = 1283317166,
+    rhib = 2226588638,
+    minicopter = 2278499844,
+    scrap_transport_helicopter = 3484163637,
+    attack_helicopter = 3052610534,
+    tugboat = 268742921,
+    submarine_solo = 3623991100,
+    submarine_duo = 903349679,
+    hot_air_balloon = 3111236903,
+    diver_propulsion_vehicle = 2559713376,
+    patrol_helicopter = 3029415845,
+    bradley = 1456850188
+};
+
 enum Animal : uint32_t {
     bear = 1799741974,
     polar_bear = 749308997,
