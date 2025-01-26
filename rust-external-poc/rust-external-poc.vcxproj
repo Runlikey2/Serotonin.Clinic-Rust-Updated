@@ -172,6 +172,7 @@
   <ItemGroup>
     <ClCompile Include="cheat\collection\collection.cpp" />
     <ClCompile Include="cheat\render\render.cpp" />
+    <ClCompile Include="cheat\update\update.cpp" />
     <ClCompile Include="crt\math\math.cpp" />
     <ClCompile Include="crt\memory\memory.cpp" />
     <ClCompile Include="crt\string\string.cpp" />
@@ -185,6 +186,7 @@
     <ClCompile Include="interaction\crocus\sdk\CoreSDK.cpp" />
     <ClCompile Include="interaction\windows\windows.cpp" />
     <ClCompile Include="memory\memoryi.cpp" />
+    <ClCompile Include="render\renderi.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="cheat\prefab.h" />
@@ -192,6 +194,7 @@
     <ClInclude Include="cheat\render\render.h" />
     <ClInclude Include="cheat\structs.h" />
     <ClInclude Include="cheat\collection\collection.h" />
+    <ClInclude Include="cheat\update\update.h" />
     <ClInclude Include="config\config.h" />
     <ClInclude Include="crt\crt.h" />
     <ClInclude Include="crt\math\math.h" />
@@ -219,6 +222,7 @@
     <ClInclude Include="interaction\windows\windows.h" />
     <ClInclude Include="math\vector.h" />
     <ClInclude Include="memory\memoryi.h" />
+    <ClInclude Include="render\renderi.h" />
     <ClInclude Include="sdk\offsets.h" />
     <ClInclude Include="sdk\sdk.h" />
     <ClInclude Include="utility\utility.h" />

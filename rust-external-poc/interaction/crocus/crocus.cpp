@@ -46,5 +46,6 @@ bool crocus::Initialize( uint64_t processID ) {
 
     fReadMemory = crocus::ReadMemory;
     fWriteMemory = crocus::WriteMemory;
+    fWaitForWatchStats = ( decltype( fWaitForWatchStats ) )Watch_WaitForStats;
     return true;
 }

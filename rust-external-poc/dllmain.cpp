@@ -4,6 +4,7 @@
 
 #include "cheat/render/render.h"
 #include "cheat/collection/collection.h"
+#include "cheat/update/update.h"
 
 struct ClassLookup {
     void* mValue;
@@ -95,6 +96,7 @@ int main() {
         return 6;
 
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tCollect, NULL, NULL, NULL );
+    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tUpdate, NULL, NULL, NULL );
 
     tRender();
 

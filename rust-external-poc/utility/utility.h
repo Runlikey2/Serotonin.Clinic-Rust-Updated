@@ -97,6 +97,39 @@ namespace utility {
 		char mLock;
 	};
 
+	template <typename T, int N>
+	class Queue {
+	public:
+		bool Push( T item ) {
+			if ( mCount < N ) {
+				mBuffer[ mCount++ ] = item;
+				return true;
+			}
+
+			return false;
+		}
+
+		T Pop() {
+			if ( mCount > 0 ) {
+				return mBuffer[ --mCount ];
+			}
+
+			return T();
+		}
+
+		int GetCount() {
+			return mCount;
+		}
+
+		int GetCapacity() {
+			return N;
+		}
+
+	private:
+		T mBuffer[ N ];
+		int mCount;
+	};
+
 	inline constexpr uint64_t Hash( const char* str ) {
 		uint64_t hash = 0xCBF29CE484222325ull;
 

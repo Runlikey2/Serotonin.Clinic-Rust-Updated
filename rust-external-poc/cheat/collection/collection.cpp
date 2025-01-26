@@ -2,10 +2,12 @@
 #include "../structs.h"
 #include "../../sdk/sdk.h"
 #include "../render/render.h"
+#include "../update/update.h"
 
 struct CollectionContext {
-    Message* mSentMessage;
     uint8_t mCacheBuffer[ 1024 ];
+    Entities* mSentEntities;
+    Players* mSentPlayers;
 };
 
 static CollectionContext lContext;
@@ -39,10 +41,31 @@ void CacheHEntity( int id, ImVector<HEntity>& list, EntityInfo* info ) {
     list.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, info->mLifestate, info->mHealth );
 }
 
-void CachePlayer( ImVector<Player>& list, BasePlayer* player ) {
-    Player& buffer = list.emplace_back();
+void CacheBones( Player& player, BasePlayer* basePlayer ) {
+    Model* model = basePlayer->model;
+    if ( !model )
+        return;
 
-    PlayerInventory* inventory = player->inventory;
+    Array<Transform*>* boneTransforms = model->boneTransforms;
+    if ( !boneTransforms )
+        return;
+
+    auto [ count, buffer ] = boneTransforms->Get( lContext.mCacheBuffer );
+    if ( !buffer || ( count < 0 || count > 65536 ) )
+        return;
+
+    for ( int i = 0; i < _countof( gSkeletonBones ); i++ ) {
+        Transform* transform = buffer[ gSkeletonBones[ i ] ];
+        if ( !transform )
+            continue;
+
+        player.mBoneTransforms[ i ] = transform->get_transformAccess();
+        player.mBonePositions[ i ] = player.mBoneTransforms[ i ].get_position();
+    }
+}
+
+void CacheBelt( Player& player, BasePlayer* basePlayer ) {
+    PlayerInventory* inventory = basePlayer->inventory;
     if ( !inventory )
         return;
 
@@ -54,16 +77,33 @@ void CachePlayer( ImVector<Player>& list, BasePlayer* player ) {
     if ( !itemList )
         return;
 
-    Item** items = itemList->ReadAll( itemList->_size );
+    auto [ count, buffer ] = itemList->Get();
+    if ( !buffer || ( count < 0 || count > 65536 ) )
+        return;
+
+    Item** items = buffer->ReadAll( count, lContext.mCacheBuffer );
     if ( !items )
         return;
 
-    for ( int i = 0, n = itemList->_size; i < n; i++ ) {
+    uint64_t activeItem = basePlayer->clActiveItem;
+
+    for ( int i = 0; i < count; i++ ) {
         Item* item = items[ i ];
         if ( !item )
             continue;
 
-        ItemDefinition* info = item->info;
+        auto [ info, uid, amount, position ] =
+            ReadMemory<ItemDefinition*, uint64_t, int, int>(
+                item, {
+                    Offsets::Item::info,
+                    Offsets::Item::uid,
+                    Offsets::Item::amount,
+                    Offsets::Item::position,
+                }, lContext.mCacheBuffer );
+
+        if ( position < 0 || position > 5 )
+            continue;
+
         if ( !info )
             continue;
 
@@ -71,7 +111,19 @@ void CachePlayer( ImVector<Player>& list, BasePlayer* player ) {
         if ( !displayName )
             continue;
 
+        String* english = displayName->english;
+        if ( !english )
+            continue;
+
+        player.mBeltItems[ position ] = BeltItem( true, uid == activeItem, english, amount );
     }
+}
+
+void CachePlayer( ImVector<Player>& list, BasePlayer* basePlayer ) {
+    Player& player = list.emplace_back();
+
+    CacheBones( player, basePlayer );
+    CacheBelt( player, basePlayer );
 }
 
 void tCollect() {
@@ -102,11 +154,9 @@ void tCollect() {
             if ( !entities )
                 continue;
 
-            Message* msg = new Message;
+            Entities* msg = new Entities;
             if ( !msg )
                 continue;
-
-            utility::Timer tim;
 
             for ( int i = 0; i < count; i++ ) {
                 BaseNetworkable* entity = entities[ i ];
@@ -129,184 +179,186 @@ void tCollect() {
                 switch ( prefabID ) {
                     case Resource::stone_ore: case Resource::stone_ore_sand:
                     case Resource::stone_ore_snow: case Resource::stone_ore_radtown: {
-                        CacheEntity( EntityRegistry::STONE_ORE, msg->mEntities.mResources, &entityInfo );
+                        CacheEntity( EntityRegistry::STONE_ORE, msg->mResources, &entityInfo );
                         break;
                     }
 
                     case Resource::metal_ore: case Resource::metal_ore_sand:
                     case Resource::metal_ore_snow: case Resource::metal_ore_radtown: {
-                        CacheEntity( EntityRegistry::METAL_ORE, msg->mEntities.mResources, &entityInfo );
+                        CacheEntity( EntityRegistry::METAL_ORE, msg->mResources, &entityInfo );
                         break;
                     }
 
                     case Resource::sulfur_ore: case Resource::sulfur_ore_sand:
                     case Resource::sulfur_ore_snow: case Resource::sulfur_ore_radtown: {
-                        CacheEntity( EntityRegistry::SULFUR_ORE, msg->mEntities.mResources, &entityInfo );
+                        CacheEntity( EntityRegistry::SULFUR_ORE, msg->mResources, &entityInfo );
                         break;
                     }
 
                     case Resource::wood_pile: {
-                        CacheEntity( EntityRegistry::WOOD_PILE, msg->mEntities.mResources, &entityInfo );
+                        CacheEntity( EntityRegistry::WOOD_PILE, msg->mResources, &entityInfo );
                         break;
                     }
 
                     case Collectable::hemp: {
-                        CacheEntity( EntityRegistry::HEMP, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::HEMP, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::mushroom_cluster_5: case Collectable::mushroom_cluster_6: {
-                        CacheEntity( EntityRegistry::MUSHROOM, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::MUSHROOM, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::pumpkin: {
-                        CacheEntity( EntityRegistry::PUMPKIN, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::PUMPKIN, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::corn: {
-                        CacheEntity( EntityRegistry::CORN, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::CORN, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::potato: {
-                        CacheEntity( EntityRegistry::POTATO, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::POTATO, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::stone: case Collectable::halloween_stone: {
-                        CacheEntity( EntityRegistry::STONE, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::STONE, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::metal: case Collectable::halloween_metal: {
-                        CacheEntity( EntityRegistry::METAL, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::METAL, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::sulfur: case Collectable::halloween_sulfur: {
-                        CacheEntity( EntityRegistry::SULFUR, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::SULFUR, msg->mCollectables, &entityInfo );
                         break;
                     }
 
                     case Collectable::wood: case Collectable::halloween_wood: {
-                        CacheEntity( EntityRegistry::WOOD, msg->mEntities.mCollectables, &entityInfo );
+                        CacheEntity( EntityRegistry::WOOD, msg->mCollectables, &entityInfo );
                         break;
                     }
                     case Vehicle::rowboat: {
-                        CacheHEntity( EntityRegistry::ROWBOAT, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::ROWBOAT, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::rhib: {
-                        CacheHEntity( EntityRegistry::RHIB, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::RHIB, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::minicopter: {
-                        CacheHEntity( EntityRegistry::MINICOPTER, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::MINICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::scrap_transport_helicopter: {
-                        CacheHEntity( EntityRegistry::SCRAP_HELICOPTER, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::SCRAP_HELICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::attack_helicopter: {
-                        CacheHEntity( EntityRegistry::ATTACK_HELICOPTER, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::ATTACK_HELICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::tugboat: {
-                        CacheHEntity( EntityRegistry::TUGBOAT, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::TUGBOAT, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::submarine_solo: case Vehicle::submarine_duo: {
-                        CacheHEntity( EntityRegistry::SUBMARINE, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::SUBMARINE, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::hot_air_balloon: {
-                        CacheHEntity( EntityRegistry::HOT_AIR_BALLOON, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::HOT_AIR_BALLOON, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::diver_propulsion_vehicle: {
-                        CacheHEntity( EntityRegistry::DIVER_PROPULSION_VEHICLE, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::DIVER_PROPULSION_VEHICLE, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::patrol_helicopter: {
-                        CacheHEntity( EntityRegistry::PATROL_HELICOPTER, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::PATROL_HELICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Vehicle::bradley: {
-                        CacheHEntity( EntityRegistry::BRADLEY, msg->mEntities.mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::BRADLEY, msg->mVehicles, &entityInfo );
                         break;
                     }
 
                     case Animal::bear: {
-                        CacheHEntity( EntityRegistry::BEAR, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::BEAR, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::polar_bear: {
-                        CacheHEntity( EntityRegistry::POLAR_BEAR, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::POLAR_BEAR, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::boar: {
-                        CacheHEntity( EntityRegistry::BOAR, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::BOAR, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::chicken: {
-                        CacheHEntity( EntityRegistry::CHICKEN, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::CHICKEN, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::horse: {
-                        CacheHEntity( EntityRegistry::HORSE, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::HORSE, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::stag: {
-                        CacheHEntity( EntityRegistry::STAG, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::STAG, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::wolf: {
-                        CacheHEntity( EntityRegistry::WOLF, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::WOLF, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Animal::shark: {
-                        CacheHEntity( EntityRegistry::SHARK, msg->mEntities.mAnimals, &entityInfo );
+                        CacheHEntity( EntityRegistry::SHARK, msg->mAnimals, &entityInfo );
                         break;
                     }
 
                     case Loot::crate_normal: {
-                        CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mEntities.mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mLoot, &entityInfo );
                         break;
                     }
                 }
             }
 
-            LOG( "%llu\n", tim.GetElapsed() );
-
-            lContext.mSentMessage = msg;
+            lContext.mSentEntities = msg;
             qRender.push( msg );
             crt::free( entities );
         }
 
-        if ( lContext.mSentMessage ) {
-            Entities* sentEntities = &lContext.mSentMessage->mEntities;
+        if ( lContext.mSentEntities ) {
+            for ( Entity& loot : lContext.mSentEntities->mLoot ) {
+                if ( loot.mParented ) {
+                    loot.mPosition = loot.mTransformAccess.get_position();
+                }
+            }
 
-            for ( HEntity& animal : sentEntities->mAnimals ) {
+            for ( HEntity& animal : lContext.mSentEntities->mAnimals ) {
                 if ( animal.mParented ) {
                     animal.mPosition = animal.mTransformAccess.get_position();
                     continue;
@@ -315,10 +367,13 @@ void tCollect() {
                 animal.mPosition = animal.mTransformAccess.get_localPositionFast();
             }
 
-            for ( Entity& loot : sentEntities->mLoot ) {
-                if ( loot.mParented ) {
-                    loot.mPosition = loot.mTransformAccess.get_position();
+            for ( HEntity& vehicle : lContext.mSentEntities->mVehicles ) {
+                if ( vehicle.mParented ) {
+                    vehicle.mPosition = vehicle.mTransformAccess.get_position();
+                    continue;
                 }
+
+                vehicle.mPosition = vehicle.mTransformAccess.get_localPositionFast();
             }
         }
 
@@ -331,7 +386,7 @@ void tCollect() {
             if ( !vals )
                 continue;
 
-            auto [count, buffer] = vals->Get();
+            auto [ count, buffer ] = vals->Get();
             if ( !buffer || ( count < 0 || count > 65536 ) )
                 continue;
 
@@ -339,45 +394,27 @@ void tCollect() {
             if ( !players )
                 continue;
 
+            Players* msg = new Players;
+            if ( !msg )
+                continue;
+
             for ( int i = 0; i < count; i++ ) {
                 BasePlayer* player = players[ i ];
                 if ( !player )
                     continue;
 
+                if ( i == 0 ) {
+                    continue;
+                }
+
                 if ( player->il2cpp_class == BasePlayer::klass ) {
-                    PlayerInventory* inventory = player->inventory;
-                    if ( !inventory )
-                        continue;
-
-                    ItemContainer* containerBelt = inventory->containerBelt;
-                    if ( !containerBelt )
-                        continue;
-
-                    List<Item*>* itemList = containerBelt->itemList;
-                    if ( !itemList )
-                        continue;
-
-                    Item** items = itemList->ReadAll( itemList->_size );
-                    if ( !items )
-                        continue;
-
-                    for ( int i = 0, n = itemList->_size; i < n; i++ ) {
-                        Item* item = items[ i ];
-                        if ( !item )
-                            continue;
-
-                        ItemDefinition* info = item->info;
-                        if ( !info )
-                            continue;
-
-                        Phrase* displayName = info->displayName;
-                        if ( !displayName )
-                            continue;
-                    }
+                    CachePlayer( msg->mPlayers, player );
+                    continue;
                 }
 
                 else if ( player->il2cpp_class == ScientistNPC::klass ) {
-
+                    CachePlayer( msg->mPlayers, player );
+                    continue;
                 }
 
                 else if ( player->il2cpp_class == TunnelDweller::klass ) {
@@ -397,6 +434,9 @@ void tCollect() {
                 }
             }
 
+            lContext.mSentPlayers = msg;
+            qUpdate.push( msg );
+            qRender.push( msg );
             crt::free( players );
         }
     }

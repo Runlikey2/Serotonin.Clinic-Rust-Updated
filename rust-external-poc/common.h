@@ -1,6 +1,8 @@
 #pragma once
 
 #define DEBUG
+#define CROCUS
+// #define DMA
 
 #ifdef DEBUG
 #define LOG( msg, ... ) { \
@@ -12,8 +14,13 @@
 #define LOG( msg, ... )
 #endif
 
+#ifdef CROCUS
 #define S( s ) s
 #define WS( s ) s
+#else
+#define S( s ) s
+#define WS( s ) s
+#endif
 
 #include "global.h"
 #include "crt/crt.h"

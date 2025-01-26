@@ -285,7 +285,7 @@ SAFE_OSD_INLINE SafeOSD_Context* SafeOSD_Init() {
 /// <param name="context"></param>
 /// <returns></returns>
 SAFE_OSD_INLINE void SafeOSD_Free( SafeOSD_Context* context ) {
-	
+	crt::free( context );
 }
 
 /// <summary>

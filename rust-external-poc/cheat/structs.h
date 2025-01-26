@@ -24,37 +24,98 @@ struct HEntity : public Entity {
         Entity( id, position, transformAccess, parented ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
+enum Bones {
+    neck = 46,
+    head = 47,
+    spine1 = 18,
+    spine4 = 22,
+    l_clavicle = 23,
+    r_clavicle = 54,
+    l_upperarm = 24,
+    r_upperarm = 55,
+    l_forearm = 25,
+    r_forearm = 56,
+    l_hand = 26,
+    r_hand = 57,
+    l_hip = 1,
+    r_hip = 13,
+    l_knee = 2,
+    r_knee = 14,
+    l_foot = 3,
+    r_foot = 15
+};
+
+static int gSkeletonBones[] = {
+    neck,
+    head,
+    spine1, spine4,
+    l_clavicle, r_clavicle,
+    l_upperarm, r_upperarm,
+    l_forearm, r_forearm,
+    l_hand, r_hand,
+    l_hip, r_hip,
+    l_knee, r_knee,
+    l_foot, r_foot
+};
+
 struct CachedPlayer {
 
 };
 
 struct BeltItem {
-    bool bPresent;
-    wchar_t mName[ 32 ];
+    bool mPresent;
+    bool mActive;
+    String mName;
     int mCount;
+
+    BeltItem() {};
+    BeltItem( bool present, bool active, String* name, int count ) : mPresent( present ), mActive( active ), mCount( count ) {
+        name->Copy( &mName );
+    }
 };
 
 struct Player {
+    int mLifestate;
+    String mName;
+    int mActiveItem;
     BeltItem mBeltItems[ 6 ];
-    Transform* mBoneTransforms[ 18 ];
+    TransformAccess mBoneTransforms[ 18 ];
+    Vector3 mBonePositions[ 18 ];
+
+    Player() {
+        memset( this, 0, sizeof( Player ) );
+        mActiveItem = -1;
+    }
 };
 
-struct Entities {
-    ImVector<Entity> mResources;
-    ImVector<Entity> mCollectables;
-    ImVector<Entity> mLoot;
-
-    ImVector<HEntity> mAnimals;
-    ImVector<HEntity> mVehicles;
-};
-
-struct Players {
-
+enum class MessageType : uint8_t {
+    Entities,
+    Players
 };
 
 struct Message {
-    Entities mEntities;
-    Players mPlayers;
+    MessageType mType;
+};
+
+struct Entities : public Message {
+    ImVector<Entity> mResources;
+    ImVector<Entity> mCollectables;
+    ImVector<Entity> mLoot;
+    ImVector<HEntity> mAnimals;
+    ImVector<HEntity> mVehicles;
+
+    Entities() {
+        mType = MessageType::Entities;
+    }
+};
+
+struct Players : public Message {
+    ImVector<Player> mPlayers;
+    ImVector<Player> mNPCs;
+
+    Players() {
+        mType = MessageType::Players;
+    }
 };
 
 inline EntityRegistry rEntities;

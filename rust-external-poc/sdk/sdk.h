@@ -76,13 +76,15 @@
 class String {
     uint8_t _[ 0x10 ];
 public:
-    int length;
-    wchar_t str[ 256 + 1 ];
+    int _stringLength;
+    wchar_t _firstChar[ 256 + 1 ];
 
-    String( const wchar_t* _str ) {
-        length = crt::wcslen( _str );
-        crt::wcscpy( str, _str );
-        str[ length ] = '\0';
+    String Read() {
+        return ReadMemory<String>( _this );
+    }
+
+    void Copy( String* dest ) {
+        ReadMemory( _this, dest, sizeof( String ) );
     }
 };
 
@@ -117,36 +119,49 @@ struct Matrix4x4 {
 
 template <typename T>
 class Array {
+private:
+    uint8_t _[ 0x18 ];
+
 public:
-    T* ReadAll( int count ) {
-        size_t size = sizeof( T ) * count;
-        void* alloc = crt::malloc( size );
+    uint64_t _size;
+    T _buffer[ 0 ];
+
+    T* ReadAll( int count, void* buffer = nullptr ) {
+        size_t size = count * sizeof( T );
+        void* alloc = buffer ? buffer : crt::malloc( size );
         if ( !alloc )
             return nullptr;
 
         ReadMemory( _this + 0x20, alloc, size );
         return ( T* )alloc;
     }
+
+    std::tuple<uint64_t, T*> Get( void* buffer = nullptr ) {
+        uint64_t count = ReadMemory<uint64_t>( _this + offsetof( Array, _size ) );
+        if ( count < 0 || count > 65536 )
+            return { 0, nullptr };
+
+        size_t size = count * sizeof( T );
+        void* alloc = buffer ? buffer : crt::malloc( size );
+        if ( !alloc )
+            return  { 0, nullptr };
+
+        ReadMemory( _this + 0x20, alloc, size );
+        return { count, ( T* )alloc };
+    }
 };
 
 template <typename T>
 class List {
+private:
+    uint8_t _[ 0x10 ];
+
 public:
-    WRAP_PLACEMENT( T*, _items, 0x10 );
-    WRAP_PLACEMENT( int, _size, 0x18 );
+    Array<T>* _items;
+    int _size;
 
-    T* ReadAll( int count ) {
-        T* items = _items;
-        if ( !items )
-            return nullptr;
-
-        size_t size = sizeof( T ) * count;
-        void* alloc = crt::malloc( size );
-        if ( !alloc )
-            return nullptr;
-
-        ReadMemory( ( uintptr_t )items + 0x20, alloc, size );
-        return ( T* )alloc;
+    std::tuple<int, Array<T>*> Get() {
+        return ReadMemory<int, Array<T>*>( _this, { offsetof( List, _size ), offsetof( List, _items ) } );
     }
 };
 
@@ -159,7 +174,7 @@ public:
 template <typename T>
 class BufferList {
 public:
-    std::tuple<int, Array<T>* > Get() {
+    std::tuple<int, Array<T>*> Get() {
         return ReadMemory<int, Array<T>*>( _this, { Offsets::System_BufferList::count, Offsets::System_BufferList::buffer } );
     }
 
@@ -431,9 +446,15 @@ public:
     static inline StaticFields* static_fields;
 };
 
+class Model {
+public:
+    WRAP_PLACEMENT( Array<Transform*>*, boneTransforms, Offsets::Model::boneTransforms );
+};
+
 class BaseEntity : public BaseNetworkable {
 public:
-
+    WRAP_PLACEMENT( Model*, model, Offsets::BaseEntity::model );
+    WRAP_PLACEMENT( int, flags, Offsets::BaseEntity::flags );
 };
 
 enum LifeState {
