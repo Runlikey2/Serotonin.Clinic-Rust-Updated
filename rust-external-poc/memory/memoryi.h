@@ -58,32 +58,26 @@ constexpr inline size_t Maximum( const std::array<size_t, N>& values ) {
     return maximum;
 }
 
-template <typename... Types, size_t N = sizeof...( Types )>
-inline bool ReadMemoryMulti( uintptr_t address, const std::initializer_list<std::pair<size_t, void*>>& targets ) {
-    std::array<size_t, N> offsets = { };
-    for ( size_t i = 0; i < N; ++i ) {
-        offsets[ i ] = targets.begin()[ i ].first;
-    }
+template <typename... Types, typename T, size_t N = sizeof...( Types )>
+inline std::tuple<Types...> ReadMemory( T address, const std::array<size_t, N>& offsets, uint8_t* alloc = nullptr ) {
     size_t minimum = Minimum( offsets );
     size_t maximum = Maximum( offsets );
     size_t addon = 0;
     size_t index = 0;
     ( ..., (
-        targets.begin()[ index ].first == maximum ? addon = sizeof( Types ) : 0,
+        offsets[ index ] == maximum ? addon = sizeof( Types ) : 0,
         index++
     ) );
     size_t size = maximum - minimum + addon;
-    uint8_t* buffer = ( uint8_t* )crt::malloc( size );
+    uint8_t* buffer = alloc ? alloc : ( uint8_t* )crt::malloc( size );
     if ( !buffer )
-        return false;
-    ReadMemory( address + minimum, buffer, size );
+        return {};
+    ReadMemory( ( uintptr_t )address + minimum, buffer, size );
     index = 0;
-    ( ..., (
-        *( Types* )( targets.begin()[ index ].second ) = *( Types* )( buffer + targets.begin()[ index ].first - minimum ),
-        index++
-    ) );
-    crt::free( buffer );
-    return true;
+    std::tuple<Types...> result = { *( Types* )( buffer + offsets[ index++ ] - minimum )... };
+    if ( !alloc )
+        crt::free( buffer );
+    return result;
 }
 
 uintptr_t FindPatternImageRemote( uintptr_t image, const char* pattern );

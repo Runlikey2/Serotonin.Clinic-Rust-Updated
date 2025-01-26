@@ -12,6 +12,7 @@
 #define xstringify( x ) ixstringify( x )
 #define ixstrcat( x, y ) x##y
 #define xstrcat( x, y ) ixstrcat( x, y )
+
 #define _this ( uintptr_t )this
 
 #define WRAP_PLACEMENT_FN( Type, Name, ... )                                                                     \
@@ -116,14 +117,35 @@ struct Matrix4x4 {
 
 template <typename T>
 class Array {
-private:
-    uint8_t _[ 0x18 ];
-    uint64_t size;
 public:
     T* ReadAll( int count ) {
         size_t size = sizeof( T ) * count;
         void* alloc = crt::malloc( size );
+        if ( !alloc )
+            return nullptr;
+
         ReadMemory( _this + 0x20, alloc, size );
+        return ( T* )alloc;
+    }
+};
+
+template <typename T>
+class List {
+public:
+    WRAP_PLACEMENT( T*, _items, 0x10 );
+    WRAP_PLACEMENT( int, _size, 0x18 );
+
+    T* ReadAll( int count ) {
+        T* items = _items;
+        if ( !items )
+            return nullptr;
+
+        size_t size = sizeof( T ) * count;
+        void* alloc = crt::malloc( size );
+        if ( !alloc )
+            return nullptr;
+
+        ReadMemory( ( uintptr_t )items + 0x20, alloc, size );
         return ( T* )alloc;
     }
 };
@@ -137,6 +159,10 @@ public:
 template <typename T>
 class BufferList {
 public:
+    std::tuple<int, Array<T>* > Get() {
+        return ReadMemory<int, Array<T>*>( _this, { Offsets::System_BufferList::count, Offsets::System_BufferList::buffer } );
+    }
+
     WRAP_PLACEMENT( int, count, Offsets::System_BufferList::count );
     WRAP_PLACEMENT( Array<T>*, buffer, Offsets::System_BufferList::buffer );
 };
@@ -160,35 +186,37 @@ class Transform;
 class BaseNetworkable;
 class BaseEntity;
 
-class Object {
-public:
-    WRAP_PLACEMENT( uintptr_t, il2cpp_class, 0x0 );
-    WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
-};
+class PlayerModel;
+class PlayerInput;
+class BaseMovement;
+class ModelState;
+class PlayerEyes;
+class PlayerInventory;
+class PlayerTick;
+class BaseMountable;
+class PlayerBelt;
 
-class GameObject : public Object {
-public:
-    
-};
-
-class Component : public Object {
-public:
-    Transform* get_transform() {
-        return ReadChain<Transform*>( m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
-    }
-
-    Transform* get_transform( uintptr_t cachedPtr ) {
-        return ReadChain<Transform*>( cachedPtr, 0x30, 0x30, 0x8, 0x28 );
-    }
-};
+class Item;
+class ItemDefinition;
+class ItemContainer;
 
 class TransformInternal {
-private:
-    struct TransformAccess {
+public:
+    class TransformAccess {
+    public:
         uintptr_t mHierarchyAddress;
         int mIndex;
+
+        Vector3 get_localPositionFast() {
+            return ReadMemory<Vector3>( mHierarchyAddress + 0x90 );
+        }
+
+        Vector3 get_position() {
+            return TransformInternal( this ).position();
+        }
     };
 
+private:
     struct TransformData {
         uintptr_t mLocalTransforms;
         uintptr_t mParentIndices;
@@ -261,6 +289,10 @@ public:
         mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
     }
 
+    TransformInternal( TransformAccess* transformAccess ) : mThreadSpecific( mTls.Get() ), mTransformAccess( *transformAccess ) {      
+        mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
+    }
+
     Vector3 localPosition() {
         return ReadMemory<trsX>( 
             mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).t;
@@ -295,6 +327,30 @@ public:
         }
 
         return worldPosition;
+    }
+};
+
+typedef TransformInternal::TransformAccess TransformAccess;
+
+class Object {
+public:
+    WRAP_PLACEMENT( uintptr_t, il2cpp_class, 0x0 );
+    WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
+};
+
+class GameObject : public Object {
+public:
+
+};
+
+class Component : public Object {
+public:
+    Transform* get_transform( uintptr_t cachedPtr = 0 ) {
+        return ReadChain<Transform*>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
+    }
+
+    TransformAccess get_transformAccess( uintptr_t cachedPtr = 0 ) {
+        return ReadChain<TransformAccess>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8, 0x38 );
     }
 };
 
@@ -392,6 +448,45 @@ public:
     WRAP_PLACEMENT( float, _maxHealth, Offsets::BaseCombatEntity::_maxHealth );
 };
 
+class Phrase {
+public:
+    WRAP_PLACEMENT( String*, english, Offsets::Translate_Phrase::english );
+};
+
+class Item {
+public:
+    WRAP_PLACEMENT( float, _condition, Offsets::Item::_condition );
+    WRAP_PLACEMENT( float, _maxCondition, Offsets::Item::_maxCondition );
+    WRAP_PLACEMENT( ItemDefinition*, info, Offsets::Item::info );
+    WRAP_PLACEMENT( uint64_t, uid, Offsets::Item::uid );
+    WRAP_PLACEMENT( int, amount, Offsets::Item::amount );
+    WRAP_PLACEMENT( int, position, Offsets::Item::position );
+    WRAP_PLACEMENT( ItemContainer*, contents, Offsets::Item::contents );
+    WRAP_PLACEMENT( BaseEntity*, worldEnt, Offsets::Item::worldEnt );
+    WRAP_PLACEMENT( BaseEntity*, heldEntity, Offsets::Item::heldEntity );
+};
+
+class ItemDefinition {
+public:
+    WRAP_PLACEMENT( int, itemid, Offsets::ItemDefinition::itemid );
+    WRAP_PLACEMENT( String*, shortname, Offsets::ItemDefinition::shortname );
+    WRAP_PLACEMENT( Phrase*, displayName, Offsets::ItemDefinition::displayName );
+    WRAP_PLACEMENT( int, category, Offsets::ItemDefinition::category );
+};
+
+class ItemContainer {
+public:
+    WRAP_PLACEMENT( uint64_t, uid, Offsets::ItemContainer::uid );
+    WRAP_PLACEMENT( List<Item*>*, itemList, Offsets::ItemContainer::itemList );
+};
+
+class PlayerInventory {
+public:
+    WRAP_PLACEMENT( ItemContainer*, containerMain, Offsets::PlayerInventory::containerMain );
+    WRAP_PLACEMENT( ItemContainer*, containerBelt, Offsets::PlayerInventory::containerBelt );
+    WRAP_PLACEMENT( ItemContainer*, containerWear, Offsets::PlayerInventory::containerWear );
+};
+
 class BasePlayer : public BaseCombatEntity {
 public:
     template <typename T>
@@ -437,8 +532,22 @@ public:
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, visiblePlayerList, Offsets::BasePlayer_Static::visiblePlayerList );
     };
 
+    WRAP_PLACEMENT( PlayerModel*, playerModel, Offsets::BasePlayer::playerModel );
+    WRAP_PLACEMENT( PlayerInput*, input, Offsets::BasePlayer::input );
+    WRAP_PLACEMENT( BaseMovement*, movement, Offsets::BasePlayer::movement );
+    WRAP_PLACEMENT( uint64_t, currentTeam, Offsets::BasePlayer::currentTeam );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem );
+    WRAP_PLACEMENT( ModelState*, modelState, Offsets::BasePlayer::modelState );
+    WRAP_PLACEMENT( int, playerFlags, Offsets::BasePlayer::playerFlags );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerEyes*, eyes, Offsets::BasePlayer::eyes );
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, userID, Offsets::BasePlayer::userID );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory );
     WRAP_PLACEMENT( String*, _displayName, Offsets::BasePlayer::_displayName );
+    WRAP_PLACEMENT( BaseEntity*, _lookingAtEntity, Offsets::BasePlayer::_lookingAtEntity );
+    WRAP_PLACEMENT_ENCRYPTED( float, lastSentTickTime, Offsets::BasePlayer::lastSentTickTime );
+    WRAP_PLACEMENT( PlayerTick*, lastSentTick, Offsets::BasePlayer::lastSentTick );
+    WRAP_PLACEMENT( BaseMountable*, mounted, Offsets::BasePlayer::mounted );
+    WRAP_PLACEMENT( PlayerBelt*, Belt, Offsets::BasePlayer::Belt );
 
     static inline uintptr_t klass;
     static inline StaticFields* static_fields;

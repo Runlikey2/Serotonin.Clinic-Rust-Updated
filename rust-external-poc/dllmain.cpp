@@ -80,14 +80,14 @@ int main() {
     if ( hWindow == ( uintptr_t )-1 )
         return 2;
 
-    if ( !wini::Initialize( processID ) )
+    if ( !crocus::Initialize( processID ) )
         return 3;
 
-    hGameAssembly = wini::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
+    hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
     if ( !hGameAssembly ) 
         return 4;
 
-    hUnityPlayer = wini::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
+    hUnityPlayer = crocus::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
     if ( !hUnityPlayer ) 
         return 5;
 

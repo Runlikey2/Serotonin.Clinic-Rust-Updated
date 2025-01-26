@@ -6,6 +6,7 @@
 #pragma once
 
 #include "CoreSDK.h"
+#include "../../../crt/crt.h"
 
 // SafeOSD SDK default inline option
 #ifndef SAFE_OSD_INLINE
@@ -270,11 +271,12 @@ typedef struct {
 /// </summary>
 /// <returns>Pointer to a SafeOSD_Context</returns>
 SAFE_OSD_INLINE SafeOSD_Context* SafeOSD_Init() {
-	static SafeOSD_Context context {
-		.Version = SAFE_OSD_VERSION
-	};
+	SafeOSD_Context* context = ( SafeOSD_Context* )crt::malloc( sizeof( SafeOSD_Context ) );
+	if ( !context )
+		return nullptr;
 
-	return &context;
+	context->Version = SAFE_OSD_VERSION;
+	return context;
 }
 
 /// <summary>
@@ -295,8 +297,6 @@ SAFE_OSD_INLINE void SafeOSD_BeginFrame( SafeOSD_Context* context ) {
 	if ( !context ) {
 		return;
 	}
-
-	memset( &context->Commands, 0, sizeof( context->Commands ) );
 
 	context->Count = 0;
 }
@@ -529,7 +529,7 @@ SAFE_OSD_INLINE void SafeOSD_AddString( SafeOSD_Context* context, float x, float
 	cmd->RGBA = rgba;
 	cmd->String.Size = size;
 	cmd->String.Flags = flags;
-	cmd->String.Length = ( uint16_t ) wcslen( text );
+	cmd->String.Length = ( uint16_t )crt::wcslen( text );
 
 	if ( cmd->String.Length >= SAFE_OSD_MAX_STRING_LEN ) {
 		cmd->String.Length = SAFE_OSD_MAX_STRING_LEN - 1;

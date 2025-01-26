@@ -25,8 +25,25 @@ bool WorldToScreen( Vector3* world, Vector2* screen ) {
     return lContext.mRect.Contains( *screen );
 }
 
+bool ShouldDraw() {
+    Camera* mainCamera = MainCamera::static_fields->mainCamera;
+    if ( !mainCamera )
+        return false;
+
+    uintptr_t cachedPtr = mainCamera->m_CachedPtr;
+    if ( !cachedPtr )
+        return false;
+
+    auto [ cameraPosition, viewMatrix ] = 
+        ReadMemory<Vector3, Matrix4x4>( cachedPtr, { 0x454, 0x30C } );
+
+    lContext.mCameraPosition = cameraPosition;
+    lContext.mViewMatrix = viewMatrix;   
+    return true;
+}
+
 void tRender() {
-    new( &qRender ) dro::SPSCQueue<int*, 16>();
+    new( &qRender ) dro::SPSCQueue<Message*, 16>();
     SafeOSD_Context* r = SafeOSD_Init();
 
     while ( true ) {
@@ -43,45 +60,37 @@ void tRender() {
         GetWindowRect( ( HWND )hWindow, &rect );
         lContext.mRect = Rect( ( float )rect.left, ( float )rect.top, ( float )( rect.right - rect.left ), ( float )( rect.bottom - rect.top ) );
 
-        Camera* mainCamera = MainCamera::static_fields->mainCamera;
-        if ( !mainCamera )
-            continue;
+        if ( ShouldDraw() ) {
+            SafeOSD_BeginFrame( r );
 
-        uintptr_t cachedPtr = mainCamera->m_CachedPtr;
-        if ( !cachedPtr )
-            continue;
+            if ( lContext.mMessage ) {
+                for ( HEntity& animal : lContext.mMessage->mEntities.mAnimals ) {
+                    if ( animal.mLifestate == LifeState::Alive ) {
+                        Vector2 screen;
+                        if ( WorldToScreen( &animal.mPosition, &screen ) ) {
+                            SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::OrangeRed, rEntities.Get( animal.mID )->mWideName );
+                        }
+                    }
+                }
 
-        ReadMemoryMulti<Vector3, Matrix4x4>( cachedPtr, { { 0x454, &lContext.mCameraPosition }, { 0x30C, &lContext.mViewMatrix } } );
+                for ( HEntity& vehicle : lContext.mMessage->mEntities.mVehicles ) {
+                    if ( vehicle.mLifestate == LifeState::Alive ) {
+                        Vector2 screen;
+                        if ( WorldToScreen( &vehicle.mPosition, &screen ) ) {
+                            SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::LightGreen, rEntities.Get( vehicle.mID )->mWideName );
+                        }
+                    }
+                }
 
-        SafeOSD_BeginFrame( r );
-
-        if ( lContext.mMessage ) {
-            for ( HEntity& animal : lContext.mMessage->mEntities.mAnimals ) {
-                if ( animal.mLifestate == LifeState::Alive ) {
+                for ( Entity& resource : lContext.mMessage->mEntities.mLoot ) {
                     Vector2 screen;
-                    if ( WorldToScreen( &animal.mPosition, &screen ) ) {
-                        SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::OrangeRed, rEntities.Get( animal.mID )->mWideName );
+                    if ( WorldToScreen( &resource.mPosition, &screen ) ) {
+                        SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::LightBlue, rEntities.Get( resource.mID )->mWideName );
                     }
                 }
             }
 
-            for ( HEntity& vehicle : lContext.mMessage->mEntities.mVehicles ) {
-                if ( vehicle.mLifestate == LifeState::Alive ) {
-                    Vector2 screen;
-                    if ( WorldToScreen( &vehicle.mPosition, &screen ) ) {
-                        SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::LightGreen, rEntities.Get( vehicle.mID )->mWideName );
-                    }
-                }
-            }
-
-            for ( Entity& resource : lContext.mMessage->mEntities.mLoot ) {
-                Vector2 screen;
-                if ( WorldToScreen( &resource.mPosition, &screen ) ) {
-                    SafeOSD_AddString( r, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::LightBlue, rEntities.Get ( resource.mID )->mWideName );
-                }
-            }
+            SafeOSD_EndFrame( r );
         }
-
-        SafeOSD_EndFrame( r );
     }
 }
