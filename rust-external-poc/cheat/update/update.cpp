@@ -21,6 +21,10 @@ void tUpdate() {
 
         if ( lContext.mPlayers ) {
             for ( Player& player : lContext.mPlayers->mPlayers ) {
+                float x = pCameraForward->Dot( ( player.mBonePositions[ 1 ] - *pCameraPosition ).Normalize() );
+                if ( x < 0.3125f ) 
+                    continue;
+
                 for ( int i = 0; i < _countof( player.mBonePositions ); i++ ) {
                     player.mBonePositions[ i ] = player.mBoneTransforms[ i ].get_position();
                 }

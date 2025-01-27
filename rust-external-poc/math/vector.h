@@ -1,5 +1,9 @@
 #pragma once
 
+#include "../crt/math/math.h"
+
+#define _powf( x ) ( x ) * ( x ) 
+
 struct Vector2 {
 	float x, y;
 
@@ -26,6 +30,13 @@ struct Vector2 {
 		return Vector2( this->x / value.x, this->y / value.y );
 	}
 
+	float Distance( Vector2 value ) {
+		return crt::sqrtf( _powf( x - value.x ) + _powf( y - value.y ) );
+	}
+
+	static float Distance( Vector2 lhs, Vector2 rhs ) {
+		return crt::sqrtf( _powf( lhs.y - rhs.x ) + _powf( lhs.y - rhs.y ) );
+	}
 };
 
 struct Vector3 {
@@ -42,24 +53,69 @@ struct Vector3 {
 		return Vector3( this->x + value.x, this->y + value.y, this->z + value.z );
 	}
 
+	Vector3 operator+( float value ) {
+		return Vector3( this->x + value, this->y + value, this->z + value );
+	}
+
 	Vector3 operator-( Vector3 value ) {
 		return Vector3( this->x - value.x, this->y - value.y, this->z - value.z );
+	}
+
+	Vector3 operator-( float value ) {
+		return Vector3( this->x - value, this->y - value, this->z - value );
 	}
 
 	Vector3 operator*( Vector3 value ) {
 		return Vector3( this->x * value.x, this->y * value.y, this->z * value.z );
 	}
 
+	Vector3 operator*( float value ) {
+		return Vector3( this->x * value, this->y * value, this->z * value );
+	}
+
 	Vector3 operator/( Vector3 value ) {
 		return Vector3( this->x / value.x, this->y / value.y, this->z / value.z );
 	}
 
+	Vector3 operator/( float value ) {
+		return Vector3( this->x / value, this->y / value, this->z / value );
+	}
+
+	float Distance( Vector3 value ) {
+		return crt::sqrtf( _powf( x - value.x ) + _powf( y - value.y ) + _powf( z - value.z ) );
+	}
+
+	static float Distance( Vector3 lhs, Vector3 rhs ) {
+		return crt::sqrtf( _powf( lhs.y - rhs.x ) + _powf( lhs.y - rhs.y ) + _powf( lhs.z - rhs.z ) );
+	}
+
 	float Dot( Vector3 value ) {
-		return ( this->x * value.x + this->y * value.y + this->z * value.z );
+		return this->x * value.x + this->y * value.y + this->z * value.z;
 	}
 
 	static float Dot( Vector3 lhs, Vector3 rhs ) {
 		return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+	}
+
+	float Magnitude() {
+		return crt::sqrtf( this->x * this->x + this->y * this->y + this->z * this->z );
+	}
+
+	static float Magnitude( Vector3 value ) {
+		return crt::sqrtf( value.x * value.x + value.y * value.y + value.z * value.z );
+	}
+
+	Vector3 Normalize() {
+		return Normalize( *this );
+	}
+
+	static Vector3 Normalize( Vector3 value ) {
+		float magnitude = Vector3::Magnitude( value );
+		if ( magnitude > 0.f ) {
+			return value / magnitude;
+		}
+
+		return Vector3();
 	}
 };
 
@@ -89,7 +145,7 @@ struct Vector4 {
 		return Vector4( this->x / value.x, this->y / value.y, this->z / value.z, this->w / value.w );
 	}
 
-	Vector4 operator*( const Vector4& value ) {
+	Vector4 operator*( const Vector4& value ) const {
 		return Vector4(
 			w * value.x + x * value.w + y * value.z - z * value.y,
 			w * value.y + y * value.w + z * value.x - x * value.z,
@@ -122,5 +178,9 @@ struct Vector4 {
 
 	static Vector4 Scale( Vector4 a, Vector4 b ) {
 		return Vector4( a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w );
+	}
+
+	inline Vector4 Conjugate() const {
+		return Vector4( -x, -y, -z, w );
 	}
 };

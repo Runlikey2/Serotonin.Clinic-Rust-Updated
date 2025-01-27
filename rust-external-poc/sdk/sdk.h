@@ -132,7 +132,7 @@ public:
         if ( !alloc )
             return nullptr;
 
-        ReadMemory( _this + 0x20, alloc, size );
+        ReadMemory( _this + offsetof( Array<T>, _buffer ), alloc, size );
         return ( T* )alloc;
     }
 
@@ -146,7 +146,7 @@ public:
         if ( !alloc )
             return  { 0, nullptr };
 
-        ReadMemory( _this + 0x20, alloc, size );
+        ReadMemory( _this + offsetof( Array<T>, _buffer ), alloc, size );
         return { count, ( T* )alloc };
     }
 };
@@ -228,6 +228,14 @@ public:
 
         Vector3 get_position() {
             return TransformInternal( this ).position();
+        }
+
+        Vector3 get_forward() {
+            return TransformInternal( this ).forward();
+        }
+
+        bool Valid() {
+            return mHierarchyAddress && mIndex < 65536;
         }
     };
 
@@ -343,6 +351,99 @@ public:
 
         return worldPosition;
     }
+
+    inline Vector4 rotation() {
+        UpdateTrsXBuffer();
+        UpdateParentIndicesBuffer();
+
+        Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
+        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
+
+        int iterations = 0;
+        while ( index >= 0 && iterations++ < 256 ) {
+            auto& parent = mThreadSpecific->mtrsBuffer[ index ];
+
+            worldRotation = parent.q * worldRotation;
+
+            index = mThreadSpecific->mParentIndicesBuffer[ index ];
+        }
+
+        return worldRotation;
+    }
+
+    inline Vector3 right() {
+        static Vector3 right = Vector3( 1.f, 0.f, 0.f );
+        return rotation() * right;
+    }
+
+    inline Vector3 up() {
+        static Vector3 up = Vector3( 0.f, 1.f, 0.f );
+        return rotation() * up;
+    }
+
+    inline Vector3 forward() {
+        static Vector3 forward = Vector3( 0.f, 0.f, 1.f );
+        return rotation() * forward;
+    }
+
+    inline Vector3 TransformDirection( Vector3 localDirection ) {
+        return rotation() * localDirection;
+    }
+
+    inline Vector3 InverseTransformDirection( Vector3 worldDirection ) {
+        return rotation().Conjugate() * worldDirection;
+    }
+
+    inline Vector3 TransformPoint( Vector3 localPoint ) {
+        UpdateTrsXBuffer();
+        UpdateParentIndicesBuffer();
+
+        Vector3 worldPosition = localPoint;
+        int index = mTransformAccess.mIndex;
+
+        int iterations = 0;
+        while ( index >= 0 && iterations++ < 256 ) {
+            auto& parent = mThreadSpecific->mtrsBuffer[ index ];
+
+            worldPosition = worldPosition * parent.s;
+            worldPosition = parent.q * worldPosition;
+            worldPosition = worldPosition + parent.t;
+
+            index = mThreadSpecific->mParentIndicesBuffer[ index ];
+        }
+
+        return worldPosition;
+    }
+
+    inline Vector3 InverseTransformPoint( Vector3 worldPoint ) {
+        UpdateTrsXBuffer();
+        UpdateParentIndicesBuffer();
+
+        Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
+        Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
+
+        Vector3 localScale = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].s;
+
+        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
+
+        int iterations = 0;
+        while ( index >= 0 && iterations++ < 256 ) {
+            auto& parent = mThreadSpecific->mtrsBuffer[ index ];
+
+            worldPosition = parent.q * worldPosition;
+            worldPosition = worldPosition * parent.s;
+            worldPosition = worldPosition + parent.t;
+
+            worldRotation = parent.q * worldRotation;
+
+            index = mThreadSpecific->mParentIndicesBuffer[ index ];
+        }
+
+        Vector3 local = worldRotation.Conjugate() * ( worldPoint - worldPosition );
+        return local / localScale;
+
+        return worldPosition;
+    }
 };
 
 typedef TransformInternal::TransformAccess TransformAccess;
@@ -371,20 +472,8 @@ public:
 
 class Transform : public Component {
 public:
-    Vector3 get_localPosition() {
-        return TransformInternal( m_CachedPtr ).localPosition();
-    }
-
     Vector3 get_localPositionFast() {
         return ReadChain<Vector3>( m_CachedPtr, 0x30, 0x30, 0x8, 0x38, 0x90 );
-    }
-
-    Vector3 get_localScale() {
-        return TransformInternal( m_CachedPtr ).localScale();
-    }
-
-    Vector3 get_position() {
-        return TransformInternal( m_CachedPtr ).position();
     }
 };
 
@@ -540,7 +629,12 @@ public:
     private:
         uint8_t _[ 0x18 ];
     public:
-        T Get() {
+        T Get( bool remote = false ) {
+            if ( remote ) {
+                HiddenValue<T> local = ReadMemory<HiddenValue<T>>( _this );
+                return ( T )il2cpp_gchandle_get_target( local.gchandle.Get() );
+            }
+
             return ( T )il2cpp_gchandle_get_target( gchandle.Get() );
         }
 

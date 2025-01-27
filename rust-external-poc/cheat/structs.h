@@ -16,7 +16,7 @@ struct Entity {
         mID( id ), mPosition( position ), mTransformAccess( transformAccess ), mParented( parented ) {};
 };
 
-struct HEntity : public Entity {
+struct HEntity : Entity {
     int mLifestate;
     float mHealth;
 
@@ -97,7 +97,7 @@ struct Message {
     MessageType mType;
 };
 
-struct Entities : public Message {
+struct Entities : Message {
     ImVector<Entity> mResources;
     ImVector<Entity> mCollectables;
     ImVector<Entity> mLoot;
@@ -109,7 +109,7 @@ struct Entities : public Message {
     }
 };
 
-struct Players : public Message {
+struct Players : Message {
     ImVector<Player> mPlayers;
     ImVector<Player> mNPCs;
 
@@ -120,3 +120,5 @@ struct Players : public Message {
 
 inline EntityRegistry rEntities;
 
+inline Vector3* pCameraPosition;
+inline Vector3* pCameraForward;

@@ -5,7 +5,7 @@
 #include "../update/update.h"
 
 struct CollectionContext {
-    uint8_t mCacheBuffer[ 1024 ];
+    uint8_t mCacheBuffer[ 2048 ];
     Entities* mSentEntities;
     Players* mSentPlayers;
 };
@@ -23,9 +23,25 @@ struct EntityInfo {
         mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
+struct PlayerInfo {
+    Model* mModel;
+    int mLifestate;
+    float mHealth;
+    uint64_t mCurrentTeam;
+    uint64_t mActiveItem;
+    uint64_t mUserID;
+    PlayerInventory* mInventory;
+    String* mDisplayName;
+
+    PlayerInfo( Model* model, int lifestate, float health, uint64_t currentTeam,
+        uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName ) :
+        mModel( model ), mLifestate( lifestate ), mHealth( health ), mCurrentTeam( currentTeam ),
+        mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
+};
+
 void CacheEntity( int id, ImVector<Entity>& list, EntityInfo* info ) {
     TransformAccess transformAccess = info->mEntity->get_transformAccess( info->mCachedPtr );
-    if ( !transformAccess.mHierarchyAddress )
+    if ( !transformAccess.Valid() )
         return;
 
     bool parented = info->mParentEntity != nullptr;
@@ -34,15 +50,15 @@ void CacheEntity( int id, ImVector<Entity>& list, EntityInfo* info ) {
 
 void CacheHEntity( int id, ImVector<HEntity>& list, EntityInfo* info ) {
     TransformAccess transformAccess = info->mEntity->get_transformAccess( info->mCachedPtr );
-    if ( !transformAccess.mHierarchyAddress )
+    if ( !transformAccess.Valid() )
         return;
 
     bool parented = info->mParentEntity != nullptr;
     list.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, info->mLifestate, info->mHealth );
 }
 
-void CacheBones( Player& player, BasePlayer* basePlayer ) {
-    Model* model = basePlayer->model;
+void CacheBones( Player& player, PlayerInfo* playerInfo ) {
+    Model* model = playerInfo->mModel;
     if ( !model )
         return;
 
@@ -64,8 +80,8 @@ void CacheBones( Player& player, BasePlayer* basePlayer ) {
     }
 }
 
-void CacheBelt( Player& player, BasePlayer* basePlayer ) {
-    PlayerInventory* inventory = basePlayer->inventory;
+void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
+    PlayerInventory* inventory = playerInfo->mInventory;
     if ( !inventory )
         return;
 
@@ -84,8 +100,6 @@ void CacheBelt( Player& player, BasePlayer* basePlayer ) {
     Item** items = buffer->ReadAll( count, lContext.mCacheBuffer );
     if ( !items )
         return;
-
-    uint64_t activeItem = basePlayer->clActiveItem;
 
     for ( int i = 0; i < count; i++ ) {
         Item* item = items[ i ];
@@ -115,15 +129,18 @@ void CacheBelt( Player& player, BasePlayer* basePlayer ) {
         if ( !english )
             continue;
 
-        player.mBeltItems[ position ] = BeltItem( true, uid == activeItem, english, amount );
+        player.mBeltItems[ position ] = BeltItem( true, uid == playerInfo->mActiveItem, english, amount );
     }
 }
 
-void CachePlayer( ImVector<Player>& list, BasePlayer* basePlayer ) {
+void CachePlayer( ImVector<Player>& list, PlayerInfo* playerInfo ) {
     Player& player = list.emplace_back();
 
-    CacheBones( player, basePlayer );
-    CacheBelt( player, basePlayer );
+    player.mLifestate = playerInfo->mLifestate;
+    playerInfo->mDisplayName->Copy( &player.mName );
+
+    CacheBones( player, playerInfo );
+    CacheBelt( player, playerInfo );
 }
 
 void tCollect() {
@@ -133,7 +150,7 @@ void tCollect() {
     while ( true ) {
         LI_FN( Sleep ).cached()( 1 );
 
-        if ( tEntities.HasElapsed( 100 ) ) {
+        if ( tEntities.HasElapsed( 125 ) ) {
             BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
             if ( !clientEntities )
                 continue;
@@ -403,33 +420,52 @@ void tCollect() {
                 if ( !player )
                     continue;
 
+                auto [ klass, model, lifestate, health, currentTeam, activeItem, userID, inventory, displayName ] =
+                    ReadMemory<uintptr_t, Model*, int, float, uint64_t, BasePlayer::EncryptedValue<uint64_t>, 
+                        BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
+                            player, {
+                                0,
+                                Offsets::BaseEntity::model,
+                                Offsets::BaseCombatEntity::lifestate,
+                                Offsets::BaseCombatEntity::_health,
+                                Offsets::BasePlayer::currentTeam,
+                                Offsets::BasePlayer::clActiveItem,
+                                Offsets::BasePlayer::userID,
+                                Offsets::BasePlayer::inventory,
+                                Offsets::BasePlayer::_displayName
+                            }, lContext.mCacheBuffer 
+                        );
+
+                PlayerInfo playerInfo = PlayerInfo( model, lifestate, health, currentTeam, 
+                    activeItem.Get(), userID.Get(), inventory->Get( true ), displayName );
+                
                 if ( i == 0 ) {
                     continue;
                 }
 
-                if ( player->il2cpp_class == BasePlayer::klass ) {
-                    CachePlayer( msg->mPlayers, player );
+                else if ( klass == BasePlayer::klass ) {
+                    CachePlayer( msg->mPlayers, &playerInfo );
                     continue;
                 }
 
-                else if ( player->il2cpp_class == ScientistNPC::klass ) {
-                    CachePlayer( msg->mPlayers, player );
+                else if ( klass == ScientistNPC::klass ) {
+                    CachePlayer( msg->mPlayers, &playerInfo );
                     continue;
                 }
 
-                else if ( player->il2cpp_class == TunnelDweller::klass ) {
+                else if ( klass == TunnelDweller::klass ) {
 
                 }
 
-                else if ( player->il2cpp_class == UnderwaterDweller::klass ) {
+                else if ( klass == UnderwaterDweller::klass ) {
 
                 }
 
-                else if ( player->il2cpp_class == ScarecrowNPC::klass ) {
+                else if ( klass == ScarecrowNPC::klass ) {
 
                 }
 
-                else if ( player->il2cpp_class == GingerbreadNPC::klass ) {
+                else if ( klass == GingerbreadNPC::klass ) {
 
                 }
             }
