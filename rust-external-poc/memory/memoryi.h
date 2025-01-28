@@ -1,6 +1,9 @@
 #pragma once
 
-#include "../common.h"
+#include "../global.h"
+
+#include <array>
+#include <tuple>
 
 inline bool ReadMemory( uintptr_t address, void* buffer, size_t size ) {
     return fReadMemory( address, buffer, size );
@@ -14,7 +17,7 @@ inline void WriteMemory( uintptr_t address, T value ) {
 template <typename T>
 inline T ReadMemory( uintptr_t address ) {
     T buffer;
-    fReadMemory( address, &buffer, sizeof( buffer ) );
+    ReadMemory( address, &buffer, sizeof( buffer ) );
     return buffer;
 }
 

@@ -189,7 +189,8 @@
     <ClCompile Include="render\renderi.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="cheat\prefab.h" />
+    <ClInclude Include="cheat\global.h" />
+    <ClInclude Include="cheat\prefab_id.h" />
     <ClInclude Include="cheat\registry.h" />
     <ClInclude Include="cheat\render\render.h" />
     <ClInclude Include="cheat\structs.h" />
@@ -209,6 +210,7 @@
     <ClInclude Include="include\imgui\imstb_textedit.h" />
     <ClInclude Include="include\imgui\imstb_truetype.h" />
     <ClInclude Include="include\lazy_importer.h" />
+    <ClInclude Include="include\md5.h" />
     <ClInclude Include="include\nanoprintf.h" />
     <ClInclude Include="global.h" />
     <ClInclude Include="common.h" />

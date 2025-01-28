@@ -1,6 +1,7 @@
 #include "crocus.h"
-#include "../../common.h"
+#include "../../global.h"
 #include "sdk/Watch.h"
+#include "sdk/SafeOSD.h"
 
 uintptr_t crocus::GetModuleBaseAddress( uint64_t processID, uint64_t hash ) {
     Watch_ModuleInfo moduleInfo {
@@ -44,8 +45,22 @@ bool crocus::Initialize( uint64_t processID ) {
         _mm_pause();
     }
 
+    hRender = ( void* )SafeOSD_Init();
+    if ( !hRender )
+        return false;
+
     fReadMemory = crocus::ReadMemory;
     fWriteMemory = crocus::WriteMemory;
     fWaitForWatchStats = ( decltype( fWaitForWatchStats ) )Watch_WaitForStats;
+    fBeginFrame = ( decltype( fBeginFrame ) )SafeOSD_BeginFrame;
+    fEndFrame = ( decltype( fEndFrame ) )SafeOSD_EndFrame;
+    fDrawRect = ( decltype( fDrawRect ) )SafeOSD_AddRect;
+    fDrawFilledRect = ( decltype( fDrawFilledRect ) )SafeOSD_AddFilledRect;
+    fDrawCornerRect = ( decltype( fDrawCornerRect ) )SafeOSD_AddCornerRect;
+    fDrawCircle = ( decltype( fDrawCircle ) )SafeOSD_AddCircle;
+    fDrawFilledCircle = ( decltype( fDrawFilledCircle ) )SafeOSD_AddFilledCircle;
+    fDrawLine = ( decltype( fDrawLine ) )SafeOSD_AddLine;
+    fDrawString = ( decltype( fDrawString ) )SafeOSD_AddString;
+
     return true;
 }

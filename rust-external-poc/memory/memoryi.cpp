@@ -1,4 +1,7 @@
 #include "memoryi.h"
+#include "../crt/string/string.h"
+
+#include <windows.h>
 
 #define PAGE_SIZE 0x1000
 #define MAX_PATTERN_SIZE 128

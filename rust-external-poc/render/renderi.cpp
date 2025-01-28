@@ -1,37 +1,38 @@
 #include "renderi.h"
+#include "../global.h"
 
 void BeginFrame() {
-
+	fBeginFrame( hRender );
 }
 
 void EndFrame() {
-
+	fEndFrame( hRender );
 }
 
-void AddRect( float x, float y, float width, float height, float thickness, uint32_t color, float radius ) {
-
+void DrawRect( float x, float y, float width, float height, float thickness, uint32_t color, float radius ) {
+	fDrawRect( hRender, x, y, width, height, thickness, color, radius );
 }
 
-void AddFilledRect( float x, float y, float width, float height, uint32_t color, float radius ) {
-
+void DrawFilledRect( float x, float y, float width, float height, uint32_t color, float radius ) {
+	fDrawFilledRect( hRender, x, y, width, height, color, radius );
 }
 
-void AddCornerRect( float x, float y, float width, float height, float thickness, uint32_t color ) {
-
+void DrawCornerRect( float x, float y, float width, float height, float thickness, uint32_t color ) {
+	fDrawCornerRect( hRender, x, y, width, height, thickness, color );
 }
 
-void AddCircle( float x, float y, float radius, uint32_t color ) {
-
+void DrawCircle( float x, float y, float radius, uint32_t color ) {
+	fDrawCircle( hRender, x, y, radius, color );
 }
 
-void AddFilledCircle( float x, float y, float radius, uint32_t color ) {
-
+void DrawFilledCircle( float x, float y, float radius, uint32_t color ) {
+	fDrawFilledCircle( hRender, x, y, radius, color );
 }
 
-void AddLine( float x1, float y1, float x2, float y2, float thickness, uint32_t color ) {
-
+void DrawLine( float x1, float y1, float x2, float y2, float thickness, uint32_t color ) {
+	fDrawLine( hRender, x1, y1, x2, y2, thickness, color );
 }
 
-void AddString( float x, float y, float size, uint16_t flags, uint32_t color, const wchar_t* text ) {
-
+void DrawString( float x, float y, float size, uint16_t flags, uint32_t color, const wchar_t* text ) {
+	fDrawString( hRender, x, y, size, flags, color, text );
 }

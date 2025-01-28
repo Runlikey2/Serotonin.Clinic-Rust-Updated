@@ -79,13 +79,22 @@ public:
 	static inline int BARREL;
 	static inline int OIL_BARREL;
 	static inline int DIESEL_BARREL;
-	static inline int TOOL_BOX;
+	static inline int TOOL_CRATE;
 	static inline int VEHICLE_PARTS;
 	static inline int TECH_PARTS;
+	static inline int MINECART;
 	static inline int MINE_CRATE;
 	static inline int FUEL_CRATE;
-	static inline int FOOD;
+	static inline int FOOD_CRATE;
 	static inline int AIRDROP;
+	static inline int WOODEN_CRATE;
+	
+	static inline int PLAYER;
+	static inline int SCIENTIST;
+	static inline int TUNNEL_DWELLER;
+	static inline int UNDERWATER_DWELLER;
+	static inline int SCARECROW_NPC;
+	static inline int GINGERBREAD_NPC;
 
 	EntityRegistry() : mEntities( new EntityListing[ ENTITY_REGISTRY_COUNT ] ), mIndex( 0 ) {
 		STONE_ORE = Register( S( "Stone Ore" ) );
@@ -146,13 +155,22 @@ public:
 		BARREL = Register( S( "Barrel" ) );
 		OIL_BARREL = Register( S( "Oil Barrel" ) );
 		DIESEL_BARREL = Register( S( "Diesel Barrel" ) );
-		TOOL_BOX = Register( S( "Tool Box" ) );
+		TOOL_CRATE = Register( S( "Tool Crate" ) );
 		VEHICLE_PARTS = Register( S( "Vehicle Parts" ) );
 		TECH_PARTS = Register( S( "Tech Parts" ) );
+		MINECART = Register( S( "Minecart" ) );
 		MINE_CRATE = Register( S( "Mine Crate" ) );
 		FUEL_CRATE = Register( S( "Fuel Crate" ) );
-		FOOD = Register( S( "Food" ) );
+		FOOD_CRATE = Register( S( "Food Crate" ) );
 		AIRDROP = Register( S( "Airdrop" ) );
+		WOODEN_CRATE = Register( S( "Wooden Crate" ) );
+
+		PLAYER = Register( S( "Player" ) );
+		SCIENTIST = Register( S( "Scientist" ) );
+		TUNNEL_DWELLER = Register( S( "Tunnel Dweller" ) );
+		UNDERWATER_DWELLER = Register( S( "Underwater Dweller" ) );
+		SCARECROW_NPC = Register( S( "Scarecrow" ) );
+		GINGERBREAD_NPC = Register( S( "Gingerbread" ) );
 	}
 
 	EntityListing* Get( int id ) {

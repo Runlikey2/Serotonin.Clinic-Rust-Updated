@@ -281,6 +281,10 @@ private:
         }
 
         T& operator[]( int index ) {
+            if ( index > mCapacity ) {
+                return mBuffer[ mCapacity - 1 ];
+            }
+
             return mBuffer[ index ];
         }
     };
@@ -290,7 +294,7 @@ private:
         ResizableBuffer<int> mParentIndicesBuffer;
     };
 
-    static inline utility::ThreadLocalStorage<ThreadInfo, 2> mTls;
+    static inline utility::ThreadLocalStorage<ThreadInfo, 3> mTls;
 
     ThreadInfo* mThreadSpecific;
     TransformAccess mTransformAccess;

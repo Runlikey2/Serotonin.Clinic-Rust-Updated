@@ -3,7 +3,7 @@
 #include "../include/spsc-queue.h"
 #include "../common.h"
 #include "../sdk/sdk.h"
-#include "prefab.h"
+#include "prefab_id.h"
 #include "registry.h"
 
 struct Entity {
@@ -75,6 +75,7 @@ struct BeltItem {
 };
 
 struct Player {
+    int mID;
     int mLifestate;
     String mName;
     int mActiveItem;
@@ -100,9 +101,10 @@ struct Message {
 struct Entities : Message {
     ImVector<Entity> mResources;
     ImVector<Entity> mCollectables;
-    ImVector<Entity> mLoot;
-    ImVector<HEntity> mAnimals;
     ImVector<HEntity> mVehicles;
+    ImVector<HEntity> mAnimals;
+    ImVector<Entity> mLoot;
+    ImVector<HEntity> mTraps;
 
     Entities() {
         mType = MessageType::Entities;

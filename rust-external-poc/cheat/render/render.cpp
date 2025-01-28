@@ -1,13 +1,14 @@
 #include "render.h"
-#include "../../interaction/crocus/sdk/SafeOSD.h"
+#include "../../render/renderi.h"
 
 struct RenderContext {
     Entities* mEntities;
     Players* mPlayers;
-    SafeOSD_Context* mSafeOSD;
     Rect mRect;
+
     Matrix4x4 mViewMatrix;
     Vector3 mCameraPosition;
+    Vector3 mCameraForward;
 
     utility::Queue<Players*, 32> mFree;
 };
@@ -24,7 +25,7 @@ bool WorldToScreen( Vector3* world, Vector2* screen ) {
         ( lContext.mRect.h * 0.5f ) * ( 1.f - ( Vector3( lContext.mViewMatrix._12, lContext.mViewMatrix._22, lContext.mViewMatrix._32 ).Dot( *world ) + lContext.mViewMatrix._42 ) / w )
     ) + Vector2( lContext.mRect.x, lContext.mRect.y );
 
-    return lContext.mRect.Contains( *screen );
+    return true;
 }
 
 bool WorldToScreen( Vector3* world ) {
@@ -36,15 +37,15 @@ bool WorldToScreen( Vector3* world ) {
 }
 
 bool ShouldDraw() {
-    RECT rect;
-    if ( !GetClientRect( ( HWND )hWindow, &rect ) )
-        return false;
+    //RECT rect;
+    //if ( !GetClientRect( ( HWND )hWindow, &rect ) )
+    //    return false;
 
-    POINT point = { rect.left, rect.top };
-    if ( !ClientToScreen((HWND)hWindow, &point))
-        return false;
+    //POINT point = { rect.left, rect.top };
+    //if ( !ClientToScreen((HWND)hWindow, &point))
+    //    return false;
 
-    lContext.mRect = Rect( point.x, point.y, rect.right - rect.left, rect.bottom - rect.top );
+    lContext.mRect = Rect( 0.f, 0.f, 2560.f, 1440.f );
 
     Camera* mainCamera = MainCamera::static_fields->mainCamera;
     if ( !mainCamera )
@@ -53,6 +54,12 @@ bool ShouldDraw() {
     uintptr_t cachedPtr = mainCamera->m_CachedPtr;
     if ( !cachedPtr )
         return false;
+
+    TransformAccess transformAccess = mainCamera->get_transformAccess( cachedPtr );
+    if ( !transformAccess.Valid() )
+        return false;
+
+    lContext.mCameraForward = transformAccess.get_forward();
 
     auto [ cameraPosition, viewMatrix ] = 
         ReadMemory<Vector3, Matrix4x4>( cachedPtr, { 0x454, 0x30C } );
@@ -71,17 +78,28 @@ int lBoneConnections[][ 2 ] = {
     { 13, 15 }, { 15, 17 }
 };
 
-void DrawSkeleton( Player& player ) {
-    
+template <typename T>
+concept IsEntity = std::is_base_of_v<Entity, T>;
+
+template <typename T>
+void DrawEntities( ImVector<T>& entities ) {
+    for ( Entity& entity : entities ) {
+        Vector2 screen;
+        if ( !WorldToScreen( &entity.mPosition, &screen ) )
+            continue;
+
+        DrawString( screen.x, screen.y, 14.f, 0, 0xFF0000FF, rEntities.Get( entity.mID )->mWideName );
+    }
 }
 
 void tRender() {
     new( &qRender ) dro::SPSCQueue<Message*, 16>();
-    lContext.mSafeOSD = SafeOSD_Init();
+    pCameraPosition = &lContext.mCameraPosition;
+    pCameraForward = &lContext.mCameraForward;
 
     while ( true ) {
 #ifdef CROCUS
-        fWaitForWatchStats( StatType::CountFailure, 100 );
+        fWaitForWatchStats( StatType::CountFailure, 150 );
 #endif
 
         Message* msg = nullptr;
@@ -108,54 +126,44 @@ void tRender() {
         }
 
         if ( ShouldDraw() ) {
-            SafeOSD_BeginFrame( lContext.mSafeOSD );
+            BeginFrame();
 
             if ( lContext.mEntities ) {
-                for ( HEntity& animal : lContext.mEntities->mAnimals ) {
-                    if ( animal.mLifestate == LifeState::Alive ) {
-                        Vector2 screen;
-                        if ( WorldToScreen( &animal.mPosition, &screen ) ) {
-                            SafeOSD_AddString( lContext.mSafeOSD, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::OrangeRed, rEntities.Get( animal.mID )->mWideName );
-                        }
-                    }
-                }
+                Entities* entities = lContext.mEntities;
 
-                for ( HEntity& vehicle : lContext.mEntities->mVehicles ) {
-                    if ( vehicle.mLifestate == LifeState::Alive ) {
-                        Vector2 screen;
-                        if ( WorldToScreen( &vehicle.mPosition, &screen ) ) {
-                            SafeOSD_AddString( lContext.mSafeOSD, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::LightGreen, rEntities.Get( vehicle.mID )->mWideName );
-                        }
-                    }
-                }
-
-                for ( Entity& resource : lContext.mEntities->mLoot ) {
-                    Vector2 screen;
-                    if ( WorldToScreen( &resource.mPosition, &screen ) ) {
-                        SafeOSD_AddString( lContext.mSafeOSD, screen.x, screen.y, 15.f, SAFE_OSD_FLAG_ALIGN_CENTER | SAFE_OSD_FLAG_SMALL_FONT | SAFE_OSD_FLAG_SHADOW, SafeOSD_Color::LightBlue, rEntities.Get( resource.mID )->mWideName );
-                    }
-                }
+                DrawEntities( entities->mResources );
+                DrawEntities( entities->mCollectables );
+                DrawEntities( entities->mVehicles );
+                DrawEntities( entities->mAnimals );
+                DrawEntities( entities->mLoot );
+                DrawEntities( entities->mTraps );          
             }
 
             if ( lContext.mPlayers ) {
                 for ( Player& player : lContext.mPlayers->mPlayers ) {
-                    if ( WorldToScreen( &player.mBonePositions[ 1 ] ) && WorldToScreen( &player.mBonePositions[ 16 ] ) ) {
-                        Vector2 screen[ 18 ];
-                        for ( int i = 0; i < _countof( screen ); i++ ) {
-                            WorldToScreen( &player.mBonePositions[ i ], &screen[ i ] );
-                        }
+                    if ( player.mLifestate == LifeState::Dead )
+                        continue;
 
-                        for ( int j = 0; j < _countof( lBoneConnections ); j++ ) {
-                            Vector2* a = &screen[ lBoneConnections[ j ][ 0 ] ];
-                            Vector2* b = &screen[ lBoneConnections[ j ][ 1 ] ];
+                    Vector2 screen[ 18 ];
+                    bool success[ 18 ];
+                    for ( int i = 0; i < _countof( screen ); i++ ) {
+                        success[ i ] = WorldToScreen( &player.mBonePositions[ i ], &screen[ i ] );
+                    }
 
-                            SafeOSD_AddLine( lContext.mSafeOSD, a->x, a->y, b->x, b->y, 1.25f, SafeOSD_Color::White );
-                        }
+                    for ( int j = 0; j < _countof( lBoneConnections ); j++ ) {
+                        int aIndex = lBoneConnections[ j ][ 0 ];
+                        int bIndex = lBoneConnections[ j ][ 1 ];
+                        if ( !success[ aIndex ] || !success[ bIndex ] )
+                            continue;
+
+                        Vector2* aPosition = &screen[ aIndex ];
+                        Vector2* bPosition = &screen[ bIndex ];
+                        DrawLine( aPosition->x, aPosition->y, bPosition->x, bPosition->y, 1.15f, 0xAAAAAFFFF );              
                     }
                 }
             }
 
-            SafeOSD_EndFrame( lContext.mSafeOSD );
+            EndFrame();
         }
     }
 }

@@ -133,9 +133,10 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
     }
 }
 
-void CachePlayer( ImVector<Player>& list, PlayerInfo* playerInfo ) {
+void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
     Player& player = list.emplace_back();
 
+    player.mID = id;
     player.mLifestate = playerInfo->mLifestate;
     playerInfo->mDisplayName->Copy( &player.mName );
 
@@ -143,9 +144,26 @@ void CachePlayer( ImVector<Player>& list, PlayerInfo* playerInfo ) {
     CacheBelt( player, playerInfo );
 }
 
+template <typename T>
+concept IsEntity = std::is_base_of_v<Entity, T>;
+
+template <typename T>
+void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
+    for ( Entity& entity : entities ) {
+        if ( entity.mParented ) {
+            entity.mPosition = entity.mTransformAccess.get_position();
+            continue;
+        }
+
+        if ( moves ) {
+            entity.mPosition = entity.mTransformAccess.get_localPositionFast();
+        }
+    }
+}
+
 void tCollect() {
     new( &rEntities ) EntityRegistry();
-    static utility::Timer tEntities, tPlayers;
+    utility::Timer tEntities, tPlayers;
 
     while ( true ) {
         LI_FN( Sleep ).cached()( 1 );
@@ -194,170 +212,292 @@ void tCollect() {
                     entity, cachedPtr, parentEntity, lifestate, health );
 
                 switch ( prefabID ) {
-                    case Resource::stone_ore: case Resource::stone_ore_sand:
-                    case Resource::stone_ore_snow: case Resource::stone_ore_radtown: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores/stone-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_sand/stone-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_snow/stone-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/ore_stone.prefab" ): {
                         CacheEntity( EntityRegistry::STONE_ORE, msg->mResources, &entityInfo );
                         break;
                     }
 
-                    case Resource::metal_ore: case Resource::metal_ore_sand:
-                    case Resource::metal_ore_snow: case Resource::metal_ore_radtown: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores/metal-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_sand/metal-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_snow/metal-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/ore_metal.prefab" ): {
                         CacheEntity( EntityRegistry::METAL_ORE, msg->mResources, &entityInfo );
                         break;
                     }
 
-                    case Resource::sulfur_ore: case Resource::sulfur_ore_sand:
-                    case Resource::sulfur_ore_snow: case Resource::sulfur_ore_radtown: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores/sulfur-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_sand/sulfur-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_snow/sulfur-ore.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/ore_sulfur.prefab" ): {
                         CacheEntity( EntityRegistry::SULFUR_ORE, msg->mResources, &entityInfo );
                         break;
                     }
 
-                    case Resource::wood_pile: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/wood_log_pile/wood-pile.prefab" ): {
                         CacheEntity( EntityRegistry::WOOD_PILE, msg->mResources, &entityInfo );
                         break;
                     }
 
-                    case Collectable::hemp: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/hemp/hemp-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::HEMP, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::mushroom_cluster_5: case Collectable::mushroom_cluster_6: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/mushrooms/mushroom-cluster-5.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/mushrooms/mushroom-cluster-6.prefab" ): {
                         CacheEntity( EntityRegistry::MUSHROOM, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::pumpkin: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/pumpkin/pumpkin-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::PUMPKIN, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::corn: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/corn/corn-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::CORN, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::potato: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/potato/potato-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::POTATO, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::stone: case Collectable::halloween_stone: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/stone-collectable.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/halloween/halloween-stone-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::STONE, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::metal: case Collectable::halloween_metal: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/metal-collectable.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/halloween/halloween-metal-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::METAL, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::sulfur: case Collectable::halloween_sulfur: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/sulfur-collectable.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/halloween/halloween-sulfur-collectible.prefab" ): {
                         CacheEntity( EntityRegistry::SULFUR, msg->mCollectables, &entityInfo );
                         break;
                     }
 
-                    case Collectable::wood: case Collectable::halloween_wood: {
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/wood/wood-collectable.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/stone/halloween/halloween-wood-collectable.prefab" ): {
                         CacheEntity( EntityRegistry::WOOD, msg->mCollectables, &entityInfo );
                         break;
                     }
-                    case Vehicle::rowboat: {
+
+                    case PREFAB( "assets/content/vehicles/boats/rowboat/rowboat.prefab" ): {
                         CacheHEntity( EntityRegistry::ROWBOAT, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::rhib: {
+                    case PREFAB( "assets/content/vehicles/boats/rhib/rhib.prefab" ): {
                         CacheHEntity( EntityRegistry::RHIB, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::minicopter: {
+                    case PREFAB( "assets/content/vehicles/minicopter/minicopter.entity.prefab" ): {
                         CacheHEntity( EntityRegistry::MINICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::scrap_transport_helicopter: {
+                    case PREFAB( "assets/content/vehicles/scrap heli carrier/scraptransporthelicopter.prefab" ): {
                         CacheHEntity( EntityRegistry::SCRAP_HELICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::attack_helicopter: {
+                    case PREFAB( "assets/content/vehicles/attackhelicopter/attackhelicopter.entity.prefab" ): {
                         CacheHEntity( EntityRegistry::ATTACK_HELICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::tugboat: {
+                    case PREFAB( "assets/content/vehicles/boats/tugboat/tugboat.prefab" ): {
                         CacheHEntity( EntityRegistry::TUGBOAT, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::submarine_solo: case Vehicle::submarine_duo: {
+                    case PREFAB( "assets/content/vehicles/submarine/submarinesolo.entity.prefab" ):
+                    case PREFAB( "assets/content/vehicles/submarine/submarineduo.entity.prefab" ): {
                         CacheHEntity( EntityRegistry::SUBMARINE, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::hot_air_balloon: {
+                    case PREFAB( "assets/prefabs/deployable/hot air balloon/hotairballoon.prefab" ): {
                         CacheHEntity( EntityRegistry::HOT_AIR_BALLOON, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::diver_propulsion_vehicle: {
+                    case PREFAB( "assets/content/vehicles/dpv/dpv.deployed.prefab" ): {
                         CacheHEntity( EntityRegistry::DIVER_PROPULSION_VEHICLE, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::patrol_helicopter: {
+                    case PREFAB( "assets/prefabs/npc/patrol helicopter/patrolhelicopter.prefab" ): {
                         CacheHEntity( EntityRegistry::PATROL_HELICOPTER, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Vehicle::bradley: {
+                    case PREFAB( "assets/prefabs/npc/m2bradley/bradleyapc.prefab" ): {
                         CacheHEntity( EntityRegistry::BRADLEY, msg->mVehicles, &entityInfo );
                         break;
                     }
 
-                    case Animal::bear: {
+                    case PREFAB( "assets/rust.ai/agents/bear/bear.prefab" ): {
                         CacheHEntity( EntityRegistry::BEAR, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::polar_bear: {
+                    case PREFAB( "assets/rust.ai/agents/bear/polarbear.prefab" ): {
                         CacheHEntity( EntityRegistry::POLAR_BEAR, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::boar: {
+                    case PREFAB( "assets/rust.ai/agents/boar/boar.prefab" ): {
                         CacheHEntity( EntityRegistry::BOAR, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::chicken: {
+                    case PREFAB( "assets/rust.ai/agents/chicken/chicken.prefab" ): {
                         CacheHEntity( EntityRegistry::CHICKEN, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::horse: {
+                    case PREFAB( "assets/rust.ai/nextai/testridablehorse.prefab" ): {
                         CacheHEntity( EntityRegistry::HORSE, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::stag: {
+                    case PREFAB( "assets/rust.ai/agents/stag/stag.prefab" ): {
                         CacheHEntity( EntityRegistry::STAG, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::wolf: {
+                    case PREFAB( "assets/rust.ai/agents/wolf/wolf2.prefab" ): {
                         CacheHEntity( EntityRegistry::WOLF, msg->mAnimals, &entityInfo );
                         break;
                     }
 
-                    case Animal::shark: {
-                        CacheHEntity( EntityRegistry::SHARK, msg->mAnimals, &entityInfo );
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-1.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-2.prefab" ): 
+                    case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_1.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_2.prefab" ): {
+                        CacheEntity( EntityRegistry::BARREL, msg->mLoot, &entityInfo );
                         break;
                     }
 
-                    case Loot::crate_normal: {
+                    case PREFAB( "assets/bundled/prefabs/radtown/oil_barrel.prefab" ): {
+                        CacheEntity( EntityRegistry::OIL_BARREL, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_basic.prefab" ): {
+                        CacheEntity( EntityRegistry::WOODEN_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_ammunition.prefab" ): {
+                        CacheEntity( EntityRegistry::AMMO_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/trash-pile-1.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_food_1.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_food_2.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2_food.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/foodbox.prefab" ): {
+                        CacheEntity( EntityRegistry::FOOD_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab" ): {
+                        CacheEntity( EntityRegistry::FUEL_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/tech_parts_1.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/tech_parts_2.prefab" ): {
+                        CacheEntity( EntityRegistry::TECH_PARTS, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/vehicle_parts.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/vehicle_parts.prefab" ): {
+                        CacheEntity( EntityRegistry::VEHICLE_PARTS, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab" ): 
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab" ): {
+                        CacheEntity( EntityRegistry::CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2_medical.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_medical.prefab" ): {
+                        CacheEntity( EntityRegistry::MEDICAL_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_tools.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_tools.prefab" ): {
+                        CacheEntity( EntityRegistry::TOOL_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_normal.prefab" ): {
                         CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_elite.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_elite.prefab" ): {
+                        CacheEntity( EntityRegistry::ELITE_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/minecart.prefab" ): {
+                        CacheEntity( EntityRegistry::MINECART, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_mine.prefab" ): {
+                        CacheEntity( EntityRegistry::MINE_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/single shot trap/guntrap.deployed.prefab" ): {
+                        CacheHEntity( EntityRegistry::SHOTGUN_TRAP, msg->mTraps, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/npc/flame turret/flameturret.deployed.prefab" ): {
+                        CacheHEntity( EntityRegistry::FLAME_TURRET, msg->mTraps, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/landmine/landmine.prefab" ): {
+                        CacheHEntity( EntityRegistry::LAND_MINE, msg->mTraps, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/bear trap/beartrap.prefab" ): {
+                        CacheHEntity( EntityRegistry::BEAR_TRAP, msg->mTraps, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/npc/sam_site_turret/sam_site_turret_deployed.prefab" ): {
+                        CacheHEntity( EntityRegistry::SAM_SITE, msg->mTraps, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/npc/autoturret/autoturret_deployed.prefab" ): {
+                        CacheHEntity( EntityRegistry::AUTO_TURRET, msg->mTraps, &entityInfo );
                         break;
                     }
                 }
@@ -369,32 +509,15 @@ void tCollect() {
         }
 
         if ( lContext.mSentEntities ) {
-            for ( Entity& loot : lContext.mSentEntities->mLoot ) {
-                if ( loot.mParented ) {
-                    loot.mPosition = loot.mTransformAccess.get_position();
-                }
-            }
+            Entities* entities = lContext.mSentEntities;
 
-            for ( HEntity& animal : lContext.mSentEntities->mAnimals ) {
-                if ( animal.mParented ) {
-                    animal.mPosition = animal.mTransformAccess.get_position();
-                    continue;
-                }
-
-                animal.mPosition = animal.mTransformAccess.get_localPositionFast();
-            }
-
-            for ( HEntity& vehicle : lContext.mSentEntities->mVehicles ) {
-                if ( vehicle.mParented ) {
-                    vehicle.mPosition = vehicle.mTransformAccess.get_position();
-                    continue;
-                }
-
-                vehicle.mPosition = vehicle.mTransformAccess.get_localPositionFast();
-            }
+            UpdateEntityPositions( entities->mVehicles );
+            UpdateEntityPositions( entities->mAnimals );
+            UpdateEntityPositions( entities->mLoot, false );
+            UpdateEntityPositions( entities->mTraps, false );
         }
 
-        if ( tPlayers.HasElapsed( 50 ) ) {
+        if ( tPlayers.HasElapsed( 250 ) ) {
             ListDictionary<uint64_t, BasePlayer*>* visiblePlayerList = BasePlayer::static_fields->visiblePlayerList;
             if ( !visiblePlayerList )
                 continue;
@@ -444,29 +567,33 @@ void tCollect() {
                 }
 
                 else if ( klass == BasePlayer::klass ) {
-                    CachePlayer( msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::PLAYER, msg->mPlayers, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == ScientistNPC::klass ) {
-                    CachePlayer( msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::SCIENTIST, msg->mPlayers, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == TunnelDweller::klass ) {
-
+                    CachePlayer( EntityRegistry::TUNNEL_DWELLER, msg->mPlayers, &playerInfo );
+                    continue;
                 }
 
                 else if ( klass == UnderwaterDweller::klass ) {
-
+                    CachePlayer( EntityRegistry::UNDERWATER_DWELLER, msg->mPlayers, &playerInfo );
+                    continue;
                 }
 
                 else if ( klass == ScarecrowNPC::klass ) {
-
+                    CachePlayer( EntityRegistry::SCARECROW_NPC, msg->mPlayers, &playerInfo );
+                    continue;
                 }
 
                 else if ( klass == GingerbreadNPC::klass ) {
-
+                    CachePlayer( EntityRegistry::GINGERBREAD_NPC, msg->mPlayers, &playerInfo );
+                    continue;
                 }
             }
 
