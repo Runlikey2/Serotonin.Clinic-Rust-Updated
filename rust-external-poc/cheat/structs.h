@@ -24,6 +24,16 @@ struct HEntity : Entity {
         Entity( id, position, transformAccess, parented ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
+struct IEntity : Entity {
+    String mName;
+    int mAmount;
+
+    IEntity( int id, Vector3 position, TransformAccess transformAccess, bool parented, String* name, int amount ) :
+        Entity( id, position, transformAccess, parented ), mAmount( amount ) { 
+        name->Copy( &mName );
+    };
+};
+
 enum Bones {
     neck = 46,
     head = 47,
@@ -105,6 +115,7 @@ struct Entities : Message {
     ImVector<HEntity> mAnimals;
     ImVector<Entity> mLoot;
     ImVector<HEntity> mTraps;
+    ImVector<IEntity> mDroppedItems;
 
     Entities() {
         mType = MessageType::Entities;

@@ -717,3 +717,8 @@ public:
 
     static inline StaticFields* static_fields;
 };
+
+class WorldItem {
+public:
+    WRAP_PLACEMENT( Item*, item, Offsets::WorldItem::item );
+};

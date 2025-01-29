@@ -39,22 +39,53 @@ struct PlayerInfo {
         mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
 };
 
-void CacheEntity( int id, ImVector<Entity>& list, EntityInfo* info ) {
+void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
     TransformAccess transformAccess = info->mEntity->get_transformAccess( info->mCachedPtr );
     if ( !transformAccess.Valid() )
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    list.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented );
+    entities.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented );
 }
 
-void CacheHEntity( int id, ImVector<HEntity>& list, EntityInfo* info ) {
+void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
     TransformAccess transformAccess = info->mEntity->get_transformAccess( info->mCachedPtr );
     if ( !transformAccess.Valid() )
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    list.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, info->mLifestate, info->mHealth );
+    entities.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, info->mLifestate, info->mHealth );
+}
+
+void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
+    TransformAccess transformAccess = _info->mEntity->get_transformAccess( _info->mCachedPtr );
+    if ( !transformAccess.Valid() )
+        return;
+
+    Item* item = ( ( WorldItem* )_info->mEntity )->item;
+    if ( !item )
+        return;
+
+    auto [ info, amount ] =
+        ReadMemory<ItemDefinition*, int>(
+            item, {
+                Offsets::Item::info,
+                Offsets::Item::amount,
+            }, lContext.mCacheBuffer );
+
+    if ( !info )
+        return;
+
+    Phrase* displayName = info->displayName;
+    if ( !displayName )
+        return;
+
+    String* english = displayName->english;
+    if ( !english )
+        return;
+
+    bool parented = _info->mParentEntity != nullptr;
+    IEntity& droppedItem = entities.emplace_back( -1, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, english, amount );
 }
 
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
@@ -500,6 +531,11 @@ void tCollect() {
                         CacheHEntity( EntityRegistry::AUTO_TURRET, msg->mTraps, &entityInfo );
                         break;
                     }
+
+                    case PREFAB( "assets/prefabs/misc/burlap sack/generic_world.prefab" ): {
+                        CacheIEntity( msg->mDroppedItems, &entityInfo );
+                        break;
+                    }
                 }
             }
 
@@ -515,6 +551,7 @@ void tCollect() {
             UpdateEntityPositions( entities->mAnimals );
             UpdateEntityPositions( entities->mLoot, false );
             UpdateEntityPositions( entities->mTraps, false );
+            UpdateEntityPositions( entities->mDroppedItems );
         }
 
         if ( tPlayers.HasElapsed( 250 ) ) {
