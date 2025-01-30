@@ -51,12 +51,14 @@ enum class SafeOSD_CommandId : uint8_t {
 /// </summary>
 enum class SafeOSD_RenderType : uint8_t {
 	FilledRect,
+	FilledRectCustom,
 	Rect,
 	CornerRect,
 	FilledCircle,
 	Circle,
 	Line,
 	String,
+	StringASCII,
 	Max,
 };
 
@@ -220,6 +222,10 @@ typedef struct {
 		} FilledRect;
 
 		struct {
+			float Width, Height, Tl, Tr, Bl, Br;
+		} FilledRectCustom;
+
+		struct {
 			float Width, Height, Thickness, Radius;
 		} Rect;
 
@@ -245,6 +251,13 @@ typedef struct {
 			uint16_t Length;
 			wchar_t Text[ SAFE_OSD_MAX_STRING_LEN ];
 		} String;
+
+		struct {
+			float Size;
+			uint16_t Flags;
+			uint16_t Length;
+			char Text[ SAFE_OSD_MAX_STRING_LEN ];
+		} StringASCII;
 	};
 } SafeOSD_Command;
 
@@ -297,6 +310,8 @@ SAFE_OSD_INLINE void SafeOSD_BeginFrame( SafeOSD_Context* context ) {
 	if ( !context ) {
 		return;
 	}
+
+	memset( &context->Commands, 0, sizeof( context->Commands ) );
 
 	context->Count = 0;
 }
@@ -366,6 +381,40 @@ SAFE_OSD_INLINE void SafeOSD_AddFilledRect( SafeOSD_Context* context, float x, f
 	cmd->FilledRect.Width = width;
 	cmd->FilledRect.Height = height;
 	cmd->FilledRect.Radius = radius;
+}
+
+/// <summary>
+/// Add a custom filled rect to the current frame
+/// </summary>
+/// <param name="context">Pointer to a context</param>
+/// <param name="x">X coord in pixels</param>
+/// <param name="y">Y coord in pixels</param>
+/// <param name="width">Width in pixels</param>
+/// <param name="height">Height in pixels</param>
+/// <param name="rgba">RGBA color code</param>
+/// <param name="tl">Top left rounding</param>
+/// <param name="tr">Top right rounding</param>
+/// <param name="bl">Bottom left rounding</param>
+/// <param name="br">Bottom right rounding</param>
+/// <returns></returns>
+SAFE_OSD_INLINE void SafeOSD_AddFilledRectCustom( SafeOSD_Context* context, float x, float y, float width, float height,
+	uint32_t rgba, float tl, float tr, float bl, float br ) {
+	SafeOSD_Command* cmd = SafeOSD_GetNextCommand( context );
+
+	if ( !cmd ) {
+		return;
+	}
+
+	cmd->Type = SafeOSD_RenderType::FilledRectCustom;
+	cmd->X = x;
+	cmd->Y = y;
+	cmd->RGBA = rgba;
+	cmd->FilledRectCustom.Width = width;
+	cmd->FilledRectCustom.Height = height;
+	cmd->FilledRectCustom.Tl = tl;
+	cmd->FilledRectCustom.Tr = tr;
+	cmd->FilledRectCustom.Bl = bl;
+	cmd->FilledRectCustom.Br = br;
 }
 
 /// <summary>
@@ -537,4 +586,40 @@ SAFE_OSD_INLINE void SafeOSD_AddString( SafeOSD_Context* context, float x, float
 
 	memcpy( cmd->String.Text, text, cmd->String.Length * sizeof( wchar_t ) );
 	cmd->String.Text[ cmd->String.Length ] = L'\0';
+}
+
+/// <summary>
+/// Add a ascii string to the current frame
+/// </summary>
+/// <param name="context">Pointer to a context</param>
+/// <param name="x">X coord in pixels</param>
+/// <param name="y">Y coord in pixels</param>
+/// <param name="size">Size of the font to render in pixels</param>
+/// <param name="center">Toggle to center the text</param>
+/// <param name="outline">Toggle to outline the text</param>
+/// <param name="rgba">RGBA color code</param>
+/// <param name="text">Pointer to a null-terminated ascii string</param>
+/// <returns></returns>
+SAFE_OSD_INLINE void SafeOSD_AddStringASCII( SafeOSD_Context* context, float x, float y, float size, uint16_t flags,
+	uint32_t rgba, const char* text ) {
+	SafeOSD_Command* cmd = SafeOSD_GetNextCommand( context );
+
+	if ( !cmd ) {
+		return;
+	}
+
+	cmd->Type = SafeOSD_RenderType::StringASCII;
+	cmd->X = x;
+	cmd->Y = y;
+	cmd->RGBA = rgba;
+	cmd->String.Size = size;
+	cmd->String.Flags = flags;
+	cmd->String.Length = ( uint16_t )crt::strlen( text );
+
+	if ( cmd->String.Length >= SAFE_OSD_MAX_STRING_LEN ) {
+		cmd->String.Length = SAFE_OSD_MAX_STRING_LEN - 1;
+	}
+
+	memcpy( cmd->String.Text, text, cmd->String.Length * sizeof( char ) );
+	cmd->String.Text[ cmd->String.Length ] = '\0';
 }

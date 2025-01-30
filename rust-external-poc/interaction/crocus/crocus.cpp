@@ -56,11 +56,13 @@ bool crocus::Initialize( uint64_t processID ) {
     fEndFrame = ( decltype( fEndFrame ) )SafeOSD_EndFrame;
     fDrawRect = ( decltype( fDrawRect ) )SafeOSD_AddRect;
     fDrawFilledRect = ( decltype( fDrawFilledRect ) )SafeOSD_AddFilledRect;
+    fDrawFilledRectCustom = ( decltype( fDrawFilledRectCustom ) )SafeOSD_AddFilledRectCustom;
     fDrawCornerRect = ( decltype( fDrawCornerRect ) )SafeOSD_AddCornerRect;
     fDrawCircle = ( decltype( fDrawCircle ) )SafeOSD_AddCircle;
     fDrawFilledCircle = ( decltype( fDrawFilledCircle ) )SafeOSD_AddFilledCircle;
     fDrawLine = ( decltype( fDrawLine ) )SafeOSD_AddLine;
-    fDrawString = ( decltype( fDrawString ) )SafeOSD_AddString;
+    fDrawStringA = ( decltype( fDrawStringA ) )SafeOSD_AddStringASCII;
+    fDrawStringW = ( decltype( fDrawStringW ) )SafeOSD_AddString;
 
     return true;
 }
