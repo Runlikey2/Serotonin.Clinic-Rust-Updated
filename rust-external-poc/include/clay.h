@@ -14,6 +14,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "../utility/utility.h"
+
 // -----------------------------------------
 // HEADER DECLARATIONS ---------------------
 // -----------------------------------------
@@ -1583,41 +1585,7 @@ uint32_t Clay__RehashWithNumber(uint32_t id, uint32_t number) {
 }
 
 uint32_t Clay__HashTextWithConfig(const char *text, Clay_TextElementConfig *config) {
-    uint32_t hash = 0;
-    uintptr_t pointerAsNumber = (uintptr_t)text;
-
-    hash += pointerAsNumber;
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += crt::strlen(text);
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += config->fontId;
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += config->fontSize;
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += config->lineHeight;
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += config->letterSpacing;
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += config->wrapMode;
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-
-    hash += (hash << 3);
-    hash ^= (hash >> 11);
-    hash += (hash << 15);
-    return hash + 1; // Reserve the hash result of zero as "null id"
+    return utility::Hash( text );
 }
 
 Clay__MeasuredWord *Clay__AddMeasuredWord(Clay__MeasuredWord word, Clay__MeasuredWord *previousWord) {
@@ -2425,15 +2393,22 @@ void Clay__CalculateFinalLayout() {
             Clay__MeasuredWord *measuredWord = Clay__MeasuredWordArray_Get(&context->measuredWords, wordIndex);
             // Only word on the line is too large, just render it anyway
             if (lineLengthChars == 0 && lineWidth + measuredWord->width > containerElement->dimensions.width) {
-                //Clay__WrappedTextLineArray_Add(&context->wrappedTextLines, CLAY__INIT(Clay__WrappedTextLine) { { measuredWord->width, lineHeight }, { &buffer[measuredWord->startOffset] } });
+                Clay__WrappedTextLine wrappedTextLine = Clay__WrappedTextLine { { measuredWord->width, lineHeight }, measuredWord->length };
+                for (int32_t i = 0; i < measuredWord->length; i++) {
+                    wrappedTextLine.line[i] = textElementData->text[measuredWord->startOffset + i];
+                }
+                Clay__WrappedTextLineArray_Add(&context->wrappedTextLines, wrappedTextLine);
                 textElementData->wrappedLines.length++;
                 wordIndex = measuredWord->next;
                 lineStartOffset = measuredWord->startOffset + measuredWord->length;
             }
             // measuredWord->length == 0 means a newline character
             else if (measuredWord->length == 0 || lineWidth + measuredWord->width > containerElement->dimensions.width) {
-                // Wrapped text lines list has overflowed, just render out the line
-                //Clay__WrappedTextLineArray_Add(&context->wrappedTextLines, CLAY__INIT(Clay__WrappedTextLine) { { lineWidth, lineHeight }, { &buffer[lineStartOffset] } });
+                Clay__WrappedTextLine wrappedTextLine = Clay__WrappedTextLine { { lineWidth, lineHeight }, lineLengthChars };
+                for (int32_t i = 0; i < lineLengthChars; i++ ) {
+                    wrappedTextLine.line[i] = textElementData->text[lineStartOffset + i];
+                }
+                Clay__WrappedTextLineArray_Add(&context->wrappedTextLines, wrappedTextLine);
                 textElementData->wrappedLines.length++;
                 if (lineLengthChars == 0 || measuredWord->length == 0) {
                     wordIndex = measuredWord->next;
@@ -2441,14 +2416,19 @@ void Clay__CalculateFinalLayout() {
                 lineWidth = 0;
                 lineLengthChars = 0;
                 lineStartOffset = measuredWord->startOffset;
-            } else {
+            }
+            else {
                 lineWidth += measuredWord->width;
                 lineLengthChars += measuredWord->length;
                 wordIndex = measuredWord->next;
             }
         }
         if (lineLengthChars > 0) {
-            //Clay__WrappedTextLineArray_Add(&context->wrappedTextLines, CLAY__INIT(Clay__WrappedTextLine) { { lineWidth, lineHeight }, { &buffer[lineStartOffset] } });
+            Clay__WrappedTextLine wrappedTextLine = Clay__WrappedTextLine { { lineWidth, lineHeight }, lineLengthChars };
+            for (int32_t i = 0; i < lineLengthChars; i++ ) {
+                wrappedTextLine.line[i] = textElementData->text[lineStartOffset + i];
+            }
+            Clay__WrappedTextLineArray_Add(&context->wrappedTextLines, wrappedTextLine);
             textElementData->wrappedLines.length++;
         }
         containerElement->dimensions.height = lineHeight * (float)textElementData->wrappedLines.length;
