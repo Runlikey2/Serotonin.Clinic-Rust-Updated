@@ -1411,7 +1411,7 @@ struct Clay_Context {
     Clay_ErrorHandler errorHandler;
     Clay_BooleanWarnings booleanWarnings;
     Clay__WarningArray warnings;
-
+    Clay_Vector2 rootPosition;
     Clay_PointerData pointerInfo;
     Clay_Dimensions layoutDimensions;
     Clay_ElementId dynamicElementIndexBaseHash;
@@ -2516,7 +2516,7 @@ void Clay__CalculateFinalLayout() {
         dfsBuffer.length = 0;
         Clay__LayoutElementTreeRoot *root = Clay__LayoutElementTreeRootArray_Get(&context->layoutElementTreeRoots, rootIndex);
         Clay_LayoutElement *rootElement = Clay_LayoutElementArray_Get(&context->layoutElements, (int)root->layoutElementIndex);
-        Clay_Vector2 rootPosition = CLAY__DEFAULT_STRUCT;
+        Clay_Vector2 rootPosition = context->rootPosition;
         Clay_LayoutElementHashMapItem *parentHashMapItem = Clay__GetHashMapItem(root->parentId);
         // Position root floating containers
         if (Clay__ElementHasConfig(rootElement, CLAY__ELEMENT_CONFIG_TYPE_FLOATING_CONTAINER) && parentHashMapItem) {
@@ -3760,6 +3760,10 @@ void Clay_SetPointerState(Clay_Vector2 position, bool isPointerDown) {
             context->pointerInfo.state = CLAY_POINTER_DATA_RELEASED_THIS_FRAME;
         }
     }
+}
+
+void Clay_SetRootPosition(Clay_Vector2 position) {
+    Clay_GetCurrentContext()->rootPosition = position;
 }
 
 CLAY_WASM_EXPORT("Clay_Initialize")
