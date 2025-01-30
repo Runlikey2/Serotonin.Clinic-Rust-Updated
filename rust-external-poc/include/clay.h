@@ -84,6 +84,8 @@
 
 #define CLAY_ID(label) Clay__AttachId(Clay__HashString(CLAY_STRING(label), 0, 0))
 
+#define CLAY_IDN(offset, seed) Clay__AttachId(Clay__HashNumber(offset, seed))
+
 #define CLAY_IDI(label, index) Clay__AttachId(Clay__HashString(CLAY_STRING(label), index, 0))
 
 #define CLAY_ID_LOCAL(label) CLAY_IDI_LOCAL(label, 0)
@@ -1758,6 +1760,7 @@ Clay_LayoutElementHashMapItem* Clay__AddHashMapItem(Clay_ElementId elementId, Cl
                 hashItem->layoutElement = layoutElement;
                 hashItem->debugData->collision = false;
             } else { // Multiple collisions this frame - two elements have the same ID
+                LOG( "CLAY_ERROR_TYPE_DUPLICATE_ID\n" );
                 context->errorHandler.errorHandlerFunction(CLAY__INIT(Clay_ErrorData) {
                     .errorType = CLAY_ERROR_TYPE_DUPLICATE_ID,
                     .userData = context->errorHandler.userData });
