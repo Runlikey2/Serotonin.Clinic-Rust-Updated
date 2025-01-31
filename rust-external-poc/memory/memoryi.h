@@ -16,7 +16,7 @@ inline void WriteMemory( uintptr_t address, T value ) {
 
 template <typename T>
 inline T ReadMemory( uintptr_t address ) {
-    T buffer;
+    T buffer {};
     ReadMemory( address, &buffer, sizeof( buffer ) );
     return buffer;
 }

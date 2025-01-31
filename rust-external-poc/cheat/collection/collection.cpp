@@ -40,16 +40,16 @@ struct PlayerInfo {
 };
 
 void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
-    TransformAccess transformAccess = info->mEntity->get_transformAccess( info->mCachedPtr );
-    if ( !transformAccess.Valid() )
+    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    entities.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented );
+    entities.emplace_back( id, parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast(), cachedTransform, parented );
 }
 
 void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
-    TransformAccess transformAccess = info->mEntity->get_transformAccess( info->mCachedPtr );
+    CachedTransform transformAccess = info->mEntity->get_cachedTransform( info->mCachedPtr );
     if ( !transformAccess.Valid() )
         return;
 
@@ -58,8 +58,8 @@ void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
 }
 
 void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
-    TransformAccess transformAccess = _info->mEntity->get_transformAccess( _info->mCachedPtr );
-    if ( !transformAccess.Valid() )
+    CachedTransform cachedTransform = _info->mEntity->get_cachedTransform( _info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
         return;
 
     Item* item = ( ( WorldItem* )_info->mEntity )->item;
@@ -85,7 +85,7 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
         return;
 
     bool parented = _info->mParentEntity != nullptr;
-    IEntity& droppedItem = entities.emplace_back( -1, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, english, amount );
+    IEntity& droppedItem = entities.emplace_back( -1, parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast(), cachedTransform, parented, english, amount );
 }
 
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
@@ -106,8 +106,11 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
         if ( !transform )
             continue;
 
-        player.mBoneTransforms[ i ] = transform->get_transformAccess();
-        player.mBonePositions[ i ] = player.mBoneTransforms[ i ].get_position();
+        player.mCachedTransforms[ i ] = transform->get_cachedTransform();
+        if ( !player.mCachedTransforms[ i ].Valid() )
+            continue;
+
+        player.mBonePositions[ i ] = player.mCachedTransforms[ i ].get_position();
     }
 }
 
@@ -182,12 +185,16 @@ template <typename T>
 void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
     for ( Entity& entity : entities ) {
         if ( entity.mParented ) {
-            entity.mPosition = entity.mTransformAccess.get_position();
+            Vector3 position = entity.mCachedTransform.get_position();
+            if ( !position.Empty() ) {
+                entity.mPosition = position;
+            }
+
             continue;
         }
 
         if ( moves ) {
-            entity.mPosition = entity.mTransformAccess.get_localPositionFast();
+            entity.mPosition = entity.mCachedTransform.get_localPositionFast();
         }
     }
 }

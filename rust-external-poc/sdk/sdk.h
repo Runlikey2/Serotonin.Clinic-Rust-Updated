@@ -219,11 +219,22 @@ class TransformInternal {
 public:
     class TransformAccess {
     public:
-        uintptr_t mHierarchyAddress;
-        int mIndex;
+        uintptr_t mHierarchyAddress; 
+        int mIndex;               
+    };
+
+    struct TransformData {
+        uintptr_t mLocalTransforms;
+        uintptr_t mParentIndices;
+    };
+
+    struct CachedTransform {
+        uintptr_t mInternalTransform;
+        TransformAccess mTransformAccess;
+        TransformData mTransformData;
 
         Vector3 get_localPositionFast() {
-            return ReadMemory<Vector3>( mHierarchyAddress + 0x90 );
+            return ReadMemory<Vector3>( mTransformAccess.mHierarchyAddress + 0x90 );
         }
 
         Vector3 get_position() {
@@ -235,16 +246,13 @@ public:
         }
 
         bool Valid() {
-            return mHierarchyAddress && mIndex < 65536;
+            return mInternalTransform != 0;
         }
     };
 
-private:
-    struct TransformData {
-        uintptr_t mLocalTransforms;
-        uintptr_t mParentIndices;
-    };
+    static inline int sSaves;
 
+private:
     class trsX {
     public:
         Vector3 t;
@@ -267,7 +275,7 @@ private:
             mBuffer = new T[ mCapacity ];
         }
 
-        void UpdateBuffer( uintptr_t address, int capacity ) {
+        bool UpdateBuffer( uintptr_t address, int capacity ) {
             if ( capacity > mCapacity ) {
                 if ( mBuffer ) {
                     delete[] mBuffer;
@@ -277,7 +285,7 @@ private:
                 mCapacity = capacity;
             }
 
-            ReadMemory( address, mBuffer, sizeof( T ) * capacity );
+            return ReadMemory( address, mBuffer, sizeof( T ) * capacity );
         }
 
         T& operator[]( int index ) {
@@ -294,31 +302,44 @@ private:
         ResizableBuffer<int> mParentIndicesBuffer;
     };
 
-    static inline utility::ThreadLocalStorage<ThreadInfo, 3> mTls;
+    static inline utility::ThreadLocalStorage<ThreadInfo, 3> sTls;
 
+    uintptr_t mAddress;
     ThreadInfo* mThreadSpecific;
     TransformAccess mTransformAccess;
     TransformData mTransformData;
 
-    void UpdateTrsXBuffer() {
-        mThreadSpecific->mtrsBuffer.UpdateBuffer( 
+    bool UpdateTrsXBuffer() {
+        return mThreadSpecific->mtrsBuffer.UpdateBuffer( 
             mTransformData.mLocalTransforms, ( mTransformAccess.mIndex * 2 ) + sizeof( trsX ) );
     }
 
-    void UpdateParentIndicesBuffer() {
-        mThreadSpecific->mParentIndicesBuffer.UpdateBuffer( 
+    bool UpdateParentIndicesBuffer() {
+        return mThreadSpecific->mParentIndicesBuffer.UpdateBuffer(
             mTransformData.mParentIndices, ( mTransformAccess.mIndex * 2 ) + sizeof( int ) );
     }
 
+    bool UpdateBuffers() {
+        // If this failed, it means we've read the TransformAccess at a volatile time, and our pointer to the matrices and indices buffer is bad,
+        // so we will try to read the TransformAccess once more using the address of the TransformInternal
+        if ( !UpdateTrsXBuffer() || !UpdateParentIndicesBuffer() ) {
+            mTransformAccess = ReadMemory<TransformAccess>( mAddress + 0x38 );
+            mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
+
+            return UpdateTrsXBuffer() && UpdateParentIndicesBuffer();
+        }
+
+        return true;
+    }
+
 public:
-    TransformInternal( uintptr_t address ) : mThreadSpecific( mTls.Get() ) {
+    TransformInternal( uintptr_t address ) : mAddress( address ), mThreadSpecific( sTls.Get() ) {
         mTransformAccess = ReadMemory<TransformAccess>( address + 0x38 );
         mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
     }
 
-    TransformInternal( TransformAccess* transformAccess ) : mThreadSpecific( mTls.Get() ), mTransformAccess( *transformAccess ) {      
-        mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
-    }
+    TransformInternal( CachedTransform* cached ) : mAddress( cached->mInternalTransform ), mThreadSpecific( sTls.Get() ),
+        mTransformAccess( cached->mTransformAccess ), mTransformData( cached->mTransformData ) {};
 
     Vector3 localPosition() {
         return ReadMemory<trsX>( 
@@ -336,8 +357,8 @@ public:
     }
 
     Vector3 position() {
-        UpdateTrsXBuffer();
-        UpdateParentIndicesBuffer();
+        if ( !UpdateBuffers() )
+            return Vector3();
 
         Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
         int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
@@ -357,8 +378,8 @@ public:
     }
 
     inline Vector4 rotation() {
-        UpdateTrsXBuffer();
-        UpdateParentIndicesBuffer();
+        if ( !UpdateBuffers() )
+            return Vector4();
 
         Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
         int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
@@ -399,8 +420,8 @@ public:
     }
 
     inline Vector3 TransformPoint( Vector3 localPoint ) {
-        UpdateTrsXBuffer();
-        UpdateParentIndicesBuffer();
+        if ( !UpdateBuffers() )
+            return Vector3();
 
         Vector3 worldPosition = localPoint;
         int index = mTransformAccess.mIndex;
@@ -420,8 +441,8 @@ public:
     }
 
     inline Vector3 InverseTransformPoint( Vector3 worldPoint ) {
-        UpdateTrsXBuffer();
-        UpdateParentIndicesBuffer();
+        if ( !UpdateBuffers() )
+            return Vector3();
 
         Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
         Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
@@ -450,7 +471,9 @@ public:
     }
 };
 
+typedef TransformInternal::CachedTransform CachedTransform;
 typedef TransformInternal::TransformAccess TransformAccess;
+typedef TransformInternal::TransformData TransformData;
 
 class Object {
 public:
@@ -469,8 +492,19 @@ public:
         return ReadChain<Transform*>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
     }
 
-    TransformAccess get_transformAccess( uintptr_t cachedPtr = 0 ) {
-        return ReadChain<TransformAccess>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8, 0x38 );
+    CachedTransform get_cachedTransform( uintptr_t cachedPtr = 0 ) {
+        CachedTransform cachedTransform {};
+
+        cachedTransform.mInternalTransform = ReadChain<uintptr_t>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8 );
+        if ( !cachedTransform.mInternalTransform )
+            return cachedTransform;
+
+        cachedTransform.mTransformAccess = ReadMemory<TransformAccess>( cachedTransform.mInternalTransform + 0x38 );
+        if ( !cachedTransform.mTransformAccess.mHierarchyAddress )
+            return cachedTransform;
+
+        cachedTransform.mTransformData = ReadMemory<TransformData>( cachedTransform.mTransformAccess.mHierarchyAddress + 0x18 );
+        return cachedTransform;
     }
 };
 

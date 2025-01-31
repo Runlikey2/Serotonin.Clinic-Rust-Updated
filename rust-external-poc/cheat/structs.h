@@ -9,27 +9,27 @@
 struct Entity {
     int mID;
     Vector3 mPosition;
-    TransformAccess mTransformAccess;
+    CachedTransform mCachedTransform;
     bool mParented;
 
-    Entity( int id, Vector3 position, TransformAccess transformAccess, bool parented ) :
-        mID( id ), mPosition( position ), mTransformAccess( transformAccess ), mParented( parented ) {};
+    Entity( int id, Vector3 position, CachedTransform cachedTransform, bool parented ) :
+        mID( id ), mPosition( position ), mCachedTransform( cachedTransform ), mParented( parented ) {};
 };
 
 struct HEntity : Entity {
     int mLifestate;
     float mHealth;
 
-    HEntity( int id, Vector3 position, TransformAccess transformAccess, bool parented, int lifestate, float health ) :
-        Entity( id, position, transformAccess, parented ), mLifestate( lifestate ), mHealth( health ) {};
+    HEntity( int id, Vector3 position, CachedTransform cachedTransform, bool parented, int lifestate, float health ) :
+        Entity( id, position, cachedTransform, parented ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
 struct IEntity : Entity {
     String mName;
     int mAmount;
 
-    IEntity( int id, Vector3 position, TransformAccess transformAccess, bool parented, String* name, int amount ) :
-        Entity( id, position, transformAccess, parented ), mAmount( amount ) { 
+    IEntity( int id, Vector3 position, CachedTransform cachedTransform, bool parented, String* name, int amount ) :
+        Entity( id, position, cachedTransform, parented ), mAmount( amount ) {
         name->Copy( &mName );
     };
 };
@@ -90,7 +90,7 @@ struct Player {
     String mName;
     int mActiveItem;
     BeltItem mBeltItems[ 6 ];
-    TransformAccess mBoneTransforms[ 18 ];
+    CachedTransform mCachedTransforms[ 18 ];
     Vector3 mBonePositions[ 18 ];
 
     Player() {

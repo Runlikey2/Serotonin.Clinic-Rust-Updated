@@ -117,6 +117,10 @@ struct Vector3 {
 
 		return Vector3();
 	}
+
+	bool Empty() {
+		return this->x == 0.f && this->y == 0.f && this->z == 0.f;
+	}
 };
 
 struct Vector4 {
