@@ -106,12 +106,10 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
         if ( !transform )
             continue;
 
-        player.mCachedTransforms[ i ] = transform->get_cachedTransform();
-        if ( !player.mCachedTransforms[ i ].Valid() )
-            continue;
-
-        player.mBonePositions[ i ] = player.mCachedTransforms[ i ].get_position();
+        player.mCachedTransforms[ i ] = transform->m_CachedPtr;
     }
+
+    player.UpdateBonePositions();
 }
 
 void CacheBelt( Player& player, PlayerInfo* playerInfo ) {

@@ -90,12 +90,36 @@ struct Player {
     String mName;
     int mActiveItem;
     BeltItem mBeltItems[ 6 ];
-    CachedTransform mCachedTransforms[ 18 ];
+    uintptr_t mCachedTransforms[ 18 ];
     Vector3 mBonePositions[ 18 ];
 
     Player() {
         memset( this, 0, sizeof( Player ) );
         mActiveItem = -1;
+    }
+
+    void UpdateBonePositions() {
+        TransformData transformData;
+        int maximum = 0, indices[ 18 ];
+        for ( int i = 0; i < _countof( mBonePositions ); i++ ) {
+            TransformAccess transformAccess = ReadMemory<TransformAccess>( mCachedTransforms[ i ] + 0x38 );
+            if ( transformAccess.mIndex > maximum ) {
+                maximum = transformAccess.mIndex;
+            }
+
+            if ( i == 0 ) {
+                transformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + 0x18 );
+            }
+
+            indices[ i ] = transformAccess.mIndex;
+        }
+
+        TransformInternal batch = TransformInternal( transformData );
+        batch.LoadBuffers( maximum );
+
+        for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
+            mBonePositions[ j ] = batch.get_positionLoaded( indices[ j ] );
+        }
     }
 };
 

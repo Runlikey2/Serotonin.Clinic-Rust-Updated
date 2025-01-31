@@ -238,11 +238,11 @@ public:
         }
 
         Vector3 get_position() {
-            return TransformInternal( this ).position();
+            return TransformInternal( this ).get_position();
         }
 
         Vector3 get_forward() {
-            return TransformInternal( this ).forward();
+            return TransformInternal( this ).get_forward();
         }
 
         bool Valid() {
@@ -250,9 +250,6 @@ public:
         }
     };
 
-    static inline int sSaves;
-
-private:
     class trsX {
     public:
         Vector3 t;
@@ -275,7 +272,7 @@ private:
             mBuffer = new T[ mCapacity ];
         }
 
-        bool UpdateBuffer( uintptr_t address, int capacity ) {
+        void UpdateBuffer( uintptr_t address, int capacity ) {
             if ( capacity > mCapacity ) {
                 if ( mBuffer ) {
                     delete[] mBuffer;
@@ -285,7 +282,7 @@ private:
                 mCapacity = capacity;
             }
 
-            return ReadMemory( address, mBuffer, sizeof( T ) * capacity );
+            ReadMemory( address, mBuffer, sizeof( T ) * capacity );
         }
 
         T& operator[]( int index ) {
@@ -309,30 +306,34 @@ private:
     TransformAccess mTransformAccess;
     TransformData mTransformData;
 
-    bool UpdateTrsXBuffer() {
-        return mThreadSpecific->mtrsBuffer.UpdateBuffer( 
+    void UpdateTrsXBuffer() {
+        mThreadSpecific->mtrsBuffer.UpdateBuffer( 
             mTransformData.mLocalTransforms, ( mTransformAccess.mIndex * 2 ) + sizeof( trsX ) );
     }
 
-    bool UpdateParentIndicesBuffer() {
-        return mThreadSpecific->mParentIndicesBuffer.UpdateBuffer(
+    void UpdateParentIndicesBuffer() {
+        mThreadSpecific->mParentIndicesBuffer.UpdateBuffer(
             mTransformData.mParentIndices, ( mTransformAccess.mIndex * 2 ) + sizeof( int ) );
     }
 
-    bool UpdateBuffers() {
-        // If this failed, it means we've read the TransformAccess at a volatile time, and our pointer to the matrices and indices buffer is bad,
-        // so we will try to read the TransformAccess once more using the address of the TransformInternal
-        if ( !UpdateTrsXBuffer() || !UpdateParentIndicesBuffer() ) {
-            mTransformAccess = ReadMemory<TransformAccess>( mAddress + 0x38 );
-            mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
-
-            return UpdateTrsXBuffer() && UpdateParentIndicesBuffer();
+    void UpdateBuffers() {
+        TransformAccess transformAccess = ReadMemory<TransformAccess>( mAddress + 0x38 );
+        if ( mTransformAccess.mIndex != transformAccess.mIndex ) {
+            mTransformAccess = transformAccess;
+            mTransformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + 0x18 );
         }
 
-        return true;
+        UpdateTrsXBuffer();
+        UpdateParentIndicesBuffer();
     }
 
-public:
+    void LoadBuffers( int maximum ) {
+        mTransformAccess.mIndex = maximum;
+
+        UpdateTrsXBuffer();
+        UpdateParentIndicesBuffer();
+    }
+
     TransformInternal( uintptr_t address ) : mAddress( address ), mThreadSpecific( sTls.Get() ) {
         mTransformAccess = ReadMemory<TransformAccess>( address + 0x38 );
         mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
@@ -341,24 +342,27 @@ public:
     TransformInternal( CachedTransform* cached ) : mAddress( cached->mInternalTransform ), mThreadSpecific( sTls.Get() ),
         mTransformAccess( cached->mTransformAccess ), mTransformData( cached->mTransformData ) {};
 
-    Vector3 localPosition() {
+    TransformInternal( TransformData transformData ) :mThreadSpecific( sTls.Get() ), mTransformData( transformData ) {}
+
+    Vector3 get_localPosition() {
         return ReadMemory<trsX>( 
             mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).t;
     }
 
-    Vector3 localScale() {
+    Vector3 get_localScale() {
         return ReadMemory<trsX>(
             mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).s;
     }
 
-    Vector4 localRotation() {
+    Vector4 get_localRotation() {
         return ReadMemory<trsX>( 
             mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).q;
     }
 
-    Vector3 position() {
-        if ( !UpdateBuffers() )
-            return Vector3();
+    Vector3 get_position( bool loaded = false ) {
+        if ( !loaded ) {
+            UpdateBuffers();
+        }
 
         Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
         int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
@@ -377,9 +381,13 @@ public:
         return worldPosition;
     }
 
-    inline Vector4 rotation() {
-        if ( !UpdateBuffers() )
-            return Vector4();
+    Vector3 get_positionLoaded( int index ) {
+        mTransformAccess.mIndex = index;
+        return get_position( true );
+    }
+
+    inline Vector4 get_rotation() {
+        UpdateBuffers();
 
         Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
         int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
@@ -396,32 +404,31 @@ public:
         return worldRotation;
     }
 
-    inline Vector3 right() {
+    inline Vector3 get_right() {
         static Vector3 right = Vector3( 1.f, 0.f, 0.f );
-        return rotation() * right;
+        return get_rotation() * right;
     }
 
-    inline Vector3 up() {
+    inline Vector3 get_up() {
         static Vector3 up = Vector3( 0.f, 1.f, 0.f );
-        return rotation() * up;
+        return get_rotation() * up;
     }
 
-    inline Vector3 forward() {
+    inline Vector3 get_forward() {
         static Vector3 forward = Vector3( 0.f, 0.f, 1.f );
-        return rotation() * forward;
+        return get_rotation() * forward;
     }
 
     inline Vector3 TransformDirection( Vector3 localDirection ) {
-        return rotation() * localDirection;
+        return get_rotation() * localDirection;
     }
 
     inline Vector3 InverseTransformDirection( Vector3 worldDirection ) {
-        return rotation().Conjugate() * worldDirection;
+        return get_rotation().Conjugate() * worldDirection;
     }
 
     inline Vector3 TransformPoint( Vector3 localPoint ) {
-        if ( !UpdateBuffers() )
-            return Vector3();
+        UpdateBuffers();
 
         Vector3 worldPosition = localPoint;
         int index = mTransformAccess.mIndex;
@@ -441,8 +448,7 @@ public:
     }
 
     inline Vector3 InverseTransformPoint( Vector3 worldPoint ) {
-        if ( !UpdateBuffers() )
-            return Vector3();
+        UpdateBuffers();
 
         Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
         Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
