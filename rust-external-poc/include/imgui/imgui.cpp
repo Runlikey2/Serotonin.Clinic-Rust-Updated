@@ -1,5 +1,3 @@
-#include "../../pch.h"
-
 // dear imgui, v1.91.6
 // (main code and documentation)
 
@@ -1068,6 +1066,7 @@ CODE
 #define IMGUI_DEFINE_MATH_OPERATORS
 #endif
 
+#include "../../pch.h"
 #include "imgui.h"
 #ifndef IMGUI_DISABLE
 #include "imgui_internal.h"
