@@ -1,14 +1,18 @@
 #include "input.h"
 #include "../interaction/crocus/sdk/CoreSDK.h"
 
-static CoreSDK_KeyStates lKeyStates;
-static CoreSDK_KeyStates lPreviousKeyStates;
+CoreSDK_KeyStates lKeyStates;
+CoreSDK_KeyStates lPreviousKeyStates;
+POINT lCursorPosition;
+POINT lPreviousCursorPosition;
 
 void input::BeginFrame() {
+    GetCursorPos( &lCursorPosition );
     CoreSDK_GetKeyStates( &lKeyStates );
 }
 
 void input::EndFrame() {
+    lPreviousCursorPosition = lCursorPosition;
     lPreviousKeyStates = lKeyStates;
 }
 

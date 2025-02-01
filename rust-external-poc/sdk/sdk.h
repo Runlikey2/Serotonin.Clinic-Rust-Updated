@@ -104,6 +104,14 @@ struct Rect {
     bool Contains( Vector2 position ) {
         return position.x > x && position.y > y && position.x < ( x + w ) && position.y < ( y + h );
     }
+
+    bool Contains( POINT point ) {
+        return point.x > x && point.y > y && point.x < ( x + w ) && point.y < ( y + h );
+    }
+
+    bool Contains( float _x, float _y ) {
+        return _x > x && _y > y && _x < ( x + w ) && _y < ( y + h );
+    }
 };
 
 struct Matrix4x4 {
