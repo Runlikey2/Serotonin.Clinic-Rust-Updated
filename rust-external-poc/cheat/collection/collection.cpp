@@ -1,3 +1,5 @@
+#include "../../pch.h"
+
 #include "collection.h"
 #include "../structs.h"
 #include "../../sdk/sdk.h"

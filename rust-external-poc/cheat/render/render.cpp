@@ -1,5 +1,7 @@
+#include "../../pch.h"
 #include "render.h"
 #include "../../render/renderi.h"
+#include "../../input/input.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -9,6 +11,8 @@ struct RenderContext {
     Matrix4x4 mViewMatrix;
     Vector3 mCameraPosition;
     Vector3 mCameraForward;
+
+    wchar_t mFormatBuffer[ 1024 ];
 
     utility::Queue<Players*, 32> mFree;
 };
@@ -55,11 +59,11 @@ bool ShouldDraw() {
     if ( !cachedPtr )
         return false;
 
-    TransformAccess transformAccess = mainCamera->get_transformAccess( cachedPtr );
+ /*   TransformAccess transformAccess = mainCamera->get_transformAccess( cachedPtr );
     if ( !transformAccess.Valid() )
         return false;
 
-    lContext.mCameraForward = transformAccess.get_forward();
+    lContext.mCameraForward = transformAccess.get_forward();*/
 
     auto [ cameraPosition, viewMatrix ] = 
         ReadMemory<Vector3, Matrix4x4>( cachedPtr, { 0x454, 0x30C } );
@@ -78,8 +82,13 @@ int lBoneConnections[][ 2 ] = {
     { 13, 15 }, { 15, 17 }
 };
 
-template <typename T>
-concept IsEntity = std::is_base_of_v<Entity, T>;
+const wchar_t* FormatString( wchar_t* format, ... ) {
+    va_list val;
+    va_start( val, format );
+    wvsprintfW( lContext.mFormatBuffer, format, val );
+    va_end( val );
+    return lContext.mFormatBuffer;
+}
 
 template <typename T>
 void DrawEntities( ImVector<T>& entities ) {
@@ -88,9 +97,27 @@ void DrawEntities( ImVector<T>& entities ) {
         if ( !WorldToScreen( &entity.mPosition, &screen ) )
             continue;
 
-        DrawString( screen.x, screen.y, 14.f, 0, 0xFF0000FF, rEntities.Get( entity.mID )->mWideName );
+        DrawString( screen.x, screen.y, 13.f, SHADOW | ALIGN_CENTER | SMALL_FONT, COL32( 255, 0, 0, 64 ), rEntities.Get( entity.mID )->mWideName );
+        DrawString( screen.x, screen.y + 11.f, 13.f, SHADOW | ALIGN_CENTER | SMALL_FONT, 0xFFFFFFFF,
+            FormatString( WS( L"%dm" ), ( int )lContext.mCameraPosition.Distance( entity.mPosition ) ) );
     }
 }
+
+void DrawDroppedItems( ImVector<IEntity>& entities ) {
+    for ( IEntity& entity : entities ) {
+        Vector2 screen;
+        if ( !WorldToScreen( &entity.mPosition, &screen ) )
+            continue;
+
+        float distance = lContext.mCameraPosition.Distance( entity.mPosition );
+        //if ( distance > )
+
+        DrawString( screen.x, screen.y, 14.f, SHADOW | ALIGN_CENTER | SMALL_FONT, COL32( 177, 156, 217, 64 ), FormatString( WS( L"%ws (%dx)" ), entity.mName._firstChar, entity.mAmount ) );
+        DrawString( screen.x, screen.y + 12.f, 14.f, SHADOW | ALIGN_CENTER | SMALL_FONT, COL32( 177, 156, 217, 64 ), FormatString( WS( L"%dm" ), ( int )distance ) );
+    }
+}
+
+#include "../../ui/serotonin.h"
 
 void tRender() {
     new( &qRender ) dro::SPSCQueue<Message*, 16>();
@@ -125,9 +152,10 @@ void tRender() {
             }
         }
 
-        if ( ShouldDraw() ) {
-            BeginFrame();
+        input::BeginFrame();
+        BeginFrame();
 
+        if ( ShouldDraw() ) {
             if ( lContext.mEntities ) {
                 Entities* entities = lContext.mEntities;
 
@@ -136,7 +164,8 @@ void tRender() {
                 DrawEntities( entities->mVehicles );
                 DrawEntities( entities->mAnimals );
                 DrawEntities( entities->mLoot );
-                DrawEntities( entities->mTraps );          
+                DrawEntities( entities->mTraps );     
+                DrawDroppedItems( entities->mDroppedItems );
             }
 
             if ( lContext.mPlayers ) {
@@ -158,12 +187,15 @@ void tRender() {
 
                         Vector2* aPosition = &screen[ aIndex ];
                         Vector2* bPosition = &screen[ bIndex ];
-                        DrawLine( aPosition->x, aPosition->y, bPosition->x, bPosition->y, 1.15f, 0xAAAAAFFFF );              
+                        DrawLine( aPosition->x, aPosition->y, bPosition->x, bPosition->y, 1.15f, COL32( 9, 255, 0, 255 ) );              
                     }
                 }
             }
-
-            EndFrame();
         }
+
+        DrawMenu();
+
+        EndFrame();
+        input::EndFrame();
     }
 }

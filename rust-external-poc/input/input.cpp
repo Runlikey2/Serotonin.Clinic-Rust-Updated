@@ -1,3 +1,5 @@
+#include "../pch.h"
+
 #include "input.h"
 #include "../interaction/crocus/sdk/CoreSDK.h"
 

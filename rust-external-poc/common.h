@@ -23,9 +23,3 @@
 #endif
 
 #include "global.h"
-#include "crt/crt.h"
-#include "utility/utility.h"
-#include "include/imgui/imgui_internal.h"
-#include "include/lazy_importer.h"
-
-#include <windows.h>

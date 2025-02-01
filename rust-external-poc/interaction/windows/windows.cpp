@@ -1,8 +1,6 @@
+#include "../../pch.h"
 #include "windows.h"
-#include "../../common.h"
-
-#include <tlhelp32.h>
-#include <windows.h>
+#include "../../global.h"
 
 HANDLE hProcess;
 

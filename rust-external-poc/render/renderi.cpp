@@ -1,3 +1,5 @@
+#include "../pch.h"
+
 #include "renderi.h"
 #include "../global.h"
 

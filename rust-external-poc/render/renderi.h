@@ -2,8 +2,17 @@
 
 #include <cstdint>
 
-#define COLOR( r, g, b, a ) \
+#define COL32( r, g, b, a ) \
 	( ( ( r & 255 ) << 24 ) | ( ( g & 255 ) << 16 ) | ( ( b & 255 ) << 8 ) | ( a & 255 ) )
+
+#define OUTLINE ( 1 << 0 )
+#define ALIGN_CENTER ( 1 << 1 )
+#define ALIGN_RIGHT ( 1 << 2 )
+#define ALIGN_MIDDLE ( 1 << 3 )
+#define ALIGN_BOTTOM ( 1 << 4 )
+#define SHADOW ( 1 << 5 )
+#define SMALL_FONT ( 1 << 6 )
+#define UI_FONT ( 1 << 8 )
 
 void BeginFrame();
 void EndFrame();

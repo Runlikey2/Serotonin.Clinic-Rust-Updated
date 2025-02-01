@@ -1,3 +1,5 @@
+#include "../../../pch.h"
+
 //
 // Module: Crocus-CoreSDK
 // Version: 3.1

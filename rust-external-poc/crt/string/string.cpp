@@ -1,9 +1,8 @@
+#include "../../pch.h"
 #include "string.h"
 
 #define NANOPRINTF_IMPLEMENTATION
 #include "../../include/nanoprintf.h"
-
-#include <limits.h>
 
 template <class T>
 __forceinline T* tcscat_s( T* dest, unsigned int len, const T* src ) {

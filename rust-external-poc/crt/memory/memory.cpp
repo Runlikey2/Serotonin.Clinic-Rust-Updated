@@ -1,7 +1,5 @@
+#include "../../pch.h"
 #include "memory.h"
-#include "../../include/lazy_importer.h"
-
-#include <windows.h>
 
 #define PROCESS_HEAP *( HANDLE** )( __readgsqword( 0x60 ) + 0x30 )
 

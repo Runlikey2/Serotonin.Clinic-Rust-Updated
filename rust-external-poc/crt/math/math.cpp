@@ -1,8 +1,5 @@
+#include "../../pch.h"
 #include "math.h"
-
-#include <stdint.h>
-#include <intrin.h>
-#include <float.h>
 
 #pragma warning( push, 0 )
 
