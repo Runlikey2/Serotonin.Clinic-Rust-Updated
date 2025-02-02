@@ -75,6 +75,8 @@ bool PopulateClasses() {
 }
 
 int main() {
+    crt::init();
+
     uint32_t processID = wini::GetProcessID( H( "RustClient.exe" ) );
     if ( !processID ) 
         return 1;
