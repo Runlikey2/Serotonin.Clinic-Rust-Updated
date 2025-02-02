@@ -83,7 +83,7 @@ int main() {
     if ( hWindow == ( uintptr_t )-1 )
         return 2;
 
-    if ( !wini::Initialize( processID ) )
+    if ( !crocus::Initialize( processID ) )
         return 3;
 
     hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
