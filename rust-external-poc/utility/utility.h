@@ -98,8 +98,10 @@ namespace utility {
 	};
 
 	template <typename T, int N>
-	class Queue {
+	class LIFOQueue {
 	public:
+		LIFOQueue() : mCount( 0 ) {};
+
 		bool Push( T item ) {
 			if ( mCount < N ) {
 				mBuffer[ mCount++ ] = item;
@@ -112,6 +114,44 @@ namespace utility {
 		T Pop() {
 			if ( mCount > 0 ) {
 				return mBuffer[ --mCount ];
+			}
+
+			return T();
+		}
+
+		int GetCount() {
+			return mCount;
+		}
+
+		int GetCapacity() {
+			return N;
+		}
+
+	private:
+		T mBuffer[ N ];
+		int mCount;
+	};
+
+	template <typename T, int N>
+	class FIFOQueue {
+	public:
+		FIFOQueue() : mCount( 0 ) {};
+
+		bool Push( T item ) {
+			if ( mCount < N ) {
+				mBuffer[ mCount++ ] = item;
+				return true;
+			}
+
+			return false;
+		}
+
+		T Pop() {
+			if ( mCount > 0 ) {
+				T value = mBuffer[ 0 ];
+				memmove( &mBuffer[ 0 ], &mBuffer[ 1 ], sizeof( T ) * ( mCount - 1 ) );
+				--mCount;
+				return value;
 			}
 
 			return T();

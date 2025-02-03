@@ -234,8 +234,6 @@ public:
     struct TransformData {
         uintptr_t mLocalTransforms;
         uintptr_t mParentIndices;
-
-        TransformData() : mLocalTransforms( 0 ), mParentIndices( 0 ) {};
     };
 
     struct CachedTransform {

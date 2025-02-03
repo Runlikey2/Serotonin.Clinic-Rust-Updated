@@ -8,7 +8,6 @@ struct UpdateContext {
 static UpdateContext lContext;
 
 void tUpdate() {
-    new( &qUpdate ) dro::SPSCQueue<Players*, 16>();
     utility::Timer tUpdateCamera;
 
     while ( true ) {

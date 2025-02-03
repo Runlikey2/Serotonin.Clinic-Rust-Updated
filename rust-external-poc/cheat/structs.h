@@ -102,7 +102,7 @@ struct Player {
 
     void UpdateBonePositions() {
         TransformData transformData;
-        int maximum = 0, indices[ 18 ]{};
+        int maximum = 0, indices[ 18 ];
         for ( int i = 0; i < _countof( mBonePositions ); i++ ) {
             TransformAccess transformAccess = ReadMemory<TransformAccess>( mCachedTransforms[ i ] + 0x38 );
             if ( transformAccess.mIndex > maximum ) {

@@ -14,7 +14,7 @@ struct RenderContext {
 
     wchar_t mFormatBuffer[ 1024 ];
 
-    utility::Queue<Players*, 32> mFree;
+    utility::FIFOQueue<Players*, 32> mFree;
 };
 
 static RenderContext lContext;
@@ -120,7 +120,6 @@ void DrawDroppedItems( ImVector<IEntity>& entities ) {
 #include "../../ui/serotonin.h"
 
 void tRender() {
-    new( &qRender ) dro::SPSCQueue<Message*, 16>();
     pCameraPosition = &lContext.mCameraPosition;
     pCameraForward = &lContext.mCameraForward;
 
