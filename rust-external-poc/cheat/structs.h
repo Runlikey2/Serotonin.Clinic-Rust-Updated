@@ -29,9 +29,10 @@ struct HEntity : Entity {
 struct IEntity : Entity {
     String mName;
     int mAmount;
+    int mCategory;
 
-    IEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, String* name, int amount ) :
-        Entity( id, cachedTransform, position, parented ), mAmount( amount ) {
+    IEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, String* name, int amount, int category ) :
+        Entity( id, cachedTransform, position, parented ), mAmount( amount ), mCategory( category ) {
         name->Copy( &mName );
     };
 };

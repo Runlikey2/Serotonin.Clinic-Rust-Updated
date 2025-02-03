@@ -86,7 +86,13 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( !info )
         return;
 
-    Phrase* displayName = info->displayName;
+    auto [ displayName, category ] =
+        ReadMemory<Phrase*, int>(
+            info, {
+                Offsets::ItemDefinition::displayName,
+                Offsets::ItemDefinition::category
+            }, lContext.mCacheBuffer );
+
     if ( !displayName )
         return;
 
@@ -99,7 +105,7 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, cachedTransform, position, parented, english, amount );
+    entities.emplace_back( -1, cachedTransform, position, parented, english, amount, category );
 }
 
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
