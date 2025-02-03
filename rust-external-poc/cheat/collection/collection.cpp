@@ -47,16 +47,24 @@ void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    entities.emplace_back( id, parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast(), cachedTransform, parented );
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    entities.emplace_back( id, cachedTransform, position, parented );
 }
 
 void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
-    CachedTransform transformAccess = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !transformAccess.Valid() )
+    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    entities.emplace_back( id, parented ? transformAccess.get_position() : transformAccess.get_localPositionFast(), transformAccess, parented, info->mLifestate, info->mHealth );
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    entities.emplace_back( id, cachedTransform, position, parented, info->mLifestate, info->mHealth );
 }
 
 void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
@@ -87,7 +95,11 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
         return;
 
     bool parented = _info->mParentEntity != nullptr;
-    IEntity& droppedItem = entities.emplace_back( -1, parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast(), cachedTransform, parented, english, amount );
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    entities.emplace_back( -1, cachedTransform, position, parented, english, amount );
 }
 
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
@@ -184,29 +196,26 @@ concept IsEntity = std::is_base_of_v<Entity, T>;
 template <typename T>
 void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
     for ( Entity& entity : entities ) {
-        if ( entity.mParented ) {
-            Vector3 position = entity.mCachedTransform.get_position();
-            if ( !position.Empty() ) {
-                entity.mPosition = position;
-            }
+        if ( !entity.mParented && !moves ) 
+            continue;
 
+        Vector3 position = entity.mParented ? entity.mCachedTransform.get_position() : entity.mCachedTransform.get_localPositionFast();
+        if ( position.Empty() || ( position.DistanceSquared( entity.mPreviousPosition ) > _pow2f( 250.f ) ) {
             continue;
         }
 
-        if ( moves ) {
-            entity.mPosition = entity.mCachedTransform.get_localPositionFast();
-        }
+        entity.mPreviousPosition = entity.mPosition;
+        entity.mPosition = position;
     }
 }
 
 void tCollect() {
-    new( &rEntities ) EntityRegistry();
     utility::Timer tEntities, tPlayers;
 
     while ( true ) {
         LI_FN( Sleep ).cached()( 1 );
 
-        if ( tEntities.HasElapsed( 125 ) ) {
+        if ( tEntities.HasElapsed( 150 ) ) {
             BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
             if ( !clientEntities )
                 continue;
@@ -359,9 +368,13 @@ void tCollect() {
                         break;
                     }
 
-                    case PREFAB( "assets/content/vehicles/submarine/submarinesolo.entity.prefab" ):
+                    case PREFAB( "assets/content/vehicles/submarine/submarinesolo.entity.prefab" ): {
+                        CacheHEntity( EntityRegistry::SOLO_SUBMARINE, msg->mVehicles, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/content/vehicles/submarine/submarineduo.entity.prefab" ): {
-                        CacheHEntity( EntityRegistry::SUBMARINE, msg->mVehicles, &entityInfo );
+                        CacheHEntity( EntityRegistry::DUO_SUBMARINE, msg->mVehicles, &entityInfo );
                         break;
                     }
 
@@ -421,10 +434,14 @@ void tCollect() {
                     }
 
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-1.prefab" ):
-                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-2.prefab" ): 
-                    case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_1.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_2.prefab" ): {
-                        CacheEntity( EntityRegistry::BARREL, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::RED_BARREL, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-2.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_1.prefab" ): {
+                        CacheEntity( EntityRegistry::BLUE_BARREL, msg->mLoot, &entityInfo );
                         break;
                     }
 
@@ -476,6 +493,12 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_underwater_basic.prefab" ):
+                    case PREFAB( "assets/bundled/prefabs/radtown/crate_underwater_advanced.prefab" ): {
+                        CacheEntity( EntityRegistry::UNDERWATER_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2_medical.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_medical.prefab" ): {
                         CacheEntity( EntityRegistry::MEDICAL_CRATE, msg->mLoot, &entityInfo );
@@ -506,6 +529,16 @@ void tCollect() {
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_mine.prefab" ): {
                         CacheEntity( EntityRegistry::MINE_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/npc/m2bradley/bradley_crate.prefab" ): {
+                        CacheEntity( EntityRegistry::BRADLEY_CRATE, msg->mLoot, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/npc/patrol helicopter/heli_crate.prefab" ): {
+                        CacheEntity( EntityRegistry::HELI_CRATE, msg->mLoot, &entityInfo );
                         break;
                     }
 

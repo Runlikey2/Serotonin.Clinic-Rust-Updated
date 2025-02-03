@@ -8,28 +8,29 @@
 
 struct Entity {
     int mID;
-    Vector3 mPosition;
     CachedTransform mCachedTransform;
+    Vector3 mPosition;
+    Vector3 mPreviousPosition;
     bool mParented;
 
-    Entity( int id, Vector3 position, CachedTransform cachedTransform, bool parented ) :
-        mID( id ), mPosition( position ), mCachedTransform( cachedTransform ), mParented( parented ) {};
+    Entity( int id, CachedTransform cachedTransform, Vector3 position, bool parented ) :
+        mID( id ), mCachedTransform( cachedTransform ), mPosition( position ), mPreviousPosition( position ), mParented( parented ) {};
 };
 
 struct HEntity : Entity {
     int mLifestate;
     float mHealth;
 
-    HEntity( int id, Vector3 position, CachedTransform cachedTransform, bool parented, int lifestate, float health ) :
-        Entity( id, position, cachedTransform, parented ), mLifestate( lifestate ), mHealth( health ) {};
+    HEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, int lifestate, float health ) :
+        Entity( id, cachedTransform, position, parented ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
 struct IEntity : Entity {
     String mName;
     int mAmount;
 
-    IEntity( int id, Vector3 position, CachedTransform cachedTransform, bool parented, String* name, int amount ) :
-        Entity( id, position, cachedTransform, parented ), mAmount( amount ) {
+    IEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, String* name, int amount ) :
+        Entity( id, cachedTransform, position, parented ), mAmount( amount ) {
         name->Copy( &mName );
     };
 };
@@ -100,7 +101,7 @@ struct Player {
 
     void UpdateBonePositions() {
         TransformData transformData;
-        int maximum = 0, indices[ 18 ];
+        int maximum = 0, indices[ 18 ]{};
         for ( int i = 0; i < _countof( mBonePositions ); i++ ) {
             TransformAccess transformAccess = ReadMemory<TransformAccess>( mCachedTransforms[ i ] + 0x38 );
             if ( transformAccess.mIndex > maximum ) {

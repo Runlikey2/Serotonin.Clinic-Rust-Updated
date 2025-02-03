@@ -2,7 +2,7 @@
 
 #include "../crt/math/math.h"
 
-#define _powf( x ) ( x ) * ( x ) 
+#define _pow2f( x ) ( x ) * ( x ) 
 
 struct Vector2 {
 	float x, y;
@@ -31,11 +31,11 @@ struct Vector2 {
 	}
 
 	float Distance( Vector2 value ) {
-		return crt::sqrtf( _powf( x - value.x ) + _powf( y - value.y ) );
+		return crt::sqrtf( _pow2f( x - value.x ) + _pow2f( y - value.y ) );
 	}
 
 	static float Distance( Vector2 lhs, Vector2 rhs ) {
-		return crt::sqrtf( _powf( lhs.y - rhs.x ) + _powf( lhs.y - rhs.y ) );
+		return crt::sqrtf( _pow2f( lhs.y - rhs.x ) + _pow2f( lhs.y - rhs.y ) );
 	}
 };
 
@@ -81,12 +81,32 @@ struct Vector3 {
 		return Vector3( this->x / value, this->y / value, this->z / value );
 	}
 
+	bool operator==( Vector3 value ) {
+		return this->x == value.x && this->y == value.y && this->z == value.z;
+	}
+
+	float Distance2D( Vector3 value ) {
+		return crt::sqrtf( _pow2f( x - value.x ) + _pow2f( z - value.z ) );
+	}
+
+	static float Distance2D( Vector3 lhs, Vector3 rhs ) {
+		return crt::sqrtf( _pow2f( lhs.x - rhs.x ) + _pow2f( lhs.z - rhs.z ) );
+	}
+
 	float Distance( Vector3 value ) {
-		return crt::sqrtf( _powf( x - value.x ) + _powf( y - value.y ) + _powf( z - value.z ) );
+		return crt::sqrtf( _pow2f( x - value.x ) + _pow2f( y - value.y ) + _pow2f( z - value.z ) );
 	}
 
 	static float Distance( Vector3 lhs, Vector3 rhs ) {
-		return crt::sqrtf( _powf( lhs.y - rhs.x ) + _powf( lhs.y - rhs.y ) + _powf( lhs.z - rhs.z ) );
+		return crt::sqrtf( _pow2f( lhs.y - rhs.x ) + _pow2f( lhs.y - rhs.y ) + _pow2f( lhs.z - rhs.z ) );
+	}
+
+	float DistanceSquared( Vector3 value ) {
+		return _pow2f( x - value.x ) + _pow2f( y - value.y ) + _pow2f( z - value.z );
+	}
+
+	static float DistanceSquared( Vector3 lhs, Vector3 rhs ) {
+		return _pow2f( lhs.y - rhs.x ) + _pow2f( lhs.y - rhs.y ) + _pow2f( lhs.z - rhs.z );
 	}
 
 	float Dot( Vector3 value ) {

@@ -1,8 +1,10 @@
 #pragma once
 
+#include "global.h"
+#include "pch.h"
+
 #define DEBUG
 #define CROCUS
-// #define DMA
 
 #ifdef DEBUG
 #define LOG( msg, ... ) { \
@@ -14,12 +16,8 @@
 #define LOG( msg, ... )
 #endif
 
-#ifdef CROCUS
-#define S( s ) s
-#define WS( s ) s
+#ifndef CROCUS
+#define S( s ) xorstr_( s ) 
 #else
 #define S( s ) s
-#define WS( s ) s
 #endif
-
-#include "global.h"

@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #define COL32( r, g, b, a ) \
-	( ( ( r & 255 ) << 24 ) | ( ( g & 255 ) << 16 ) | ( ( b & 255 ) << 8 ) | ( a & 255 ) )
+	( ( ( r & 255u ) << 24u ) | ( ( g & 255u ) << 16u ) | ( ( b & 255u ) << 8u ) | ( a & 255u ) )
 
 #define OUTLINE ( 1 << 0 )
 #define ALIGN_CENTER ( 1 << 1 )
