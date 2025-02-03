@@ -118,10 +118,11 @@ struct Player {
         }
 
         TransformInternal batch = TransformInternal( transformData );
-        batch.LoadBuffers( maximum );
 
-        for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
-            mBonePositions[ j ] = batch.get_positionLoaded( indices[ j ] );
+        if ( batch.LoadBuffers( maximum ) ) {
+            for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
+                mBonePositions[ j ] = batch.get_positionLoaded( indices[ j ] );
+            }
         }
     }
 };

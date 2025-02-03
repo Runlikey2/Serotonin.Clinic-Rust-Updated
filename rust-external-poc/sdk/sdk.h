@@ -324,22 +324,34 @@ public:
             mTransformData.mParentIndices, ( mTransformAccess.mIndex * 2 ) + sizeof( int ) );
     }
 
-    void UpdateBuffers() {
+    bool UpdateBuffers() {
         TransformAccess transformAccess = ReadMemory<TransformAccess>( mAddress + 0x38 );
         if ( mTransformAccess.mIndex != transformAccess.mIndex ) {
             mTransformAccess = transformAccess;
             mTransformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + 0x18 );
         }
 
+        if ( mTransformAccess.mIndex < 0 || mTransformAccess.mIndex > 65536 ) {
+            return false;
+        }
+
         UpdateTrsXBuffer();
         UpdateParentIndicesBuffer();
+        
+        return true;
     }
 
-    void LoadBuffers( int maximum ) {
+    bool LoadBuffers( int maximum ) {
+        if ( maximum > 65536 ) {
+            return false;
+        }
+
         mTransformAccess.mIndex = maximum;
 
         UpdateTrsXBuffer();
         UpdateParentIndicesBuffer();
+
+        return true;
     }
 
     TransformInternal( uintptr_t address ) : mAddress( address ), mThreadSpecific( sTls.Get() ) {
@@ -368,8 +380,8 @@ public:
     }
 
     Vector3 get_position( bool loaded = false ) {
-        if ( !loaded ) {
-            UpdateBuffers();
+        if ( !loaded && !UpdateBuffers() ) {
+            return Vector3();
         }
 
         Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;

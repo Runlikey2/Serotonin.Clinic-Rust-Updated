@@ -180,6 +180,9 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
         if ( !english )
             continue;
 
+        if ( uid == playerInfo->mActiveItem )
+            player.mActiveItem = position;
+
         player.mBeltItems[ position ] = BeltItem( true, uid == playerInfo->mActiveItem, english, amount );
     }
 }
