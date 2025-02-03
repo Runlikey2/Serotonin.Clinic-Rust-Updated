@@ -199,9 +199,14 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
         if ( !entity.mParented && !moves ) 
             continue;
 
-        Vector3 position = entity.mParented ? entity.mCachedTransform.get_position() : entity.mCachedTransform.get_localPositionFast();
-        if ( position.Empty() || ( position.DistanceSquared( entity.mPreviousPosition ) > _pow2f( 250.f ) ) )
+        if ( entity.mDestroyed )
             continue;
+
+        Vector3 position = entity.mParented ? entity.mCachedTransform.get_position() : entity.mCachedTransform.get_localPositionFast();
+        if ( position.Empty() || ( position.DistanceSquared( entity.mPreviousPosition ) > _pow2f( 250.f ) ) ) {
+            entity.mDestroyed = true;
+            continue;
+        }
 
         entity.mPreviousPosition = entity.mPosition;
         entity.mPosition = position;

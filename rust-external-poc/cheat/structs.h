@@ -12,9 +12,10 @@ struct Entity {
     Vector3 mPosition;
     Vector3 mPreviousPosition;
     bool mParented;
+    bool mDestroyed;
 
     Entity( int id, CachedTransform cachedTransform, Vector3 position, bool parented ) :
-        mID( id ), mCachedTransform( cachedTransform ), mPosition( position ), mPreviousPosition( position ), mParented( parented ) {};
+        mID( id ), mCachedTransform( cachedTransform ), mPosition( position ), mPreviousPosition( position ), mParented( parented ), mDestroyed( false ) {};
 };
 
 struct HEntity : Entity {
