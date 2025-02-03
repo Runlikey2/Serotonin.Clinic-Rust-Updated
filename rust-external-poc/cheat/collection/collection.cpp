@@ -146,12 +146,11 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
         return;
 
     auto [ count, buffer ] = itemList->Get();
-    if ( !buffer || ( count < 0 || count > 65536 ) )
+    if ( !buffer || ( count < 0 || count > 6 ) )
         return;
 
-    Item** items = buffer->ReadAll( count, lContext.mCacheBuffer );
-    if ( !items )
-        return;
+    Item* items[ 6 ] {};
+    buffer->ReadAll( count, items );
 
     for ( int i = 0; i < count; i++ ) {
         Item* item = items[ i ];
