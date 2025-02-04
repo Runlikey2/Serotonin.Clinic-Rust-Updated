@@ -1,35 +1,156 @@
 #pragma once
 
-#include <cstdint>
+#include "../common.h"
+#include "../render/renderi.h"
 
-struct Visual {
-	bool mEnabled;
-	int mMaximumDistance;
-	uint32_t mColor;
+template < typename T >
+struct CvarT {
+	inline static CvarT* sInstances[ 256 ];
+	inline static int sCount;
+
+	CvarT( const CvarT& ) = delete;
+	CvarT( CvarT&& ) = delete;
+	void operator=( const CvarT& ) = delete;
+	void operator=( CvarT& ) = delete;
+
+	CvarT( uint64_t hash, T value = 0 ) : mHash( hash ), mValue( value ) {
+		sInstances[ sCount++ ] = this;
+	}
+
+	T* operator&() {
+		return &mValue;
+	}
+
+	CvarT* operator*() {
+		return this;
+	}
+
+	operator T() {
+		return mValue;
+	}
+
+	T operator=( T value ) {
+		return mValue = value;
+	}
+
+	uint64_t mHash;
+	T mValue;
 };
 
-inline Visual vStoneOre;
-inline Visual vMetalOre;
-inline Visual vSulfurOre;
-inline Visual vWoodPile;
+using Cvar = CvarT<bool>;
+using CvarI = CvarT<int>;
+using CvarUI = CvarT<unsigned int>;
+using CvarF = CvarT<float>;
 
-inline Visual vMushroom;
-inline Visual vPumpkin;
-inline Visual vCorn;
-inline Visual vPotato;
-inline Visual vStoneCollectable;
-inline Visual vMetalCollectable;
-inline Visual vSulfurCollectable;
-inline Visual vWoodCollectable;
+struct Visual {
+	Cvar mEnabled;
+	CvarI mMaximumDistance;
+	CvarUI mColor;
+};
 
-inline Visual vRowboat;
-inline Visual vRhib;
-inline Visual vMinicopter;
-inline Visual vScrapHelicopter;
-inline Visual vAttackHelicopter;
-inline Visual vTugboat;
-inline Visual vSubmarine;
-inline Visual vHotAirBalloon;
-inline Visual vDiverPropulsionVehicle;
-inline Visual vPatrolHelicopter;
-inline Visual vBradley;
+#define WRAP_VISUAL( Name, Enabled, MaximumDistance, Color ) { \
+    Cvar( H( Name " Enabled" ), Enabled ), \
+	CvarI( H( Name " MaximumDistance" ), MaximumDistance ), \
+    CvarUI( H( Name " Color" ), Color ) }
+
+inline Visual cvarStoneOre = WRAP_VISUAL( "Stone Ore", false, 500, COL32( 189, 195, 199, 255 ) );
+inline Visual cvarMetalOre = WRAP_VISUAL( "Metal Ore", false, 500, COL32( 230, 126, 34, 255 ) );
+inline Visual cvarSulfurOre = WRAP_VISUAL( "Sulfur Ore", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarWoodPile = WRAP_VISUAL( "Wood Pile", false, 500, COL32( 192, 57, 43, 255 ) );
+inline CvarI cvarResourcesMaximumDistance = CvarI( H( "Resources Maximum Distance" ), 500 );
+
+inline Visual cvarHemp = WRAP_VISUAL( "Hemp", false, 500, COL32( 106, 176, 76, 255 ) );
+inline Visual cvarMushroom = WRAP_VISUAL( "Mushroom", false, 500, COL32( 205, 97, 51, 255 ) );
+inline Visual cvarPumpkin = WRAP_VISUAL( "Pumpkin", false, 500, COL32( 255, 121, 63, 255 ) );
+inline Visual cvarCorn = WRAP_VISUAL( "Corn", false, 500, COL32( 255, 218, 121, 255 ) );
+inline Visual cvarPotato = WRAP_VISUAL( "Potato", false, 500, COL32( 204, 142, 53, 255 ) );
+inline Visual cvarStone = WRAP_VISUAL( "Stone", false, 500, COL32( 189, 195, 199, 255 ) );
+inline Visual cvarMetal = WRAP_VISUAL( "Metal", false, 500, COL32( 230, 126, 34, 255 ) );
+inline Visual cvarSulfur = WRAP_VISUAL( "Sulfur", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarWood = WRAP_VISUAL( "Wood", false, 500, COL32( 192, 57, 43, 255 ) );
+inline CvarI cvarCollectablesMaximumDistance = CvarI( H( "Collectables Maximum Distance" ), 500 );
+
+inline Visual cvarRowboat = WRAP_VISUAL( "Rowboat", false, 500, COL32( 252, 66, 123, 255 ) );
+inline Visual cvarRhib = WRAP_VISUAL( "Rhib", false, 500, COL32( 50, 255, 126, 255 ) );
+inline Visual cvarMinicopter = WRAP_VISUAL( "Minicopter", false, 500, COL32( 255, 77, 77, 255 ) );
+inline Visual cvarScrapHelicopter = WRAP_VISUAL( "Scrap Helicopter", false, 500, COL32( 125, 95, 255, 255 ) );
+inline Visual cvarAttackHelicopter = WRAP_VISUAL( "Attack Helicopter", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarTugboat = WRAP_VISUAL( "Tugboat", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarSubmarine = WRAP_VISUAL( "Submarine", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarHotAirBalloon = WRAP_VISUAL( "Hot Air Ballon", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarDiverPropulsionVehicle = WRAP_VISUAL( "Diver Propulsion Vehicle", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarPatrolHelicopter = WRAP_VISUAL( "Patrol Helicopter", false, 500, COL32( 255, 56, 56, 255 ) );
+inline Visual cvarBradley = WRAP_VISUAL( "Bradley", false, 500, COL32( 255, 56, 56, 255 ) );
+inline CvarI cvarVehiclesMaximumDistance = CvarI( H( "Vehicles Maximum Distance" ), 500 );
+
+inline Visual cvarBear = WRAP_VISUAL( "Bear", false, 500, COL32( 26, 188, 156, 255 ) );
+inline Visual cvarBoar = WRAP_VISUAL( "Boar", false, 500, COL32( 46, 204, 113, 255 ) );
+inline Visual cvarChicken = WRAP_VISUAL( "Chicken", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarHorse = WRAP_VISUAL( "Horse", false, 500, COL32( 231, 76, 60, 255 ) );
+inline Visual cvarStag = WRAP_VISUAL( "Stag", false, 500, COL32( 142, 68, 173, 255 ) );
+inline Visual cvarWolf = WRAP_VISUAL( "Wolf", false, 500, COL32( 155, 89, 182, 255 ) );
+inline Visual cvarShark = WRAP_VISUAL( "Shark", false, 500, COL32( 255, 255, 255, 255 ) );
+inline CvarI cvarAnimalsMaximumDistance = CvarI( H( "Animals Maximum Distance" ), 500 );
+
+inline Visual cvarRedBarrel = WRAP_VISUAL( "Red Barrel", false, 500, COL32( 26, 188, 156, 255 ) );
+inline Visual cvarBlueBarrel = WRAP_VISUAL( "Blue Barrel", false, 500, COL32( 46, 204, 113, 255 ) );
+inline Visual cvarOilBarrel = WRAP_VISUAL( "Oil Barrel", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarDieselBarrel = WRAP_VISUAL( "Diesel Barrel", false, 500, COL32( 231, 76, 60, 255 ) );
+inline CvarI cvarBarrelsMaximumDistance = CvarI( H( "Barrels Maximum Distance" ), 500 );;
+
+inline Visual cvarMinecart = WRAP_VISUAL( "Minecart", false, 500, COL32( 252, 66, 123, 255 ) );
+inline Visual cvarVehicleParts = WRAP_VISUAL( "Vehicle Parts", false, 500, COL32( 50, 255, 126, 255 ) );
+inline Visual cvarTechParts = WRAP_VISUAL( "Tech Parts", false, 500, COL32( 255, 77, 77, 255 ) );
+inline Visual cvarFoodCrate = WRAP_VISUAL( "Food Crate", false, 500, COL32( 125, 95, 255, 255 ) );
+inline Visual cvarMedicalCrate = WRAP_VISUAL( "Medical Crate", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarToolCrate = WRAP_VISUAL( "Tool Crate", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarAmmoCrate = WRAP_VISUAL( "Ammo Crate", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarFuelCrate = WRAP_VISUAL( "Fuel Crate", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarBasicCrate = WRAP_VISUAL( "Basic Crate", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarNormalCrate = WRAP_VISUAL( "Normal Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline Visual cvarUnderwaterCrate = WRAP_VISUAL( "Underwater Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline Visual cvarMilitaryCrate = WRAP_VISUAL( "Military Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline Visual cvarEliteCrate = WRAP_VISUAL( "Elite Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline Visual cvarBradleyCrate = WRAP_VISUAL( "Bradley Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline Visual cvarHeliCrate = WRAP_VISUAL( "Heli Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline CvarI cvarCratesMaximumDistance = CvarI( H( "Crates Maximum Distance" ), 500 );
+
+inline Visual cvarHackableCrate = WRAP_VISUAL( "Hackable Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline CvarI cvarHackableCrateMaximumDistance = CvarI( H( "Hackable Crate Maximum Distance" ), 500 );
+
+inline Visual cvarSupplyDrop = WRAP_VISUAL( "Hackable Crate", false, 500, COL32( 255, 56, 56, 255 ) );
+inline CvarI cvarSupplyDropMaximumDistance = CvarI( H( "Supply Drop Maximum Distance" ), 500 );
+
+inline Visual cvarShotgunTrap = WRAP_VISUAL( "Shotgun Trap", false, 500, COL32( 26, 188, 156, 255 ) );
+inline Visual cvarFlameTurret = WRAP_VISUAL( "Flame Turret", false, 500, COL32( 46, 204, 113, 255 ) );
+inline Visual cvarAutoTurret = WRAP_VISUAL( "Auto Turret", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarSAMSite = WRAP_VISUAL( "SAM Site", false, 500, COL32( 231, 76, 60, 255 ) );
+inline Visual cvarLandMine = WRAP_VISUAL( "Land Mine", false, 500, COL32( 142, 68, 173, 255 ) );
+inline Visual cvarBearTrap = WRAP_VISUAL( "Bear Trap", false, 500, COL32( 155, 89, 182, 255 ) );
+inline CvarI cvarTrapsMaximumDistance = CvarI( H( "Traps Maximum Distance" ), 500 );
+
+inline Visual cvarDroppedWeapon = WRAP_VISUAL( "Dropped Weapon", false, 500, COL32( 26, 188, 156, 255 ) );
+inline Visual cvarDroppedConstruction = WRAP_VISUAL( "Dropped Construction", false, 500, COL32( 46, 204, 113, 255 ) );
+inline Visual cvarDroppedItems = WRAP_VISUAL( "Dropped Items", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarDroppedResources = WRAP_VISUAL( "Dropped Resources", false, 500, COL32( 231, 76, 60, 255 ) );
+inline Visual cvarDroppedAttire = WRAP_VISUAL( "Dropped Attire", false, 500, COL32( 142, 68, 173, 255 ) );
+inline Visual cvarDroppedTool = WRAP_VISUAL( "Dropped Tool", false, 500, COL32( 155, 89, 182, 255 ) );
+inline Visual cvarDroppedMedical = WRAP_VISUAL( "Dropped Medical", false, 500, COL32( 26, 188, 156, 255 ) );
+inline Visual cvarDroppedFood = WRAP_VISUAL( "Dropped Food", false, 500, COL32( 46, 204, 113, 255 ) );
+inline Visual cvarDroppedAmmunition = WRAP_VISUAL( "Dropped Ammunition", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Visual cvarDroppedTraps = WRAP_VISUAL( "Dropped Traps", false, 500, COL32( 231, 76, 60, 255 ) );
+inline Visual cvarDroppedMisc = WRAP_VISUAL( "Dropped Misc", false, 500, COL32( 142, 68, 173, 255 ) );
+inline Visual cvarDroppedComponent = WRAP_VISUAL( "Dropped Component", false, 500, COL32( 155, 89, 182, 255 ) );
+inline Visual cvarDroppedElectrical = WRAP_VISUAL( "Dropped Electrical", false, 500, COL32( 231, 76, 60, 255 ) );
+inline Visual cvarDroppedFun = WRAP_VISUAL( "Dropped Fun", false, 500, COL32( 142, 68, 173, 255 ) );
+inline CvarI cvarDroppedItemsMaximumDistance = CvarI( H( "Dropped Items Maximum Distance" ), 500 );
+
+inline Cvar cvarBrightMenu = Cvar( H( "Bright Menu" ), false );
+inline CvarI cvarMenuKey = CvarI( H( "Menu Key" ), VK_END );
+inline CvarI cvarFontSize = CvarI( H( "Font Size" ), 14 );
+
+namespace config {
+	void LoadDefaults();
+	void Load( const char* name );
+	void Save( const char* name );
+}
