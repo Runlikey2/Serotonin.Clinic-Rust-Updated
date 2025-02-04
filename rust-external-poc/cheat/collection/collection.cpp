@@ -192,7 +192,10 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
 
     player.mID = id;
     player.mLifestate = playerInfo->mLifestate;
-    playerInfo->mDisplayName->Copy( &player.mName );
+
+    if ( id == EntityRegistry::PLAYER ) {
+        playerInfo->mDisplayName->Copy( &player.mName );
+    }
 
     CacheBones( player, playerInfo );
     CacheBelt( player, playerInfo );

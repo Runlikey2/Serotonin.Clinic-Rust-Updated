@@ -1,17 +1,20 @@
 #pragma once
 
-#include "../common.h"
+#include "../pch.h"
+#include "../config/config.h"
 
 #define ENTITY_REGISTRY_COUNT 128
 
 struct EntityListing {
 	char mName[ 32 ];
-	wchar_t mWideName[ 32 ];
+	Visual* mVisual;
 
 	EntityListing() {};
-	EntityListing( const char* name ) {
-		crt::strcpy( mName, name );
-		ImTextStrFromUtf8( ( ImWchar* )mWideName, _countof( mWideName ), name, name + crt::strlen( name ) );
+	EntityListing( const char* name, Visual* visual ) {
+		int length = crt::strlen( name );
+		memcpy( mName, name, length );
+		mName[ length ] = '\0';
+		mVisual = visual;
 	}
 };
 
@@ -42,7 +45,8 @@ public:
 	static inline int SCRAP_HELICOPTER;
 	static inline int ATTACK_HELICOPTER;
 	static inline int TUGBOAT;
-	static inline int SUBMARINE;
+	static inline int SOLO_SUBMARINE;
+	static inline int DUO_SUBMARINE;
 	static inline int HOT_AIR_BALLOON;
 	static inline int TRAIN;
 	static inline int MODULAR_CAR;
@@ -76,7 +80,8 @@ public:
 	static inline int ELITE_CRATE;
 	static inline int MEDICAL_CRATE;
 	static inline int AMMO_CRATE;
-	static inline int BARREL;
+	static inline int RED_BARREL;
+	static inline int BLUE_BARREL;
 	static inline int OIL_BARREL;
 	static inline int DIESEL_BARREL;
 	static inline int TOOL_CRATE;
@@ -88,7 +93,7 @@ public:
 	static inline int FOOD_CRATE;
 	static inline int AIRDROP;
 	static inline int WOODEN_CRATE;
-	
+
 	static inline int PLAYER;
 	static inline int SCIENTIST;
 	static inline int TUNNEL_DWELLER;
@@ -97,88 +102,90 @@ public:
 	static inline int GINGERBREAD_NPC;
 
 	EntityRegistry() : mEntities( new EntityListing[ ENTITY_REGISTRY_COUNT ] ), mIndex( 0 ) {
-		STONE_ORE = Register( S( "Stone Ore" ) );
-		METAL_ORE = Register( S( "Metal Ore" ) );
-		SULFUR_ORE = Register( S( "Sulfur Ore" ) );
-		WOOD_PILE = Register( S( "Wood Pile" ) );
+		STONE_ORE = Register( S( "Stone Ore" ), &cvarStoneOre );
+		METAL_ORE = Register( S( "Metal Ore" ), &cvarMetalOre );
+		SULFUR_ORE = Register( S( "Sulfur Ore" ), &cvarSulfurOre );
+		WOOD_PILE = Register( S( "Wood Pile" ), &cvarWoodPile );
 
-		HEMP = Register( S( "Hemp" ) );
-		MUSHROOM = Register( S( "Mushroom" ) );
-		PUMPKIN = Register( S( "Pumpkin" ) );
-		CORN = Register( S( "Corn" ) );
-		POTATO = Register( S( "Potato" ) );
-		STONE = Register( S( "Stone" ) );
-		METAL = Register( S( "Metal" ) );
-		SULFUR = Register( S( "Sulfur" ) );
-		WOOD = Register( S( "Wood" ) );
+		HEMP = Register( S( "Hemp" ), &cvarHemp );
+		MUSHROOM = Register( S( "Mushroom" ), &cvarMushroom );
+		PUMPKIN = Register( S( "Pumpkin" ), &cvarPumpkin );
+		CORN = Register( S( "Corn" ), &cvarCorn );
+		POTATO = Register( S( "Potato" ), &cvarPotato );
+		STONE = Register( S( "Stone" ), &cvarStone );
+		METAL = Register( S( "Metal" ), &cvarMetal );
+		SULFUR = Register( S( "Sulfur" ), &cvarSulfur );
+		WOOD = Register( S( "Wood" ), &cvarWood );
 
-		ROWBOAT = Register( S( "Rowboat" ) );
-		RHIB = Register( S( "Rhib" ) );
-		MINICOPTER = Register( S( "Minicopter" ) );
-		SCRAP_HELICOPTER = Register( S( "Scrap Helicopter" ) );
-		ATTACK_HELICOPTER = Register( S( "Attack Helicopter" ) );
-		TUGBOAT = Register( S( "Tugboat" ) );
-		SUBMARINE = Register( S( "Submarine" ) );
-		HOT_AIR_BALLOON = Register( S( "Hot Air Balloon" ) );
-		TRAIN = Register( S( "Train" ) );
-		MODULAR_CAR = Register( S( "Modular Car" ) );
-		BIKE = Register( S( "Bike" ) );
-		DIVER_PROPULSION_VEHICLE = Register( S( "DPV" ) );
-		PATROL_HELICOPTER = Register( S( "Patrol Helicopter" ) );
-		BRADLEY = Register( S( "Bradley" ) );
+		ROWBOAT = Register( S( "Rowboat" ), &cvarRowboat );
+		RHIB = Register( S( "Rhib" ), &cvarRhib );
+		MINICOPTER = Register( S( "Minicopter" ), &cvarMinicopter );
+		SCRAP_HELICOPTER = Register( S( "Scrap Helicopter" ), &cvarScrapHelicopter );
+		ATTACK_HELICOPTER = Register( S( "Attack Helicopter" ), &cvarAttackHelicopter );
+		TUGBOAT = Register( S( "Tugboat" ), &cvarTugboat );
+		SOLO_SUBMARINE = Register( S( "Solo Submarine" ), &cvarSubmarine );
+		DUO_SUBMARINE = Register( S( "Duo Submarine" ), &cvarSubmarine );
+		HOT_AIR_BALLOON = Register( S( "Hot Air Balloon" ), &cvarHotAirBalloon );
+		TRAIN = Register( S( "Train" ), nullptr );
+		MODULAR_CAR = Register( S( "Modular Car" ), nullptr );
+		BIKE = Register( S( "Bike" ), nullptr );
+		DIVER_PROPULSION_VEHICLE = Register( S( "DPV" ), &cvarDiverPropulsionVehicle );
+		PATROL_HELICOPTER = Register( S( "Patrol Helicopter" ), &cvarPatrolHelicopter );
+		BRADLEY = Register( S( "Bradley" ), &cvarBradley );
 
-		BEAR = Register( S( "Bear" ) );
-		POLAR_BEAR = Register( S( "Polar Bear" ) );
-		BOAR = Register( S( "Boar" ) );
-		CHICKEN = Register( S( "Chicken" ) );
-		HORSE = Register( S( "Horse" ) );
-		STAG = Register( S( "Stag" ) );
-		WOLF = Register( S( "Wolf" ) );
-		SHARK = Register( S( "Shark" ) );
+		BEAR = Register( S( "Bear" ), &cvarBear );
+		POLAR_BEAR = Register( S( "Polar Bear" ), &cvarBear );
+		BOAR = Register( S( "Boar" ), &cvarBoar );
+		CHICKEN = Register( S( "Chicken" ), &cvarChicken );
+		HORSE = Register( S( "Horse" ), &cvarHorse );
+		STAG = Register( S( "Stag" ), &cvarStag );
+		WOLF = Register( S( "Wolf" ), &cvarWolf );
+		SHARK = Register( S( "Shark" ), &cvarShark );
 
-		SHOTGUN_TRAP = Register( S( "Shotgun Trap" ) );
-		FLAME_TURRET = Register( S( "Flame Turret" ) );
-		LAND_MINE = Register( S( "Land Mine" ) );
-		BEAR_TRAP = Register( S( "Bear Trap" ) );
-		SAM_SITE = Register( S( "Sam Site" ) );
-		AUTO_TURRET = Register( S( "Auto Turret" ) );
+		SHOTGUN_TRAP = Register( S( "Shotgun Trap" ), &cvarShotgunTrap );
+		FLAME_TURRET = Register( S( "Flame Turret" ), &cvarFlameTurret );
+		LAND_MINE = Register( S( "Land Mine" ), &cvarLandMine );
+		BEAR_TRAP = Register( S( "Bear Trap" ), &cvarBearTrap );
+		SAM_SITE = Register( S( "SAM Site" ), &cvarSAMSite );
+		AUTO_TURRET = Register( S( "Auto Turret" ), &cvarAutoTurret );
 
-		HACKABLE_CRATE = Register( S( "Hackable Crate" ) );
-		HELI_CRATE = Register( S( "Heli Crate" ) );
-		BRADLEY_CRATE = Register( S( "Bradley Crate" ) );
-		CRATE = Register( S( "Crate" ) );
-		UNDERWATER_CRATE = Register( S( "Crate" ) );
-		MILITARY_CRATE = Register( S( "Military Crate" ) );
-		ELITE_CRATE = Register( S( "Elite Crate" ) );
-		MEDICAL_CRATE = Register( S( "Medical Crate" ) );
-		AMMO_CRATE = Register( S( "Ammo Crate" ) );
-		BARREL = Register( S( "Barrel" ) );
-		OIL_BARREL = Register( S( "Oil Barrel" ) );
-		DIESEL_BARREL = Register( S( "Diesel Barrel" ) );
-		TOOL_CRATE = Register( S( "Tool Crate" ) );
-		VEHICLE_PARTS = Register( S( "Vehicle Parts" ) );
-		TECH_PARTS = Register( S( "Tech Parts" ) );
-		MINECART = Register( S( "Minecart" ) );
-		MINE_CRATE = Register( S( "Mine Crate" ) );
-		FUEL_CRATE = Register( S( "Fuel Crate" ) );
-		FOOD_CRATE = Register( S( "Food Crate" ) );
-		AIRDROP = Register( S( "Airdrop" ) );
-		WOODEN_CRATE = Register( S( "Wooden Crate" ) );
+		HACKABLE_CRATE = Register( S( "Hackable Crate" ), nullptr );
+		HELI_CRATE = Register( S( "Heli Crate" ), &cvarHeliCrate );
+		BRADLEY_CRATE = Register( S( "Bradley Crate" ), &cvarBradleyCrate );
+		CRATE = Register( S( "Crate" ), &cvarNormalCrate );
+		UNDERWATER_CRATE = Register( S( "Crate" ), &cvarUnderwaterCrate );
+		MILITARY_CRATE = Register( S( "Military Crate" ), &cvarMilitaryCrate );
+		ELITE_CRATE = Register( S( "Elite Crate" ), &cvarEliteCrate );
+		MEDICAL_CRATE = Register( S( "Medical Crate" ), &cvarMedicalCrate );
+		AMMO_CRATE = Register( S( "Ammo Crate" ), &cvarAmmoCrate );
+		RED_BARREL = Register( S( "Barrel" ), &cvarRedBarrel );
+		BLUE_BARREL = Register( S( "Barrel" ), &cvarBlueBarrel );
+		OIL_BARREL = Register( S( "Oil Barrel" ), &cvarOilBarrel );
+		DIESEL_BARREL = Register( S( "Diesel Barrel" ), &cvarDieselBarrel );
+		TOOL_CRATE = Register( S( "Tool Crate" ), &cvarToolCrate );
+		VEHICLE_PARTS = Register( S( "Vehicle Parts" ), &cvarVehicleParts );
+		TECH_PARTS = Register( S( "Tech Parts" ), &cvarTechParts );
+		MINECART = Register( S( "Minecart" ), &cvarMinecart );
+		MINE_CRATE = Register( S( "Mine Crate" ), nullptr );
+		FUEL_CRATE = Register( S( "Fuel Crate" ), &cvarFuelCrate );
+		FOOD_CRATE = Register( S( "Food Crate" ), &cvarFoodCrate );
+		AIRDROP = Register( S( "Airdrop" ), nullptr );
+		WOODEN_CRATE = Register( S( "Wooden Crate" ), &cvarBasicCrate );
 
-		PLAYER = Register( S( "Player" ) );
-		SCIENTIST = Register( S( "Scientist" ) );
-		TUNNEL_DWELLER = Register( S( "Tunnel Dweller" ) );
-		UNDERWATER_DWELLER = Register( S( "Underwater Dweller" ) );
-		SCARECROW_NPC = Register( S( "Scarecrow" ) );
-		GINGERBREAD_NPC = Register( S( "Gingerbread" ) );
+		PLAYER = Register( S( "Player" ), nullptr );
+		SCIENTIST = Register( S( "Scientist" ), nullptr );
+		TUNNEL_DWELLER = Register( S( "Tunnel Dweller" ), nullptr );
+		UNDERWATER_DWELLER = Register( S( "Underwater Dweller" ), nullptr );
+		SCARECROW_NPC = Register( S( "Scarecrow" ), nullptr );
+		GINGERBREAD_NPC = Register( S( "Gingerbread" ), nullptr );
 	}
 
 	EntityListing* Get( int id ) {
 		return &mEntities[ id ];
 	}
 
-	int Register( const char* name ) {
-		mEntities[ mIndex++ ] = EntityListing( name );
+	int Register( const char* name, Visual* visual ) {
+		mEntities[ mIndex++ ] = EntityListing( name, visual );
 		return mIndex - 1;
 	}
 };
