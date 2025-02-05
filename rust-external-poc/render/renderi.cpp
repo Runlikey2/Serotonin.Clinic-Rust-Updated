@@ -39,10 +39,10 @@ void DrawLine( float x1, float y1, float x2, float y2, float thickness, uint32_t
 	fDrawLine( hRender, x1, y1, x2, y2, thickness, color );
 }
 
-void DrawString( float x, float y, float size, uint16_t flags, uint32_t color, const char* text ) {
+void DrawStringA( float x, float y, float size, uint16_t flags, uint32_t color, const char* text ) {
 	fDrawStringA( hRender, x, y, size, flags, color, text );
 }
 
-void DrawString( float x, float y, float size, uint16_t flags, uint32_t color, const wchar_t* text ) {
+void DrawStringW( float x, float y, float size, uint16_t flags, uint32_t color, const wchar_t* text ) {
 	fDrawStringW( hRender, x, y, size, flags, color, text );
 }
