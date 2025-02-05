@@ -22,7 +22,11 @@ void tUpdate() {
 
         if ( lContext.mPlayers ) {
             for ( Player& player : lContext.mPlayers->mPlayers ) {
-                player.UpdateBonePositions();
+                player.Update();
+            }
+
+            for ( Player& scientist : lContext.mPlayers->mScientists ) {
+                scientist.Update();
             }
         }
     }

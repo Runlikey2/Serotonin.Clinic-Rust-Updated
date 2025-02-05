@@ -88,8 +88,13 @@ struct BeltItem {
 };
 
 struct Player {
+    static inline uint8_t sCacheBuffer[ 2048 ];
+
     int mID;
+    BasePlayer* mEntity;
+    int mTeamID;
     int mLifestate;
+    int mPlayerFlags;
     String mName;
     int mActiveItem;
     BeltItem mBeltItems[ 6 ];
@@ -125,6 +130,23 @@ struct Player {
             }
         }
     }
+
+    void Update( bool force = false ) {
+        auto [ lifestate, playerFlags ] =
+            ReadMemory<int, int>(
+                mEntity, {
+                    Offsets::BaseCombatEntity::lifestate,
+                    Offsets::BasePlayer::playerFlags,
+                }, sCacheBuffer );
+
+        mLifestate = lifestate;
+        mPlayerFlags = playerFlags;
+
+        if ( ( mLifestate != LifeState::Alive || mPlayerFlags & PlayerFlags::Sleeping ) && !force )
+            return;
+
+        UpdateBonePositions();
+    }
 };
 
 enum class MessageType : uint8_t {
@@ -152,7 +174,7 @@ struct Entities : Message {
 
 struct Players : Message {
     ImVector<Player> mPlayers;
-    ImVector<Player> mNPCs;
+    ImVector<Player> mScientists;
 
     Players() {
         mType = MessageType::Players;

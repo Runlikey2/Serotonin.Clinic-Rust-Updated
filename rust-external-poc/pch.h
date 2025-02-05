@@ -3,6 +3,7 @@
 #include "crt/crt.h"
 
 #define IMGUI_DEFINE_MATH_OPERATORS
+#define JM_XORSTR_DISABLE_AVX_INTRINSICS
 
 #include "include/imgui/imgui_internal.h"
 #include "include/lazy_importer.h"

@@ -42,6 +42,12 @@ using CvarI = CvarT<int>;
 using CvarUI = CvarT<unsigned int>;
 using CvarF = CvarT<float>;
 
+#define DEFINE_FEATURE( Name, Variables ) \
+    struct Name##Feature { \
+        Variables \
+    }; \
+    inline Name##Feature Name;
+
 struct Visual {
 	Cvar mEnabled;
 	CvarI mMaximumDistance;
@@ -52,6 +58,50 @@ struct Visual {
     Cvar( H( Name " Enabled" ), Enabled ), \
 	CvarI( H( Name " MaximumDistance" ), MaximumDistance ), \
     CvarUI( H( Name " Color" ), Color ) }
+
+struct PlayerVisuals {
+	Cvar mEnabled;
+	Cvar mBox;
+	CvarI mBoxType;
+	CvarUI mBoxColor;
+	Cvar mSkeleton;
+	CvarUI mSkeletonColor;
+	Cvar mName;
+	CvarUI mNameColor;
+	Cvar mDistance;
+	CvarUI mDistanceColor;
+	Cvar mHeldItem;
+	CvarUI mHeldItemColor;
+	Cvar mBelt;
+	CvarI mMaximumDistance;
+};
+
+#define WRAP_PLAYER_VISUALS( Name, Color ) { \
+	Cvar( H( Name " Enabled" ), true ), \
+	Cvar( H( Name " Box" ), true ), \
+    CvarI( H( Name " Box Type" ), 0 ), \
+	CvarUI( H( Name " Box Color" ), Color ), \
+	Cvar( H( Name " Skeleton" ), true ), \
+	CvarUI( H( Name " Skeleton Color" ), Color ), \
+	Cvar( H( Name " Name" ), true ), \
+	CvarUI( H( Name " Name Color" ), Color ), \
+	Cvar( H( Name " Distance" ), true ), \
+	CvarUI( H( Name " Distance Color" ), Color ), \
+	Cvar( H( Name " Held Item" ), true ), \
+	CvarUI( H( Name " Held Item Color" ), Color ), \
+	Cvar( H( Name " Belt" ), true ), \
+	CvarI( H( Name " Maximum Distance" ), 500 ) }
+
+inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 255, 255, 255 ) );
+inline Cvar cvarPlayersInventoryFlags = Cvar( H( "Players Inventory Flags" ), false );
+inline Cvar cvarPlayersInventoryFlagsC4 = Cvar( H( "Players Inventory Flags C4" ), false );
+inline Cvar cvarPlayersInventoryFlagsLauncher = Cvar( H( "Players Inventory Flags Launcher" ), false );
+inline Cvar cvarPlayersInventoryFlagsSatchel = Cvar( H( "Players Inventory Flags Satchel" ), false );
+inline CvarUI cvarPlayersInventoryFlagsColor = CvarUI( H( "Players Inventory Flags Color" ), COL32( 255, 255, 255, 255 ) );
+inline Cvar cvarPlayersTeamID = Cvar( H( "Players Team ID" ), true );
+inline CvarUI cvarPlayersTeamIDColor = CvarUI( H( "Players Team ID Color" ), COL32( 255, 255, 255, 255 ) );
+
+inline PlayerVisuals cvarScientists = WRAP_PLAYER_VISUALS( "Scientists", COL32( 125, 195, 255, 255 ) );
 
 inline Visual cvarStoneOre = WRAP_VISUAL( "Stone Ore", false, 500, COL32( 189, 195, 199, 255 ) );
 inline Visual cvarMetalOre = WRAP_VISUAL( "Metal Ore", false, 500, COL32( 230, 126, 34, 255 ) );

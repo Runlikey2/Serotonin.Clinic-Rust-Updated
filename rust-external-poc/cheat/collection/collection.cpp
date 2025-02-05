@@ -26,8 +26,10 @@ struct EntityInfo {
 };
 
 struct PlayerInfo {
+    BasePlayer* mEntity;
     Model* mModel;
     int mLifestate;
+    int mPlayerFlags;
     float mHealth;
     uint64_t mCurrentTeam;
     uint64_t mActiveItem;
@@ -35,9 +37,9 @@ struct PlayerInfo {
     PlayerInventory* mInventory;
     String* mDisplayName;
 
-    PlayerInfo( Model* model, int lifestate, float health, uint64_t currentTeam,
+    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, float health, uint64_t currentTeam,
         uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName ) :
-        mModel( model ), mLifestate( lifestate ), mHealth( health ), mCurrentTeam( currentTeam ),
+        mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mHealth( health ), mCurrentTeam( currentTeam ),
         mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
 };
 
@@ -129,7 +131,7 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
         player.mCachedTransforms[ i ] = transform->m_CachedPtr;
     }
 
-    player.UpdateBonePositions();
+    player.Update( true );
 }
 
 void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
@@ -191,7 +193,9 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
     Player& player = list.emplace_back();
 
     player.mID = id;
+    player.mEntity = playerInfo->mEntity;
     player.mLifestate = playerInfo->mLifestate;
+    player.mTeamID = playerInfo->mCurrentTeam > 65536 ? 0 : playerInfo->mCurrentTeam;
 
     if ( id == EntityRegistry::PLAYER ) {
         playerInfo->mDisplayName->Copy( &player.mName );
@@ -635,8 +639,8 @@ void tCollect() {
                 if ( !player )
                     continue;
 
-                auto [ klass, model, lifestate, health, currentTeam, activeItem, userID, inventory, displayName ] =
-                    ReadMemory<uintptr_t, Model*, int, float, uint64_t, BasePlayer::EncryptedValue<uint64_t>, 
+                auto [ klass, model, lifestate, health, currentTeam, activeItem, playerFlags, userID, inventory, displayName ] =
+                    ReadMemory<uintptr_t, Model*, int, float, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
                         BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
                             player, {
                                 0,
@@ -645,46 +649,47 @@ void tCollect() {
                                 Offsets::BaseCombatEntity::_health,
                                 Offsets::BasePlayer::currentTeam,
                                 Offsets::BasePlayer::clActiveItem,
+                                Offsets::BasePlayer::playerFlags,
                                 Offsets::BasePlayer::userID,
                                 Offsets::BasePlayer::inventory,
                                 Offsets::BasePlayer::_displayName
                             }, lContext.mCacheBuffer 
                         );
 
-                PlayerInfo playerInfo = PlayerInfo( model, lifestate, health, currentTeam, 
+                PlayerInfo playerInfo = PlayerInfo( player, model, lifestate, playerFlags, health, currentTeam, 
                     activeItem.Get(), userID.Get(), inventory->Get( true ), displayName );
                 
                 if ( i == 0 ) {
                     continue;
                 }
 
-                else if ( klass == BasePlayer::klass ) {
+                if ( klass == BasePlayer::klass ) {
                     CachePlayer( EntityRegistry::PLAYER, msg->mPlayers, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == ScientistNPC::klass ) {
-                    CachePlayer( EntityRegistry::SCIENTIST, msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::SCIENTIST, msg->mScientists, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == TunnelDweller::klass ) {
-                    CachePlayer( EntityRegistry::TUNNEL_DWELLER, msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::TUNNEL_DWELLER, msg->mScientists, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == UnderwaterDweller::klass ) {
-                    CachePlayer( EntityRegistry::UNDERWATER_DWELLER, msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::UNDERWATER_DWELLER, msg->mScientists, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == ScarecrowNPC::klass ) {
-                    CachePlayer( EntityRegistry::SCARECROW_NPC, msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::SCARECROW_NPC, msg->mScientists, &playerInfo );
                     continue;
                 }
 
                 else if ( klass == GingerbreadNPC::klass ) {
-                    CachePlayer( EntityRegistry::GINGERBREAD_NPC, msg->mPlayers, &playerInfo );
+                    CachePlayer( EntityRegistry::GINGERBREAD_NPC, msg->mScientists, &playerInfo );
                     continue;
                 }
             }

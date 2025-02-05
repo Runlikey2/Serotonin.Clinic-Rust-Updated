@@ -610,7 +610,7 @@ public:
     WRAP_PLACEMENT( int, flags, Offsets::BaseEntity::flags );
 };
 
-enum LifeState {
+enum LifeState : int {
     Alive,
     Dead
 };
@@ -659,6 +659,39 @@ public:
     WRAP_PLACEMENT( ItemContainer*, containerMain, Offsets::PlayerInventory::containerMain );
     WRAP_PLACEMENT( ItemContainer*, containerBelt, Offsets::PlayerInventory::containerBelt );
     WRAP_PLACEMENT( ItemContainer*, containerWear, Offsets::PlayerInventory::containerWear );
+};
+
+enum PlayerFlags : int {
+    Unused1 = 1,
+    Unused2 = 2,
+    IsAdmin = 4,
+    ReceivingSnapshot = 8,
+    Sleeping = 16,
+    Spectating = 32,
+    Wounded = 64,
+    IsDeveloper = 128,
+    Connected = 256,
+    ThirdPersonViewmode = 1024,
+    EyesViewmode = 2048,
+    ChatMute = 4096,
+    NoSprint = 8192,
+    Aiming = 16384,
+    DisplaySash = 32768,
+    Relaxed = 65536,
+    SafeZone = 131072,
+    ServerFall = 262144,
+    Incapacitated = 524288,
+    Workbench1 = 1048576,
+    Workbench2 = 2097152,
+    Workbench3 = 4194304,
+    VoiceRangeBoost = 8388608,
+    ModifyClan = 16777216,
+    LoadingAfterTransfer = 33554432,
+    NoRespawnZone = 67108864,
+    IsInTutorial = 134217728,
+    IsRestrained = 268435456,
+    CreativeMode = 536870912,
+    WaitingForGestureInteraction = 1073741824
 };
 
 class BasePlayer : public BaseCombatEntity {
