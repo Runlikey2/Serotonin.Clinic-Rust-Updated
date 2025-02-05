@@ -79,10 +79,10 @@ struct BeltItem {
     bool mPresent;
     bool mActive;
     String mName;
-    int mCount;
+    int mAmount;
 
     BeltItem() {};
-    BeltItem( bool present, bool active, String* name, int count ) : mPresent( present ), mActive( active ), mCount( count ) {
+    BeltItem( bool present, bool active, String* name, int amount ) : mPresent( present ), mActive( active ), mAmount( amount ) {
         name->Copy( &mName );
     }
 };
