@@ -199,7 +199,18 @@ public:
 template <typename T>
 class SingletonComponent {
 public:
-    WRAP_PLACEMENT( T, Instance, Offsets::SingletonComponent::Instance );
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( T, Instance, Offsets::SingletonComponent::Instance );
+    };
+
+    static inline StaticFields* static_fields;
+};
+
+class Il2CppClass {
+public:
+    WRAP_PLACEMENT( Il2CppClass*, parent, 0x58 );
+    WRAP_PLACEMENT( uintptr_t, static_fields, 0xB8 );
 };
 
 class Object;
@@ -503,7 +514,7 @@ typedef TransformInternal::TransformData TransformData;
 
 class Object {
 public:
-    WRAP_PLACEMENT( uintptr_t, klass, 0x0 );
+    WRAP_PLACEMENT( Il2CppClass*, klass, 0x0 );
     WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
 
     template <typename T>
@@ -780,7 +791,7 @@ public:
     WRAP_PLACEMENT( BaseMountable*, mounted, Offsets::BasePlayer::mounted );
     WRAP_PLACEMENT( PlayerBelt*, Belt, Offsets::BasePlayer::Belt );
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
     static inline StaticFields* static_fields;
 };
 
@@ -802,7 +813,7 @@ public:
     WRAP_PLACEMENT( Modifier, sightAimCone, Offsets::ProjectileWeaponMod::sightAimCone );
     WRAP_PLACEMENT( Modifier, hipAimCone, Offsets::ProjectileWeaponMod::hipAimCone );
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class RecoilProperties {
@@ -839,42 +850,48 @@ public:
     WRAP_PLACEMENT( float, sightAimConeOffset, Offsets::BaseProjectile::sightAimConeOffset );
     WRAP_PLACEMENT( float, sightAimConeScale, Offsets::BaseProjectile::sightAimConeScale );
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class ScientistNPC {
 public:
     
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class TunnelDweller {
 public:
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class UnderwaterDweller {
 public:
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class ScarecrowNPC {
 public:
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class GingerbreadNPC {
 public:
 
-    static inline uintptr_t klass;
+    static inline Il2CppClass* klass;
 };
 
 class Camera : public Component {
 public:
 
+};
+
+class RustCamera : public SingletonComponent<RustCamera*> {
+public:
+    WRAP_PLACEMENT( float, ambientLightNight, 0xDC );
+    WRAP_PLACEMENT( float, ambientLightMultiplier, 0xE0 );
 };
 
 class MainCamera {
@@ -885,6 +902,7 @@ public:
         WRAP_PLACEMENT( Transform*, mainCameraTransform, Offsets::MainCamera::mainCameraTransform );
     };
 
+    static inline Il2CppClass* klass;
     static inline StaticFields* static_fields;
 };
 

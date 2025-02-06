@@ -640,7 +640,7 @@ void tCollect() {
                     continue;
 
                 auto [ klass, model, lifestate, health, currentTeam, activeItem, playerFlags, userID, inventory, displayName ] =
-                    ReadMemory<uintptr_t, Model*, int, float, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
+                    ReadMemory<Il2CppClass*, Model*, int, float, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
                         BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
                             player, {
                                 0,

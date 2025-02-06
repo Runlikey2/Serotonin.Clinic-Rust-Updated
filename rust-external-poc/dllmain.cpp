@@ -9,24 +9,39 @@
 #include "cheat/update/update.h"
 
 struct ClassLookup {
-    void* mValue;
+    Il2CppClass** mValue;
     void* mStaticFields;
     uint64_t mHash;
+};
+
+struct ParentLookup {
+    Il2CppClass** mStart;
+    Il2CppClass** mValue;
+    void* mStaticFields;
+    int mCount;
 };
 
 ClassLookup lClasses[] = {
     { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
     { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
-    { nullptr, &MainCamera::static_fields, H( "MainCamera") },
+    { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
     { &TunnelDweller::klass, nullptr, H( "TunnelDweller" ) },
     { &UnderwaterDweller::klass, nullptr, H( "UnderwaterDweller" ) },
     { &ScarecrowNPC::klass, nullptr, H( "ScarecrowNPC" ) },
-    { &GingerbreadNPC::klass, nullptr, H( "GingerbreadNPC" ) }
+    { &GingerbreadNPC::klass, nullptr, H( "GingerbreadNPC" ) },
+    { &BaseProjectile::klass, nullptr, H( "BaseProjectile" ) },
+    { &ProjectileWeaponMod::klass, nullptr, H( "ProjectileWeaponMod" ) }
 };
 
-int lPopulateCount = 0;
+int lClassPopulateCount = 0;
+
+ParentLookup lParentedClasses[] = {
+    { &MainCamera::klass, nullptr, &RustCamera::static_fields, 2 }
+};
+
+int lParentedClassPopulateCount = 0;
 
 bool PopulateClasses() {
     uintptr_t sTypeInfoDefinitionTableAddress = Relative32( 
@@ -40,11 +55,11 @@ bool PopulateClasses() {
         return false;
 
     for ( int i = 0; i < 21070; i++ ) {
-        uintptr_t klass = ReadMemory<uintptr_t>( sTypeInfoDefinitionTable + ( i * 0x8llu ) );
+        Il2CppClass* klass = ReadMemory<Il2CppClass*>( sTypeInfoDefinitionTable + ( i * 0x8llu ) );
         if ( !klass ) 
             continue;
 
-        uintptr_t name = ReadMemory<uintptr_t>( klass + 0x10 );
+        uintptr_t name = ReadMemory<uintptr_t>( ( uintptr_t )klass + 0x10 );
         if ( !name ) 
             continue;
 
@@ -58,20 +73,48 @@ bool PopulateClasses() {
 
             if ( hash == lookup->mHash ) {
                 if ( lookup->mValue ) {
-                    *( ( uintptr_t* )lookup->mValue ) = klass;
+                    *lookup->mValue = klass;
                 }
 
                 if ( lookup->mStaticFields ) {
-                    *( ( uintptr_t* )lookup->mStaticFields ) = ReadMemory<uintptr_t>( klass + 0xB8 );
+                    *( ( uintptr_t* )lookup->mStaticFields ) = klass->static_fields;
                 }
 
-                lPopulateCount++;
+                lClassPopulateCount++;
                 continue;
             }
         }
     }
 
-    return lPopulateCount == _countof( lClasses );
+    if ( lClassPopulateCount != _countof( lClasses ) )
+        return false;
+
+    for ( int k = 0; k < _countof( lParentedClasses ); k++ ) {
+        ParentLookup* lookup = &lParentedClasses[ k ];
+        Il2CppClass* klass = *lookup->mStart;
+
+        for ( int l = 0; l < lookup->mCount; l++ ) {
+            if ( !klass ) {
+                break;
+            }
+
+            klass = klass->parent;
+        }
+
+        if ( klass ) {
+            if ( lookup->mValue ) {
+                *lookup->mValue = klass;
+            }
+
+            if ( lookup->mStaticFields ) {
+                *( ( uintptr_t* )lookup->mStaticFields ) = klass->static_fields;
+            }
+
+            lParentedClassPopulateCount++;
+        }
+    }
+
+    return lParentedClassPopulateCount == _countof( lParentedClasses );
 }
 
 int main() {
