@@ -664,8 +664,21 @@ namespace Offsets {
 	namespace ProjectileWeaponMod {
 
 		// Offsets
+		constexpr const static size_t repeatDelay = 0x1a4;
 		constexpr const static size_t projectileVelocity = 0x1b0;
+		constexpr const static size_t projectileDamage = 0x1bc;
+		constexpr const static size_t projectileDistance = 0x1c8;
+		constexpr const static size_t aimsway = 0x1d4;
+		constexpr const static size_t aimswaySpeed = 0x1e0;
 		constexpr const static size_t recoil = 0x1ec;
+		constexpr const static size_t sightAimCone = 0x1f8;
+		constexpr const static size_t hipAimCone = 0x204;
+	}
+
+	namespace ProjectileWeaponMod_Modifier {
+		constexpr const static size_t enabled = 0x0;
+		constexpr const static size_t scalar = 0x4;
+		constexpr const static size_t offset = 0x8;
 	}
 
 	// obf name: ::%c9cb43087ddb50bf27480b475eb022beab5c2626

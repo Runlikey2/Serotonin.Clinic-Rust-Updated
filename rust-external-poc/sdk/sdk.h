@@ -503,8 +503,17 @@ typedef TransformInternal::TransformData TransformData;
 
 class Object {
 public:
-    WRAP_PLACEMENT( uintptr_t, il2cpp_class, 0x0 );
+    WRAP_PLACEMENT( uintptr_t, klass, 0x0 );
     WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
+
+    template <typename T>
+    T* As() {
+        if ( klass == T::klass ) {
+            return ( T* )this; 
+        }
+
+        return nullptr;
+    }
 };
 
 class GameObject : public Object {
@@ -594,7 +603,7 @@ public:
     WRAP_PLACEMENT( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID );
     WRAP_PLACEMENT( int, net, Offsets::BaseNetworkable::net );
     WRAP_PLACEMENT( BaseEntity*, parentEntity, Offsets::BaseNetworkable::parentEntity );
-    WRAP_PLACEMENT( int, children, Offsets::BaseNetworkable::children );
+    WRAP_PLACEMENT( List<BaseEntity*>*, children, Offsets::BaseNetworkable::children );
 
     static inline StaticFields* static_fields;
 };
@@ -659,6 +668,16 @@ public:
     WRAP_PLACEMENT( ItemContainer*, containerMain, Offsets::PlayerInventory::containerMain );
     WRAP_PLACEMENT( ItemContainer*, containerBelt, Offsets::PlayerInventory::containerBelt );
     WRAP_PLACEMENT( ItemContainer*, containerWear, Offsets::PlayerInventory::containerWear );
+};
+
+class InputState {
+
+};
+
+class PlayerInput {
+public:
+    WRAP_PLACEMENT( InputState*, state, Offsets::PlayerInput::state );
+    WRAP_PLACEMENT( Vector2, bodyAngles, Offsets::PlayerInput::bodyAngles );
 };
 
 enum PlayerFlags : int {
@@ -763,6 +782,64 @@ public:
 
     static inline uintptr_t klass;
     static inline StaticFields* static_fields;
+};
+
+class ProjectileWeaponMod {
+public:
+    struct Modifier {
+        bool enabled;
+        float scalar;
+        float offset;
+    };
+
+    WRAP_PLACEMENT( Modifier, repeatDelay, Offsets::ProjectileWeaponMod::repeatDelay );
+    WRAP_PLACEMENT( Modifier, projectileVelocity, Offsets::ProjectileWeaponMod::projectileVelocity );
+    WRAP_PLACEMENT( Modifier, projectileDamage, Offsets::ProjectileWeaponMod::projectileDamage );
+    WRAP_PLACEMENT( Modifier, projectileDistance, Offsets::ProjectileWeaponMod::projectileDistance );
+    WRAP_PLACEMENT( Modifier, aimsway, Offsets::ProjectileWeaponMod::aimsway );
+    WRAP_PLACEMENT( Modifier, aimswaySpeed, Offsets::ProjectileWeaponMod::aimswaySpeed );
+    WRAP_PLACEMENT( Modifier, recoil, Offsets::ProjectileWeaponMod::recoil );
+    WRAP_PLACEMENT( Modifier, sightAimCone, Offsets::ProjectileWeaponMod::sightAimCone );
+    WRAP_PLACEMENT( Modifier, hipAimCone, Offsets::ProjectileWeaponMod::hipAimCone );
+
+    static inline uintptr_t klass;
+};
+
+class RecoilProperties {
+public:
+    WRAP_PLACEMENT( float, recoilYawMin, Offsets::RecoilProperties::recoilYawMin );
+    WRAP_PLACEMENT( float, recoilYawMax, Offsets::RecoilProperties::recoilYawMax );
+    WRAP_PLACEMENT( float, recoilPitchMin, Offsets::RecoilProperties::recoilPitchMin );
+    WRAP_PLACEMENT( float, recoilPitchMax, Offsets::RecoilProperties::recoilPitchMax );
+    WRAP_PLACEMENT( bool, overrideAimconeWithCurve, Offsets::RecoilProperties::overrideAimconeWithCurve );
+    WRAP_PLACEMENT( uint64_t, aimconeProbabilityCurve, Offsets::RecoilProperties::aimconeProbabilityCurve );
+    WRAP_PLACEMENT( RecoilProperties*, newRecoilOverride, Offsets::RecoilProperties::newRecoilOverride );
+};
+
+class BaseProjectile : public BaseEntity {
+public:
+    class Magazine {
+    public:
+        WRAP_PLACEMENT( int, capacity, Offsets::BaseProjectile_Magazine::capacity );
+        WRAP_PLACEMENT( int, contents, Offsets::BaseProjectile_Magazine::contents );
+        WRAP_PLACEMENT( ItemDefinition*, ammoType, Offsets::BaseProjectile_Magazine::ammoType );
+    };
+
+    WRAP_PLACEMENT( float, projectileVelocityScale, Offsets::BaseProjectile::projectileVelocityScale );
+    WRAP_PLACEMENT( bool, automatic, Offsets::BaseProjectile::automatic );
+    WRAP_PLACEMENT( Magazine*, primaryMagazine, Offsets::BaseProjectile::primaryMagazine );
+    WRAP_PLACEMENT( float, aimSway, Offsets::BaseProjectile::aimSway );
+    WRAP_PLACEMENT( float, aimSwaySpeed, Offsets::BaseProjectile::aimSwaySpeed );
+    WRAP_PLACEMENT( RecoilProperties*, recoil, Offsets::BaseProjectile::recoil );;
+    WRAP_PLACEMENT( uint64_t, aimconeCurve, Offsets::BaseProjectile::aimconeCurve );
+    WRAP_PLACEMENT( float, aimCone, Offsets::BaseProjectile::aimCone );
+    WRAP_PLACEMENT( uint32_t, cachedModHash, Offsets::BaseProjectile::cachedModHash );
+    WRAP_PLACEMENT( float, hipAimConeOffset, Offsets::BaseProjectile::hipAimConeOffset );
+    WRAP_PLACEMENT( float, hipAimConeScale, Offsets::BaseProjectile::hipAimConeScale );
+    WRAP_PLACEMENT( float, sightAimConeOffset, Offsets::BaseProjectile::sightAimConeOffset );
+    WRAP_PLACEMENT( float, sightAimConeScale, Offsets::BaseProjectile::sightAimConeScale );
+
+    static inline uintptr_t klass;
 };
 
 class ScientistNPC {

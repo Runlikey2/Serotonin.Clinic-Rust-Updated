@@ -92,6 +92,32 @@ struct PlayerVisuals {
 	Cvar( H( Name " Belt" ), true ), \
 	CvarI( H( Name " Maximum Distance" ), 500 ) }
 
+DEFINE_FEATURE( cvarAimbot,
+	Cvar mEnabled = Cvar( H( "Aimbot Enabled" ), true );
+	CvarI mType = CvarI( H( "Aimbot Type" ), 0 );
+	CvarI mKey = CvarI( H( "Aimbot Key" ), 5 );
+	Cvar mDrawFOV = Cvar( H( "Aimbot Draw FOV" ), true );
+	CvarI mFOV = CvarI( H( "Aimbot FOV" ), 60 );
+	CvarUI mFOVColor = CvarUI( H( "Aimbot FOV Color" ), COL32( 255, 255, 255, 255 ) );
+);
+
+DEFINE_FEATURE( cvarRecoilModifier,
+	Cvar mEnabled = Cvar( H( "Recoil Modifier Enabled" ), true );
+	CvarF mYawScale = CvarF( H( "Recoil Modifier Yaw Scale" ), 0.7f );
+	CvarF mPitchScale = CvarF( H( "Recoil Modifier Pitch Scale" ), 0.7f );
+)
+
+DEFINE_FEATURE( cvarSpreadModifier,
+	Cvar mEnabled = Cvar( H( "Spread Modifier Enabled" ), true );
+	CvarF mScale = CvarF( H( "Spread Modifier Scale" ), 1.f );
+)
+
+DEFINE_FEATURE( cvarWeaponModifications,
+	Cvar mRemoveSway = Cvar( H( "Weapon Modifications Remove Sway" ) );
+	Cvar mForceAutomatic = Cvar( H( "Weapon Modifications Force Automatic" ) );
+	Cvar mInstantEoka = Cvar( H( "Weapon Modifications Instant Eoka" ) );
+);
+
 inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersInventoryFlags = Cvar( H( "Players Inventory Flags" ), false );
 inline Cvar cvarPlayersInventoryFlagsC4 = Cvar( H( "Players Inventory Flags C4" ), false );
