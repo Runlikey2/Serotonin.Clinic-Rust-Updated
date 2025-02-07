@@ -556,6 +556,9 @@ struct LocalPlayer {
     BaseProjectile* mBaseProjectile;
     WeaponData* mWeaponData;
     AmmoData* mAmmoData;
+    float mVelocityScale;
+    float mRecoilScale;
+    float mSpreadScale[ 2 ];
 
     LocalPlayer() {
         memset( this, 0, sizeof( LocalPlayer ) );

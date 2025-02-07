@@ -289,6 +289,11 @@ void CachePredictionData( LocalPlayer* context ) {
         }
     }
 
+    context->mVelocityScale = projectileVelocityScale;
+    context->mRecoilScale = recoilScale;
+    context->mSpreadScale[ 0 ] = sightAimConeScale;
+    context->mSpreadScale[ 1 ] = hipAimConeScale;
+
     crt::free( children );
 }
 
