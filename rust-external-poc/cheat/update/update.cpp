@@ -1,5 +1,6 @@
 #include "../../pch.h"
 #include "update.h"
+#include "../features/features.h"
 
 struct UpdateContext {
     Players* mPlayers;
@@ -29,5 +30,8 @@ void tUpdate() {
                 scientist.Update();
             }
         }
+
+        // Run features that need to be updated often here
+        ftFast();
     }
 }

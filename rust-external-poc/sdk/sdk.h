@@ -50,9 +50,10 @@
     }                                                                                                            \
                                                                                                                  \
     void xstrcat( _Set, Name )( Type Value ) {                                                                   \
-        EncryptedValue<Type>* encryptedValue =																     \
-			ReadMemory<EncryptedValue<Type>*>( _this + xstrcat( _Off, Name )( ) );					             \
-		return encryptedValue->Set( Value );																	 \
+        EncryptedValue<Type> encryptedValue =																     \
+			ReadMemory<EncryptedValue<Type>>( _this + xstrcat( _Off, Name )( ) );					             \
+        encryptedValue.Set( Value );                                                                             \
+        WriteMemory<EncryptedValue<Type>>( _this + xstrcat( _Off, Name )( ), encryptedValue );                   \
     }                                                                                                            \
                                                                                                                  \
     __declspec( property( get = xstrcat( _Get, Name ), put = xstrcat( _Set, Name ) ) ) Type Name;
@@ -324,6 +325,12 @@ public:
     ThreadInfo* mThreadSpecific;
     TransformAccess mTransformAccess;
     TransformData mTransformData;
+
+    bool Valid() {
+        return mAddress && mTransformAccess.mHierarchyAddress && 
+            ( mTransformAccess.mIndex > 0 && mTransformAccess.mIndex < 65536 ) && 
+            mTransformData.mLocalTransforms && mTransformData.mParentIndices;
+    }
 
     void UpdateTrsXBuffer() {
         mThreadSpecific->mtrsBuffer.UpdateBuffer( 
@@ -690,6 +697,11 @@ public:
     WRAP_PLACEMENT( Vector2, bodyAngles, Offsets::PlayerInput::bodyAngles );
 };
 
+class PlayerEyes {
+public:
+    WRAP_PLACEMENT( Vector4, bodyRotation, Offsets::PlayerEyes::bodyRotation );
+};
+
 enum PlayerFlags : int {
     Unused1 = 1,
     Unused2 = 2,
@@ -944,4 +956,37 @@ public:
 class WorldItem {
 public:
     WRAP_PLACEMENT( Item*, item, Offsets::WorldItem::item );
+};
+
+class Graphics {
+public:
+    template <typename T>
+	class EncryptedValue {
+	public:
+		T Get() {
+			
+		}
+
+		void Set( T value ) {
+			uint32_t* values = ( uint32_t* )&value;
+
+			constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
+
+			for ( uint32_t i = 0; i < iterations; i++ ) {
+				uint32_t a = values[ i ] - 367705827;
+				values[ i ] = ( ( a << 16 ) | HIWORD( a ) ) + 182281647;
+			}
+
+			_value = value;
+		}
+
+		T _value;
+	};
+
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov );
+    };
+
+    static inline StaticFields* static_fields;
 };

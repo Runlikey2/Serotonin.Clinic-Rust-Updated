@@ -37,6 +37,17 @@ struct IEntity : Entity {
     };
 };
 
+struct EntityInfo {
+    BaseNetworkable* mEntity;
+    uintptr_t mCachedPtr;
+    BaseEntity* mParentEntity;
+    int mLifestate;
+    float mHealth;
+
+    EntityInfo( BaseNetworkable* entity, uintptr_t cachedPtr, BaseEntity* parentEntity, int lifestate, float health ) :
+        mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mLifestate( lifestate ), mHealth( health ) {};
+};
+
 enum Bones {
     neck = 46,
     head = 47,
@@ -147,6 +158,24 @@ struct Player {
 
         UpdateBonePositions();
     }
+};
+
+struct PlayerInfo {
+    BasePlayer* mEntity;
+    Model* mModel;
+    int mLifestate;
+    int mPlayerFlags;
+    float mHealth;
+    uint64_t mCurrentTeam;
+    uint64_t mActiveItem;
+    uint64_t mUserID;
+    PlayerInventory* mInventory;
+    String* mDisplayName;
+
+    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, float health, uint64_t currentTeam,
+        uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName ) :
+        mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mHealth( health ), mCurrentTeam( currentTeam ),
+        mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
 };
 
 enum class MessageType : uint8_t {
@@ -568,18 +597,38 @@ inline WeaponData* GetWeaponData( uint32_t prefabID ) {
     return nullptr;
 }
 
+inline WeaponAmmoData* GetWeaponAmmoData( WeaponData* weaponData, int itemid ) {
+    for ( WeaponAmmoData& weaponAmmoData : weaponData->mAmmoData ) {
+        if ( weaponAmmoData.mItemID == itemid ) {
+            return &weaponAmmoData;
+        }
+    }
+    
+    return nullptr;
+}
+
 inline EntityRegistry rEntities;
 
 struct LocalPlayer {
+    BasePlayer* mEntity;
+    PlayerInput* mInput;
+    PlayerEyes* mEyes;
     BaseProjectile* mBaseProjectile;
-    WeaponData* mWeaponData;
+    RecoilData* mRecoilData;
+    SpreadData* mSpreadData;
+    WeaponAmmoData* mWeaponAmmoData;
     AmmoData* mAmmoData;
     float mVelocityScale;
     float mRecoilScale;
     float mSpreadScale[ 2 ];
 
-    LocalPlayer() {
+    // This is horrible, ctor shouldn't have any reads in it
+    LocalPlayer() {};
+    LocalPlayer( PlayerInfo* playerInfo ) {
         memset( this, 0, sizeof( LocalPlayer ) );
+        mEntity = playerInfo->mEntity;
+        mInput = mEntity->input;
+        mEyes = mEntity->eyes;
     }
 };
 

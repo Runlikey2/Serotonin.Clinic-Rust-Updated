@@ -15,35 +15,6 @@ struct CollectionContext {
 
 static CollectionContext lContext;
 
-struct EntityInfo {
-    BaseNetworkable* mEntity;
-    uintptr_t mCachedPtr;
-    BaseEntity* mParentEntity;
-    int mLifestate;
-    float mHealth;
-
-    EntityInfo( BaseNetworkable* entity, uintptr_t cachedPtr, BaseEntity* parentEntity, int lifestate, float health ) :
-        mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mLifestate( lifestate ), mHealth( health ) {};
-};
-
-struct PlayerInfo {
-    BasePlayer* mEntity;
-    Model* mModel;
-    int mLifestate;
-    int mPlayerFlags;
-    float mHealth;
-    uint64_t mCurrentTeam;
-    uint64_t mActiveItem;
-    uint64_t mUserID;
-    PlayerInventory* mInventory;
-    String* mDisplayName;
-
-    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, float health, uint64_t currentTeam,
-        uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName ) :
-        mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mHealth( health ), mCurrentTeam( currentTeam ),
-        mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
-};
-
 void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
     CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
     if ( !cachedTransform.Valid() )
@@ -231,8 +202,14 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
     if ( !ammoData )
         return;
 
+    WeaponAmmoData* weaponAmmoData = GetWeaponAmmoData( weaponData, ammoType->itemid );
+    if ( !weaponAmmoData )
+        return;
+
     context->mBaseProjectile = baseProjectile;
-    context->mWeaponData = weaponData;
+    context->mRecoilData = &weaponData->mRecoil;
+    context->mSpreadData = &weaponData->mSpread;
+    context->mWeaponAmmoData = weaponAmmoData;
     context->mAmmoData = ammoData;
 }
 
@@ -302,7 +279,7 @@ void CacheLocalPlayer( PlayerInfo* playerInfo ) {
     if ( !localPlayer )
         return;
 
-    LocalPlayer context;
+    LocalPlayer context = LocalPlayer( localPlayer );
 
     CacheHeldEntity( localPlayer, &context );
     CachePredictionData( &context );
@@ -545,7 +522,8 @@ void tCollect() {
                         break;
                     }
 
-                    case PREFAB( "assets/rust.ai/nextai/testridablehorse.prefab" ): {
+                    case PREFAB( "assets/rust.ai/nextai/testridablehorse.prefab" ):
+                    case PREFAB( "assets/content/vehicles/horse/ridablehorse2.prefab" ): {
                         CacheHEntity( EntityRegistry::HORSE, msg->mAnimals, &entityInfo );
                         break;
                     }

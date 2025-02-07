@@ -24,6 +24,7 @@ struct ParentLookup {
 ClassLookup lClasses[] = {
     { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
     { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
+    { nullptr, &Graphics::static_fields, H( ConVar_Graphics_Static_ClassNameShort ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
