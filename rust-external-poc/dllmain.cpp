@@ -33,6 +33,11 @@ ClassLookup lClasses[] = {
     { &ScarecrowNPC::klass, nullptr, H( "ScarecrowNPC" ) },
     { &GingerbreadNPC::klass, nullptr, H( "GingerbreadNPC" ) },
     { &BaseProjectile::klass, nullptr, H( "BaseProjectile" ) },
+    { &BowWeapon::klass, nullptr, H( "BowWeapon" ) },
+    { &CrossbowWeapon::klass, nullptr, H( "CrossbowWeapon" ) },
+    { &FlintStrikeWeapon::klass, nullptr, H( "FlintStrikeWeapon" ) },
+    { &MiniCrossbow::klass, nullptr, H( "MiniCrossbow" ) },
+    { &SpinUpWeapon::klass, nullptr, H( "SpinUpWeapon" ) },
     { &ProjectileWeaponMod::klass, nullptr, H( "ProjectileWeaponMod" ) }
 };
 

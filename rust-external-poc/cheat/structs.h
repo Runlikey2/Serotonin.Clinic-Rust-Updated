@@ -267,13 +267,14 @@ struct WeaponAmmoData {
 
 struct WeaponData {
     uint32_t mPrefabID;
+    float mAimCone;
     RecoilData mRecoil;
     SpreadData mSpread;
     WeaponAmmoData mAmmoData[ 4 ];
 };
 
 inline WeaponData uWeaponData[] = {
-    { 1978739833, // Assault Rifle
+    { 1978739833, 0.2f, // Assault Rifle
         { 1.5f, 2.5f, -2.5f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 375.f }, // 5.56 Rifle Ammo
@@ -282,7 +283,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 4096772971, // Abyss Assault Rifle
+    { 4096772971, 0.2f, // Abyss Assault Rifle
         { 1.5f, 2.5f, -2.5f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 375.f }, // 5.56 Rifle Ammo
@@ -291,7 +292,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 1942738569, // Ice Assault Rifle
+    { 1942738569, 0.2f, // Ice Assault Rifle
         { 1.5f, 2.5f, -2.5f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 375.f }, // 5.56 Rifle Ammo
@@ -300,7 +301,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 3192146626, // Medieval Assault Rifle
+    { 3192146626, 0.2f, // Medieval Assault Rifle
         { 1.5f, 2.5f, -2.5f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 375.f }, // 5.56 Rifle Ammo
@@ -309,7 +310,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 2557812813, // Blunderbuss
+    { 2557812813, 0.5f, // Blunderbuss
         { 8.f, 15.f, -10.f, -15.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 100.f }, // Handmade Shell
@@ -318,7 +319,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 100.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 1665481300, // Bolt Action Rifle
+    { 1665481300, 0.f, // Bolt Action Rifle
         { -4.f, 4.f, -2.f, -3.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 656.25f }, // 5.56 Rifle Ammo
@@ -327,7 +328,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 393.75f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 2836331625, // Hunting Bow
+    { 2836331625, 1.f, // Hunting Bow
         { -3.f, 3.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1234735557, 50.f }, // Wooden Arrow
@@ -336,7 +337,7 @@ inline WeaponData uWeaponData[] = {
             { 14241751, 40.f } // Fire Arrow
         }
     },
-    { 1537401592, // Compound Bow
+    { 1537401592, 0.2f, // Compound Bow
         { -3.f, 3.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1234735557, 50.f }, // Wooden Arrow
@@ -345,7 +346,7 @@ inline WeaponData uWeaponData[] = {
             { 14241751, 40.f } // Fire Arrow
         }
     },
-    { 2727391082, // Crossbow
+    { 2727391082, 1.f, // Crossbow
         { -3.f, 3.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1234735557, 75.f }, // Wooden Arrow
@@ -354,7 +355,7 @@ inline WeaponData uWeaponData[] = {
             { 14241751, 60.f } // Fire Arrow
         }
     },
-    { 3474489095, // Double Barrel Shotgun
+    { 3474489095, 0.5f, // Double Barrel Shotgun
         { 8.f, 15.f, -10.f, -15.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 100.f }, // Handmade Shell
@@ -363,7 +364,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 100.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 2176761593, // Eoka Pistol
+    { 2176761593, 3.f, // Eoka Pistol
         { 0.f, 0.f, 0.f, 0.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 100.f }, // Handmade Shell
@@ -372,7 +373,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 100.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 636374895, // Prototype 17
+    { 636374895, 0.75f, // Prototype 17
         { -1.f, 1.f, -2.f, -2.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 300.f }, // Pistol Bullet
@@ -380,7 +381,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 225.f } // Incendiary Pistol Bullet
         }
     },
-    { 2154182718, // High Caliber Revolver
+    { 2154182718, 0.5f, // High Caliber Revolver
         { -2.f, 2.f, -15.f, -16.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 506.25f }, // 5.56 Rifle Ammo
@@ -389,7 +390,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 303.75f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 3459133190, // HMLMG
+    { 3459133190, 0.2f, // HMLMG
         { -1.25f, -2.5f, -3.f, -4.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 525.f }, // 5.56 Rifle Ammo
@@ -398,7 +399,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 315.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 2620171289, // L96 Rifle
+    { 2620171289, 0.f, // L96 Rifle
         { -2.f, 2.f, -1.f, -1.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 1125.f }, // 5.56 Rifle Ammo
@@ -407,7 +408,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 675.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 1400027705, // Legacy bow
+    { 1400027705, 1.f, // Legacy bow
         { -3.f, 3.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1234735557, 50.f }, // Wooden Arrow
@@ -416,7 +417,7 @@ inline WeaponData uWeaponData[] = {
             { 14241751, 40.f } // Fire Arrow
         }
     },
-    { 844375121, // LR-300 Assault Rifle
+    { 844375121, 0.2f, // LR-300 Assault Rifle
         { -0.5f, 0.5f, -2.f, -3.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 562.5f }, // 5.56 Rifle Ammo
@@ -425,7 +426,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 337.5f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 1440914039, // M249
+    { 1440914039, 0.2f, // M249
         { 1.25f, 2.25f, -3.f, -4.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 487.5f }, // 5.56 Rifle Ammo
@@ -434,7 +435,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 292.5f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 1517089664, // M39 Rifle
+    { 1517089664, 0.1f, // M39 Rifle
         { 1.5f, 2.5f, -3.f, -4.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 468.75f }, // 5.56 Rifle Ammo
@@ -443,7 +444,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 281.25f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 2416998201, // M4 Shotgun
+    { 2416998201, 0.f, // M4 Shotgun
         { 2.f, 4.f, -7.f, -10.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 130.f }, // Handmade Shell
@@ -452,7 +453,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 130.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 2293870814, // M92 Pistol
+    { 2293870814, 1.f, // M92 Pistol
         { -1.f, 1.f, -7.f, -8.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 300.f }, // Pistol Bullet
@@ -460,7 +461,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 225.f } // Incendiary Pistol Bullet
         }
     },
-    { 4274044420, // Mini Crossbow
+    { 4274044420, 1.f, // Mini Crossbow
         { -3.f, 3.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1234735557, 55.f }, // Wooden Arrow
@@ -469,7 +470,7 @@ inline WeaponData uWeaponData[] = {
             { 14241751, 44.f } // Fire Arrow
         }
     },
-    { 4007138847, // Minigun
+    { 4007138847, 0.8f, // Minigun
         { 0.f, 0.f, -0.5f, -1.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 525.f }, // 5.56 Rifle Ammo
@@ -478,7 +479,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 315.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 2545523575, // MP5A4
+    { 2545523575, 0.5f, // MP5A4
         { -1.f, 1.f, -1.f, -3.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 270.f }, // Pistol Bullet
@@ -486,13 +487,13 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 202.5f } // Incendiary Pistol Bullet
         }
     },
-    { 4279856314, // Nailgun
+    { 4279856314, 0.75f, // Nailgun
         { -1.f, 1.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -2097376851, 50.f } // Nailgun Nails
         }
     },
-    { 2696589892, // Waterpipe Shotgun
+    { 2696589892, 1.f, // Waterpipe Shotgun
         { 4.f, 8.f, -10.f, -14.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 100.f }, // Handmade Shell
@@ -501,7 +502,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 100.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 3305012504, // Python Revolver
+    { 3305012504, 0.5f, // Python Revolver
         { -2.f, 2.f, -15.f, -16.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 300.f }, // Pistol Bullet
@@ -509,7 +510,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 225.f } // Incendiary Pistol Bullet
         }
     },
-    { 2477536592, // Revolver
+    { 2477536592, 0.75f, // Revolver
         { -1.f, 1.f, -3.f, -6.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 300.f }, // Pistol Bullet
@@ -517,7 +518,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 225.f } // Incendiary Pistol Bullet
         }
     },
-    { 554582418, // Pump Shotgun
+    { 554582418, 0.f, // Pump Shotgun
         { 4.f, 8.f, -10.f, -14.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 100.f }, // Handmade Shell
@@ -526,7 +527,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 100.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 563371667, // Semi-Automatic Pistol
+    { 563371667, 0.75f, // Semi-Automatic Pistol
         { -1.f, 1.f, -2.f, -2.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 300.f }, // Pistol Bullet
@@ -534,7 +535,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 225.f } // Incendiary Pistol Bullet
         }
     },
-    { 4231282088, // Semi-Automatic Rifle
+    { 4231282088, 0.25f, // Semi-Automatic Rifle
         { -0.5f, 0.5f, -2.f, -3.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 375.f }, // 5.56 Rifle Ammo
@@ -543,7 +544,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 4228529517, // SKS
+    { 4228529517, 0.25f, // SKS
         { -0.3f, 0.3f, -3.f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 468.75f }, // 5.56 Rifle Ammo
@@ -552,7 +553,7 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 281.25f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 3759841439, // Custom SMG
+    { 3759841439, 0.5f, // Custom SMG
         { -1.f, 1.f, -1.5f, -2.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 240.f }, // Pistol Bullet
@@ -560,7 +561,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 180.f } // Incendiary Pistol Bullet
         }
     },
-    { 1877401463, // Spas-12 Shotgun
+    { 1877401463, 0.f, // Spas-12 Shotgun
         { 4.f, 8.f, -10.f, -14.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 588596902, 100.f }, // Handmade Shell
@@ -569,7 +570,7 @@ inline WeaponData uWeaponData[] = {
             { -1036635990, 100.f } // 12 Gauge Incendiary Shell
         }
     },
-    { 4251501342, // Handmade SMG
+    { 4251501342, 0.5f, // Handmade SMG
         { -1.f, 1.f, -2.f, -2.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 150.f }, // Pistol Bullet
@@ -577,7 +578,7 @@ inline WeaponData uWeaponData[] = {
             { 51984655, 112.5f } // Incendiary Pistol Bullet
         }
     },
-    { 3243900999, // Thompson
+    { 3243900999, 0.5f, // Thompson
         { -1.f, 1.f, -1.5f, -2.f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { 785728077, 300.f }, // Pistol Bullet
@@ -614,10 +615,12 @@ struct LocalPlayer {
     PlayerInput* mInput;
     PlayerEyes* mEyes;
     BaseProjectile* mBaseProjectile;
+    Il2CppClass* mBaseProjectileClass;
     RecoilData* mRecoilData;
     SpreadData* mSpreadData;
     WeaponAmmoData* mWeaponAmmoData;
     AmmoData* mAmmoData;
+    float mAimCone;
     float mVelocityScale;
     float mRecoilScale;
     float mSpreadScale[ 2 ];

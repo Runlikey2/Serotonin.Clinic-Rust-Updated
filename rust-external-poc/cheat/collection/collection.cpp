@@ -182,7 +182,13 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
     if ( !heldEntity )
         return;
 
-    BaseProjectile* baseProjectile = heldEntity->OfType<BaseProjectile>();
+    Il2CppClass* klass = heldEntity->klass;
+    if ( klass != BaseProjectile::klass && klass != BowWeapon::klass &&
+        klass != CrossbowWeapon::klass && klass != FlintStrikeWeapon::klass && 
+        klass != MiniCrossbow::klass && klass != SpinUpWeapon::klass )
+        return;
+
+    BaseProjectile* baseProjectile = ( BaseProjectile* )heldEntity;
     if ( !baseProjectile )
         return;
 
@@ -207,10 +213,12 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
         return;
 
     context->mBaseProjectile = baseProjectile;
+    context->mBaseProjectileClass = klass;
     context->mRecoilData = &weaponData->mRecoil;
     context->mSpreadData = &weaponData->mSpread;
     context->mWeaponAmmoData = weaponAmmoData;
     context->mAmmoData = ammoData;
+    context->mAimCone = weaponData->mAimCone;
 }
 
 void CachePredictionData( LocalPlayer* context ) {
@@ -279,7 +287,7 @@ void CacheLocalPlayer( PlayerInfo* playerInfo ) {
     if ( !localPlayer )
         return;
 
-    LocalPlayer context = LocalPlayer( localPlayer );
+    LocalPlayer context = LocalPlayer( playerInfo );
 
     CacheHeldEntity( localPlayer, &context );
     CachePredictionData( &context );

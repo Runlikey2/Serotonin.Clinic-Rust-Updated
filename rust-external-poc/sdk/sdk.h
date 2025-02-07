@@ -900,6 +900,36 @@ public:
     static inline Il2CppClass* klass;
 };
 
+class BowWeapon : BaseProjectile {
+public:
+
+    static inline Il2CppClass* klass;
+};
+
+class CrossbowWeapon : BaseProjectile {
+public:
+
+    static inline Il2CppClass* klass;
+};
+
+class FlintStrikeWeapon : BaseProjectile {
+public:
+
+    static inline Il2CppClass* klass;
+};
+
+class MiniCrossbow : BaseProjectile {
+public:
+
+    static inline Il2CppClass* klass;
+};
+
+class SpinUpWeapon : BaseProjectile {
+public:
+
+    static inline Il2CppClass* klass;
+};
+
 class ScientistNPC {
 public:
     
