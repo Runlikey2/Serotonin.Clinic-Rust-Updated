@@ -181,7 +181,385 @@ struct Players : Message {
     }
 };
 
+struct AmmoData {
+    int mItemID;
+    float mInitialDistance;
+    float mGravityModifier;
+    float mDrag;
+};
+
+inline AmmoData uAmmoData[] = {
+    { -1211166256, 15.f, 1.f, 0.6f }, // 5.56 Rifle Ammo
+    { 1712070256, 15.f, 1.f, 0.6f }, // HV 5.56 Rifle Ammo
+    { 605467368, 15.f, 1.f, 0.6f }, // Incendiary 5.56 Rifle Ammo
+    { -1321651331, 15.f, 1.25f, 0.6f }, // Explosive 5.56 Rifle Ammo
+    { 785728077, 15.f, 1.f, 0.7f }, // Pistol Bullet
+    { -1691396643, 15.f, 1.f, 0.7f }, // HV Pistol Ammo
+    { 51984655, 15.f, 1.f, 0.7f }, // Incendiary Pistol Bullet
+    { -1234735557, 0.f, 0.75f, 0.005f }, // Wooden Arrow
+    { -1023065463, 0.f, 0.5f, 0.005f }, // High Velocity Arrow
+    { 215754713, 0.f, 0.75f, 0.01f }, // Bone Arrow
+    { 14241751, 0.f, 1.f, 0.01f }, // Fire Arrow
+    { 588596902, 0.f, 1.f, 1.f }, // Handmade Shell
+    { -1685290200, 3.f, 1.f, 1.f }, // 12 Gauge Buckshot
+    { -727717969, 10.f, 1.f, 0.6f }, // 12 Gauge Slug
+    { -1036635990, 3.f, 1.f, 1.f }, // 12 Gauge Incendiary Shell
+    { -2097376851, 0.f, 0.75f, 0.005f } // Nailgun Nails
+};
+
+inline AmmoData* GetAmmoData( int itemid ) {
+    for ( AmmoData& ammoData : uAmmoData ) {
+        if ( itemid == ammoData.mItemID ) {
+            return &ammoData;
+        }
+    }
+
+    return nullptr;
+}
+
+struct RecoilData {
+    float mYawMin;
+    float mYawMax;
+    float mPitchMin;
+    float mPitchMax;
+};
+
+struct SpreadData {
+    float mSightAimConeScale;
+    float mSightAimConeOffset;
+    float mHipAimConeScale;
+    float mHipAimConeOffset;
+};
+
+struct WeaponAmmoData {
+    int mItemID;
+    float mVelocity;
+};
+
+struct WeaponData {
+    uint32_t mPrefabID;
+    RecoilData mRecoil;
+    SpreadData mSpread;
+    WeaponAmmoData mAmmoData[ 4 ];
+};
+
+inline WeaponData uWeaponData[] = {
+    { 1978739833, // Assault Rifle
+        { 1.5f, 2.5f, -2.5f, -3.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 375.f }, // 5.56 Rifle Ammo
+            { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 4096772971, // Abyss Assault Rifle
+        { 1.5f, 2.5f, -2.5f, -3.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 375.f }, // 5.56 Rifle Ammo
+            { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 1942738569, // Assault Rifle - ICE
+        { 1.5f, 2.5f, -2.5f, -3.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 375.f }, // 5.56 Rifle Ammo
+            { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 2557812813, // Blunderbuss
+        { 8.f, 15.f, -10.f, -15.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 100.f }, // Handmade Shell
+            { -1685290200, 225.f }, // 12 Gauge Buckshot
+            { -727717969, 225.f }, // 12 Gauge Slug
+            { -1036635990, 100.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 1665481300, // Bolt Action Rifle
+        { -4.f, 4.f, -2.f, -3.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 656.25f }, // 5.56 Rifle Ammo
+            { 1712070256, 787.5f }, // HV 5.56 Rifle Ammo
+            { 605467368, 393.75f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 393.75f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 2836331625, // Hunting Bow
+        { -3.f, 3.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1234735557, 50.f }, // Wooden Arrow
+            { -1023065463, 80.f }, // High Velocity Arrow
+            { 215754713, 45.f }, // Bone Arrow
+            { 14241751, 40.f } // Fire Arrow
+        }
+    },
+    { 1537401592, // Compound Bow
+        { -3.f, 3.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1234735557, 50.f }, // Wooden Arrow
+            { -1023065463, 80.f }, // High Velocity Arrow
+            { 215754713, 45.f }, // Bone Arrow
+            { 14241751, 40.f } // Fire Arrow
+        }
+    },
+    { 2727391082, // Crossbow
+        { -3.f, 3.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1234735557, 75.f }, // Wooden Arrow
+            { -1023065463, 120.f }, // High Velocity Arrow
+            { 215754713, 67.5f }, // Bone Arrow
+            { 14241751, 60.f } // Fire Arrow
+        }
+    },
+    { 3474489095, // Double Barrel Shotgun
+        { 8.f, 15.f, -10.f, -15.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 100.f }, // Handmade Shell
+            { -1685290200, 225.f }, // 12 Gauge Buckshot
+            { -727717969, 225.f }, // 12 Gauge Slug
+            { -1036635990, 100.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 2176761593, // Eoka Pistol
+        { 0.f, 0.f, 0.f, 0.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 100.f }, // Handmade Shell
+            { -1685290200, 225.f }, // 12 Gauge Buckshot
+            { -727717969, 225.f }, // 12 Gauge Slug
+            { -1036635990, 100.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 636374895, // Prototype 17
+        { -1.f, 1.f, -2.f, -2.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 300.f }, // Pistol Bullet
+            { -1691396643, 400.f }, // HV Pistol Ammo
+            { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 2154182718, // High Caliber Revolver
+        { -2.f, 2.f, -15.f, -16.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 506.25f }, // 5.56 Rifle Ammo
+            { 1712070256, 607.5f }, // HV 5.56 Rifle Ammo
+            { 605467368, 303.75f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 303.75f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 3459133190, // HMLMG
+        { -1.25f, -2.5f, -3.f, -4.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 525.f }, // 5.56 Rifle Ammo
+            { 1712070256, 630.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 315.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 315.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 2620171289, // L96 Rifle
+        { -2.f, 2.f, -1.f, -1.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 1125.f }, // 5.56 Rifle Ammo
+            { 1712070256, 1350.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 675.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 675.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 1400027705, // Legacy bow
+        { -3.f, 3.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1234735557, 50.f }, // Wooden Arrow
+            { -1023065463, 80.f }, // High Velocity Arrow
+            { 215754713, 45.f }, // Bone Arrow
+            { 14241751, 40.f } // Fire Arrow
+        }
+    },
+    { 844375121, // LR-300 Assault Rifle
+        { -0.5f, 0.5f, -2.f, -3.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 562.5f }, // 5.56 Rifle Ammo
+            { 1712070256, 675.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 337.5f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 337.5f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 1440914039, // M249
+        { 1.25f, 2.25f, -3.f, -4.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 487.5f }, // 5.56 Rifle Ammo
+            { 1712070256, 585.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 292.5f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 292.5f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 1517089664, // M39 Rifle
+        { 1.5f, 2.5f, -3.f, -4.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 468.75f }, // 5.56 Rifle Ammo
+            { 1712070256, 562.5f }, // HV 5.56 Rifle Ammo
+            { 605467368, 281.25f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 281.25f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 2416998201, // M4 Shotgun
+        { 2.f, 4.f, -7.f, -10.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 130.f }, // Handmade Shell
+            { -1685290200, 292.5f }, // 12 Gauge Buckshot
+            { -727717969, 292.5f }, // 12 Gauge Slug
+            { -1036635990, 130.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 2293870814, // M92 Pistol
+        { -1.f, 1.f, -7.f, -8.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 300.f }, // Pistol Bullet
+            { -1691396643, 400.f }, // HV Pistol Ammo
+            { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 4007138847, // Minigun
+        { 0.f, 0.f, -0.5f, -1.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 525.f }, // 5.56 Rifle Ammo
+            { 1712070256, 630.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 315.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 315.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 2545523575, // MP5A4
+        { -1.f, 1.f, -1.f, -3.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 270.f }, // Pistol Bullet
+            { -1691396643, 360.f }, // HV Pistol Ammo
+            { 51984655, 202.5f } // Incendiary Pistol Bullet
+        }
+    },
+    { 4279856314, // Nailgun
+        { -1.f, 1.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -2097376851, 50.f } // Nailgun Nails
+        }
+    },
+    { 2696589892, // Waterpipe Shotgun
+        { 4.f, 8.f, -10.f, -14.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 100.f }, // Handmade Shell
+            { -1685290200, 225.f }, // 12 Gauge Buckshot
+            { -727717969, 225.f }, // 12 Gauge Slug
+            { -1036635990, 100.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 3305012504, // Python Revolver
+        { -2.f, 2.f, -15.f, -16.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 300.f }, // Pistol Bullet
+            { -1691396643, 400.f }, // HV Pistol Ammo
+            { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 2477536592, // Revolver
+        { -1.f, 1.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 300.f }, // Pistol Bullet
+            { -1691396643, 400.f }, // HV Pistol Ammo
+            { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 554582418, // Pump Shotgun
+        { 4.f, 8.f, -10.f, -14.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 100.f }, // Handmade Shell
+            { -1685290200, 225.f }, // 12 Gauge Buckshot
+            { -727717969, 225.f }, // 12 Gauge Slug
+            { -1036635990, 100.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 563371667, // Semi-Automatic Pistol
+        { -1.f, 1.f, -2.f, -2.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 300.f }, // Pistol Bullet
+            { -1691396643, 400.f }, // HV Pistol Ammo
+            { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 4231282088, // Semi-Automatic Rifle
+        { -0.5f, 0.5f, -2.f, -3.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 375.f }, // 5.56 Rifle Ammo
+            { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 4228529517, // SKS
+        { -0.3f, 0.3f, -3.f, -3.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 468.75f }, // 5.56 Rifle Ammo
+            { 1712070256, 562.5f }, // HV 5.56 Rifle Ammo
+            { 605467368, 281.25f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 281.25f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 3759841439, // Custom SMG
+        { -1.f, 1.f, -1.5f, -2.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 240.f }, // Pistol Bullet
+            { -1691396643, 320.f }, // HV Pistol Ammo
+            { 51984655, 180.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 1877401463, // Spas-12 Shotgun
+        { 4.f, 8.f, -10.f, -14.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 588596902, 100.f }, // Handmade Shell
+            { -1685290200, 225.f }, // 12 Gauge Buckshot
+            { -727717969, 225.f }, // 12 Gauge Slug
+            { -1036635990, 100.f } // 12 Gauge Incendiary Shell
+        }
+    },
+    { 4251501342, // Handmade SMG
+        { -1.f, 1.f, -2.f, -2.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 150.f }, // Pistol Bullet
+            { -1691396643, 200.f }, // HV Pistol Ammo
+            { 51984655, 112.5f } // Incendiary Pistol Bullet
+        }
+    },
+    { 3243900999, // Thompson
+        { -1.f, 1.f, -1.5f, -2.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { 785728077, 300.f }, // Pistol Bullet
+            { -1691396643, 400.f }, // HV Pistol Ammo
+            { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    }
+};
+
+inline WeaponData* GetWeaponData( uint32_t prefabID ) {
+    for ( WeaponData& weaponData : uWeaponData ) {
+        if ( prefabID == weaponData.mPrefabID ) {
+            return &weaponData;
+        }
+    }
+
+    return nullptr;
+}
+
 inline EntityRegistry rEntities;
 
-inline Vector3* pCameraPosition;
-inline Vector3* pCameraForward;
+struct LocalPlayer {
+    BaseProjectile* mBaseProjectile;
+    WeaponData* mWeaponData;
+    AmmoData* mAmmoData;
+
+    LocalPlayer() {
+        memset( this, 0, sizeof( LocalPlayer ) );
+    }
+};
+
+inline LocalPlayer uLocalPlayer;

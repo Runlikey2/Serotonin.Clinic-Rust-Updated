@@ -5,6 +5,7 @@
 #include "../../sdk/sdk.h"
 #include "../render/render.h"
 #include "../update/update.h"
+#include "../features/features.h"
 
 struct CollectionContext {
     uint8_t mCacheBuffer[ 2048 ];
@@ -203,6 +204,108 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
 
     CacheBones( player, playerInfo );
     CacheBelt( player, playerInfo );
+}
+
+void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
+    BaseEntity* heldEntity = localPlayer->GetHeldEntity();
+    if ( !heldEntity )
+        return;
+
+    BaseProjectile* baseProjectile = heldEntity->OfType<BaseProjectile>();
+    if ( !baseProjectile )
+        return;
+
+    WeaponData* weaponData = GetWeaponData( baseProjectile->prefabID );
+    if ( !weaponData )
+        return;
+
+    BaseProjectile::Magazine* primaryMagazine = baseProjectile->primaryMagazine;
+    if ( !primaryMagazine )
+        return;
+
+    ItemDefinition* ammoType = primaryMagazine->ammoType;
+    if ( !ammoType )
+        return;
+
+    AmmoData* ammoData = GetAmmoData( ammoType->itemid );
+    if ( !ammoData )
+        return;
+
+    context->mBaseProjectile = baseProjectile;
+    context->mWeaponData = weaponData;
+    context->mAmmoData = ammoData;
+}
+
+void CachePredictionData( LocalPlayer* context ) {
+    if ( !context->mBaseProjectile )
+        return;
+
+    List<BaseEntity*>* children_ = context->mBaseProjectile->children;
+    if ( !children_ )
+        return;
+
+    auto [ count, buffer ] = children_->Get();
+    if ( !buffer || ( count < 0 || count > 65536 ) )
+        return;
+
+    BaseEntity** children = buffer->ReadAll( count );
+    if ( !children )
+        return;
+
+    float projectileVelocityScale = 1.f, recoilScale = 1.f, sightAimConeScale = 1.f, hipAimConeScale = 1.f;
+
+    for ( int i = 0; i < count; i++ ) {
+        BaseEntity* child = children[ i ];
+        if ( !child )
+            continue;
+
+        ProjectileWeaponMod* projectileWeaponMod = child->OfType<ProjectileWeaponMod>();
+        if ( !projectileWeaponMod )
+            continue;
+
+        auto [ projectileVelocity, recoil, sightAimCone, hipAimCone ] =
+            ReadMemory<ProjectileWeaponMod::Modifier, ProjectileWeaponMod::Modifier, ProjectileWeaponMod::Modifier, ProjectileWeaponMod::Modifier>(
+                projectileWeaponMod, {
+                    Offsets::ProjectileWeaponMod::projectileDamage,
+                    Offsets::ProjectileWeaponMod::recoil,
+                    Offsets::ProjectileWeaponMod::sightAimCone,
+                    Offsets::ProjectileWeaponMod::hipAimCone
+                } );
+
+        if ( projectileVelocity.enabled ) {
+            projectileVelocityScale *= projectileVelocity.scalar;
+        }
+
+        else if ( recoil.enabled ) {
+            recoilScale *= recoil.scalar;
+        }
+
+        else if ( sightAimCone.enabled ) {
+            sightAimConeScale *= sightAimCone.scalar;
+        }
+
+        else if ( hipAimCone.enabled ) {
+            hipAimConeScale *= hipAimCone.scalar;
+        }
+    }
+
+    crt::free( children );
+}
+
+void CacheLocalPlayer( PlayerInfo* playerInfo ) {
+    BasePlayer* localPlayer = playerInfo->mEntity;
+    if ( !localPlayer )
+        return;
+
+    LocalPlayer context;
+
+    CacheHeldEntity( localPlayer, &context );
+    CachePredictionData( &context );
+
+    uLocalPlayer = context;
+
+    // Run features that don't need to be updated often here
+    ftSlow();
 }
 
 template <typename T>
@@ -660,6 +763,7 @@ void tCollect() {
                     activeItem.Get(), userID.Get(), inventory->Get( true ), displayName );
                 
                 if ( i == 0 ) {
+                    CacheLocalPlayer( &playerInfo );
                     continue;
                 }
 

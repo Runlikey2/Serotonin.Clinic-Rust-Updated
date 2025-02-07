@@ -518,7 +518,7 @@ public:
     WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
 
     template <typename T>
-    T* As() {
+    T* OfType() {
         if ( klass == T::klass ) {
             return ( T* )this; 
         }
@@ -788,6 +788,43 @@ public:
     WRAP_PLACEMENT( PlayerTick*, lastSentTick, Offsets::BasePlayer::lastSentTick );
     WRAP_PLACEMENT( BaseMountable*, mounted, Offsets::BasePlayer::mounted );
     WRAP_PLACEMENT( PlayerBelt*, Belt, Offsets::BasePlayer::Belt );
+
+    BaseEntity* GetHeldEntity() {
+        uint64_t activeItem = this->clActiveItem;
+        if ( !activeItem )
+            return nullptr;
+
+        PlayerInventory* inventory = this->inventory;
+        if ( !inventory )
+            return nullptr;
+
+        ItemContainer* containerBelt = inventory->containerBelt;
+        if ( !containerBelt )
+            return nullptr;
+
+        List<Item*>* itemList = containerBelt->itemList;
+        if ( !itemList )
+            return nullptr;
+
+        auto [ count, buffer ] = itemList->Get();
+        if ( !buffer || ( count < 0 || count > 6 ) )
+            return nullptr;
+
+        Item* items[ 6 ] {};
+        buffer->ReadAll( count, items );
+
+        for ( int i = 0; i < count; i++ ) {
+            Item* item = items[ i ];
+            if ( !item )
+                continue;
+
+            if ( item->uid == activeItem ) {
+                return item->heldEntity;
+            }
+        }
+
+        return nullptr;
+    }
 
     static inline Il2CppClass* klass;
     static inline StaticFields* static_fields;
