@@ -574,8 +574,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( 32 * ( values[ i ] - 507257619 ) ) |
-                    ( ( unsigned int )( values[ i ] - 507257619 ) >> 27 ) ) ^ 0xB0AA1457 ) - 1774998069;
+                values[ i ] = ( ( ( ( values[ i ] << 31 ) | ( values[ i ] >> 1 ) ) ^ 0xF2AE8B23 ) + 360473796 ) ^ 0x8D7DD95C;
             }
 
             return value;
@@ -737,8 +736,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] - 601257353 ) ^ 0x153ACEBD ) << 11 ) |
-                    ( ( ( values[ i ] - 601257353 ) ^ 0x153ACEBD ) >> 21 );
+                values[ i ] = ( ( ( ( values[ i ] << 15 ) | ( values[ i ] >> 17 ) ) - 504673344 ) ^ 0xE7E53E8D ) + 78274965;
             }
 
             return value;
