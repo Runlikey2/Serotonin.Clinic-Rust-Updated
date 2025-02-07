@@ -262,7 +262,16 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
-    { 1942738569, // Assault Rifle - ICE
+    { 1942738569, // Ice Assault Rifle
+        { 1.5f, 2.5f, -2.5f, -3.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 375.f }, // 5.56 Rifle Ammo
+            { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 3192146626, // Medieval Assault Rifle
         { 1.5f, 2.5f, -2.5f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
             { -1211166256, 375.f }, // 5.56 Rifle Ammo
@@ -420,6 +429,15 @@ inline WeaponData uWeaponData[] = {
             { 785728077, 300.f }, // Pistol Bullet
             { -1691396643, 400.f }, // HV Pistol Ammo
             { 51984655, 225.f } // Incendiary Pistol Bullet
+        }
+    },
+    { 4274044420, // Mini Crossbow
+        { -3.f, 3.f, -3.f, -6.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1234735557, 55.f }, // Wooden Arrow
+            { -1023065463, 88.f }, // High Velocity Arrow
+            { 215754713, 49.5f }, // Bone Arrow
+            { 14241751, 44.f } // Fire Arrow
         }
     },
     { 4007138847, // Minigun
