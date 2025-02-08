@@ -210,6 +210,8 @@ public:
 
 class Il2CppClass {
 public:
+    WRAP_PLACEMENT( uintptr_t, name, 0x10 );
+    WRAP_PLACEMENT( uintptr_t, namespaze, 0x18 );
     WRAP_PLACEMENT( Il2CppClass*, parent, 0x58 );
     WRAP_PLACEMENT( uintptr_t, static_fields, 0xB8 );
 };
@@ -234,6 +236,13 @@ class PlayerBelt;
 class Item;
 class ItemDefinition;
 class ItemContainer;
+
+class Time {
+public:
+    static float get_time() {
+        return ( float )ReadChain<double>( hUnityPlayer, 0x1CA3978, 0x90 );
+    }
+};
 
 class TransformInternal {
 public:
@@ -328,7 +337,7 @@ public:
 
     bool Valid() {
         return mAddress && mTransformAccess.mHierarchyAddress && 
-            ( mTransformAccess.mIndex > 0 && mTransformAccess.mIndex < 65536 ) && 
+            ( mTransformAccess.mIndex >= 0 && mTransformAccess.mIndex < 65536 ) && 
             mTransformData.mLocalTransforms && mTransformData.mParentIndices;
     }
 
@@ -566,6 +575,30 @@ public:
     Vector3 get_localPositionFast() {
         return ReadChain<Vector3>( m_CachedPtr, 0x30, 0x30, 0x8, 0x38, 0x90 );
     }
+
+    Vector3 get_eulerAngles() {
+        uintptr_t cachedPtr = m_CachedPtr;
+        if ( !cachedPtr )
+            return Vector3();
+
+        TransformInternal transformInternal = TransformInternal( cachedPtr );
+        if ( !transformInternal.Valid() ) 
+            return Vector3();
+
+        return transformInternal.get_rotation().EulerAngles();
+    }
+
+    Vector3 InverseTransformDirection( Vector3 direction ) {
+        uintptr_t cachedPtr = m_CachedPtr;
+        if ( !cachedPtr )
+            return Vector3();
+
+        TransformInternal transformInternal = TransformInternal( cachedPtr );
+        if ( !transformInternal.Valid() )
+            return Vector3();
+
+        return transformInternal.InverseTransformDirection( direction );
+    }
 };
 
 class BaseNetworkable : public Component {
@@ -581,7 +614,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( ( values[ i ] << 31 ) | ( values[ i ] >> 1 ) ) ^ 0xF2AE8B23 ) + 360473796 ) ^ 0x8D7DD95C;
+                values[ i ] = values[ i ];
             }
 
             return value;
@@ -597,7 +630,7 @@ public:
     template <typename T>
     class HiddenValue {
     private:
-        uint8_t _[ 0x18 ];
+        uint8_t _[ 0x10 ];
     public:
         T Get() {
             return ( T )il2cpp_gchandle_get_target( gchandle.Get() );
@@ -630,10 +663,170 @@ public:
     WRAP_PLACEMENT( Array<Transform*>*, boneTransforms, Offsets::Model::boneTransforms );
 };
 
+struct TransformSnapshot {
+    float Time;
+    Vector3 pos;
+    Quaternion rot;
+
+    void MatchValuesTo( TransformSnapshot entry ) {
+        pos = entry.pos;
+        rot = entry.rot;
+    }
+
+    void Lerp( TransformSnapshot prev, TransformSnapshot next, float delta ) {
+        pos = Vector3::LerpUnclamped( prev.pos, next.pos, delta );
+        rot = Quaternion::SlerpUnclamped( prev.rot, next.rot, delta );
+    }
+};
+
+template <typename T>
+class Interpolator {
+private:
+    static inline uint8_t mCacheBuffer[ 1024 ];
+
+public:
+    struct Segment {
+        T tick;
+        T prev;
+        T next;
+    };
+
+    WRAP_PLACEMENT( List<T>*, list, Offsets::Interpolator::list );
+    WRAP_PLACEMENT( T, last, Offsets::Interpolator::last );
+
+    Segment Query( float time, float interpolation, float extrapolation, float smoothing ) {
+        Segment segment;
+        T last = this->last;
+
+        auto [ count, buffer ] = list->Get();
+        if ( !buffer || ( count == 0 || count > 65536 ) ) {
+            segment.prev = last;
+            segment.next = last;
+            segment.tick = last;
+            return segment;
+        }
+
+        T* list = buffer->ReadAll( count, mCacheBuffer );
+        if ( !list )
+            return segment;
+
+        float num = time - interpolation - smoothing * 0.5f;
+        float num2 = min( time - interpolation, last.Time );
+        float num3 = num2 - smoothing;
+        T t2 = list[ 0 ];
+        T t3 = last;
+        T t4 = list[ 0 ];
+        T t5 = last;
+        for ( int i = 0; i < count; i++ ) {
+            T& t6 = list[ i ];
+
+            if ( t6.Time < num3 ) {
+                t2 = t6;
+            }
+
+            else if ( t3.Time >= t6.Time ) {
+                t3 = t6;
+            }
+
+            if ( t6.Time < num2 ) {
+                t4 = t6;
+            }
+
+            else if ( t5.Time >= t6.Time ) {
+                t5 = t6;
+            }
+        }
+
+        T _new;
+        if ( t3.Time - t2.Time <= 0.f ) {
+            _new.Time = num3;
+            _new.MatchValuesTo( t3 );
+        }
+
+        else {
+            _new.Time = num3;
+            _new.Lerp( t2, t3, ( num3 - t2.Time ) / ( t3.Time - t2.Time ) );
+        }
+
+        segment.prev = _new;
+        T new2;
+        if ( t5.Time - t4.Time <= 0.f ) {
+            new2.Time = num2;
+            new2.MatchValuesTo( t5 );
+        }
+
+        else {
+            new2.Time = num2;
+            new2.Lerp( t4, t5, ( num2 - t4.Time ) / ( t5.Time - t4.Time ) );
+        }
+
+        segment.next = new2;
+        if ( new2.Time - _new.Time <= 0.f ) {
+            segment.prev = new2;
+            segment.tick = new2;
+            return segment;
+        }
+
+        if ( num - new2.Time > extrapolation ) {
+            segment.prev = new2;
+            segment.tick = new2;
+            return segment;
+        }
+
+        T new3;
+        new3.Time = num;
+        new3.Lerp( _new, new2, min( num - _new.Time, new2.Time + extrapolation - _new.Time ) / ( new2.Time - _new.Time ) );
+        segment.tick = new3;
+        return segment;
+    }
+};
+
+class PositionLerp {
+public:
+    WRAP_PLACEMENT( Interpolator<TransformSnapshot>*, interpolator, Offsets::PositionLerp::interpolator );
+
+    std::tuple<Vector3, Quaternion> GetEstimatedVelocities() {
+        if ( !interpolator )
+            return { Vector3(), Quaternion() };
+
+        float extrapolationTime = 0.1f;
+        float interpolationDelay = 0.1f;
+        float interpolationSmoothing = 0.1f;
+        Interpolator<TransformSnapshot>::Segment segment = interpolator->Query( Time::get_time(), interpolationDelay, extrapolationTime, interpolationSmoothing );
+        TransformSnapshot next = segment.next;
+        TransformSnapshot prev = segment.prev;
+        if ( next.Time == prev.Time ) 
+            return { Vector3(), Quaternion() };
+
+        return { ( prev.pos - next.pos ) / ( prev.Time - next.Time ), 
+            Quaternion::FromEulerRad( ( prev.rot.EulerAngles() - next.rot.EulerAngles() ) / ( prev.Time - next.Time ) ) };
+    }
+};
+
 class BaseEntity : public BaseNetworkable {
 public:
     WRAP_PLACEMENT( Model*, model, Offsets::BaseEntity::model );
     WRAP_PLACEMENT( int, flags, Offsets::BaseEntity::flags );
+    WRAP_PLACEMENT( PositionLerp*, positionLerp, Offsets::BaseEntity::positionLerp );
+
+    Vector3 GetWorldVelocity() {
+        BaseEntity* parentEntity = this->parentEntity;
+        if ( !parentEntity ) {
+            PositionLerp* positionLerp = this->positionLerp;
+            if ( !positionLerp )
+                return Vector3();
+
+            auto [ velocity, angularVelocity ] = positionLerp->GetEstimatedVelocities();
+            return velocity;
+        }
+
+        PositionLerp* positionLerp = parentEntity->positionLerp;
+        if ( !positionLerp )
+            return Vector3();
+
+        auto [ velocity, angularVelocity ] = positionLerp->GetEstimatedVelocities();
+        return velocity + ( angularVelocity * Vector3() );
+    }
 };
 
 enum LifeState : int {
@@ -748,7 +941,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( ( values[ i ] << 15 ) | ( values[ i ] >> 17 ) ) - 504673344 ) ^ 0xE7E53E8D ) + 78274965;
+                values[ i ] = values[ i ];;
             }
 
             return value;
@@ -764,7 +957,7 @@ public:
     template <typename T>
     class HiddenValue {
     private:
-        uint8_t _[ 0x18 ];
+        uint8_t _[ 0x10 ];
     public:
         T Get( bool remote = false ) {
             if ( remote ) {
@@ -1003,8 +1196,7 @@ public:
 			constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
 			for ( uint32_t i = 0; i < iterations; i++ ) {
-				uint32_t a = values[ i ] - 367705827;
-				values[ i ] = ( ( a << 16 ) | HIWORD( a ) ) + 182281647;
+				values[ i ] = values[ i ];
 			}
 
 			_value = value;
