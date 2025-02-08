@@ -57,3 +57,4 @@ enum TestSubTabs {
 };
 
 void DrawMenu();
+void DrawBelt( void* player_ );
