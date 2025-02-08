@@ -73,6 +73,7 @@ struct PlayerVisuals {
 	Cvar mHeldItem;
 	CvarUI mHeldItemColor;
 	Cvar mBelt;
+	CvarI mBeltFOV;
 	CvarI mMaximumDistance;
 };
 
@@ -90,6 +91,7 @@ struct PlayerVisuals {
 	Cvar( H( Name " Held Item" ), true ), \
 	CvarUI( H( Name " Held Item Color" ), Color ), \
 	Cvar( H( Name " Belt" ), true ), \
+	CvarI( H( Name " Belt FOV" ), 200 ), \
 	CvarI( H( Name " Maximum Distance" ), 500 ) }
 
 DEFINE_FEATURE( cvarAimbot,
@@ -113,12 +115,46 @@ DEFINE_FEATURE( cvarSpreadModifier,
 )
 
 DEFINE_FEATURE( cvarWeaponModifications,
-	Cvar mRemoveSway = Cvar( H( "Weapon Modifications Remove Sway" ) );
-	Cvar mForceAutomatic = Cvar( H( "Weapon Modifications Force Automatic" ) );
-	Cvar mInstantEoka = Cvar( H( "Weapon Modifications Instant Eoka" ) );
+	Cvar mRemoveSway = Cvar( H( "Remove Sway" ) );
+	Cvar mForceAutomatic = Cvar( H( "Force Automatic" ) );
+	Cvar mInstantEoka = Cvar( H( "Instant Eoka" ) );
+);
+
+DEFINE_FEATURE( cvarTOD,
+	Cvar mBrightNight = Cvar( H( "Bright Night" ), true );
+	CvarI mKey = CvarI( H( "Bright Night Key" ), 'K' );
+	CvarF mBrightness = CvarF( H( "Brightness" ), 5.f );
+	Cvar mBrightCaves = Cvar( H( "Bright Caves" ), true );
+
+	bool mActive;
+	bool mDirty;
+);
+
+DEFINE_FEATURE( cvarFOVModifier,
+	Cvar mEnabled = Cvar( H( "FOV Modifier" ), false );
+	CvarF mFOV = CvarF( H( "FOV Modifier FOV" ), 90.f );
+
+	bool mDirty;
+);
+
+DEFINE_FEATURE( cvarZoom,
+	Cvar mEnabled = Cvar( H( "Zoom" ), false );
+	CvarI mKey = CvarI( H( "Zoom Key" ), 'X' );
+	CvarF mFOV = CvarF( H( "Zoom FOV" ), 15.f );
+
+	bool mDirty;
 );
 
 inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 255, 255, 255 ) );
+inline Cvar cvarPlayersDrawWounded = Cvar( H( "Players Draw Wounded" ), true );
+inline CvarUI cvarPlayersWoundedColor = CvarUI( H( "Players Wounded Color" ), COL32( 255, 0, 0, 255 ) );
+inline CvarI cvarPlayersWoundedMaximumDistance = CvarI( H( "Players Wounded Maximum Distance" ), 60 );
+inline Cvar cvarPlayersDrawSleepers = Cvar( H( "Players Draw Sleepers" ), true );
+inline CvarUI cvarPlayersSleepersColor = CvarUI( H( "Players Sleepers Color" ), COL32( 255, 255, 255, 255 ) );
+inline CvarI cvarPlayersSleepersMaximumDistance = CvarI( H( "Players Sleepers Maximum Distance" ), 30 );
+inline Cvar cvarPlayersDrawCorpses = Cvar( H( "Players Draw Corpses" ) );
+inline CvarUI cvarPlayersCorpsesColor = CvarUI( H( "Players Corpses Color" ), COL32( 255, 255, 255, 255 ) );
+inline CvarI cvarPlayersCorpsesMaximumDistance = CvarI( H( "Players Corpses Maximum Distance" ), 100 );
 inline Cvar cvarPlayersInventoryFlags = Cvar( H( "Players Inventory Flags" ), false );
 inline Cvar cvarPlayersInventoryFlagsC4 = Cvar( H( "Players Inventory Flags C4" ), false );
 inline Cvar cvarPlayersInventoryFlagsLauncher = Cvar( H( "Players Inventory Flags Launcher" ), false );
@@ -126,6 +162,9 @@ inline Cvar cvarPlayersInventoryFlagsSatchel = Cvar( H( "Players Inventory Flags
 inline CvarUI cvarPlayersInventoryFlagsColor = CvarUI( H( "Players Inventory Flags Color" ), COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersTeamID = Cvar( H( "Players Team ID" ), true );
 inline CvarUI cvarPlayersTeamIDColor = CvarUI( H( "Players Team ID Color" ), COL32( 255, 255, 255, 255 ) );
+inline Cvar cvarPlayersDrawFriends = Cvar( H( "Players Draw Friends" ), true );
+inline CvarI cvarPlayersAddFriendKey = CvarI( H( "Players Add Friend Key" ), VK_MBUTTON );
+inline CvarUI cvarPlayersFriendColor = CvarUI( H( "Players Friend Color" ), COL32( 0, 255, 0, 255 ) );
 
 inline PlayerVisuals cvarScientists = WRAP_PLAYER_VISUALS( "Scientists", COL32( 125, 195, 255, 255 ) );
 

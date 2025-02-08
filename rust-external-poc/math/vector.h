@@ -230,6 +230,10 @@ struct Vector3 {
 		return Vector3();
 	}
 
+	static Vector3 LerpUnclamped( Vector3 a, Vector3 b, float t ) {
+		return Vector3( a.x + ( b.x - a.x ) * t, a.y + ( b.y - a.y ) * t, a.z + ( b.z - a.z ) * t );
+	}
+
 	bool Empty() {
 		return this->x == 0.f && this->y == 0.f && this->z == 0.f;
 	}
@@ -244,6 +248,7 @@ struct Vector4 {
 
 	Vector4() : x( 0.f ), y( 0.f ), z( 0.f ), w( 0.f ) {};
 	Vector4( float _x, float _y, float _z, float _w ) : x( _x ), y( _y ), z( _z ), w( _w ) {};
+	Vector4( Vector3 value, float _w ) : x( value.x ), y( value.y ), z( value.z ), w( _w ) {};
 
 	Vector4 operator=( Vector4 value ) {
 		return Vector4( this->x = value.x, this->y = value.y, this->z = value.z, this->w = value.w );
@@ -259,6 +264,10 @@ struct Vector4 {
 
 	Vector4 operator*( Vector4 value ) {
 		return Vector4( this->x * value.x, this->y * value.y, this->z * value.z, this->w * value.w );
+	}
+
+	Vector4 operator/( float value ) {
+		return Vector4( this->x / value, this->y / value, this->z / value, this->w / value );
 	}
 
 	Vector4 operator/( Vector4 value ) {
@@ -356,6 +365,169 @@ struct Vector4 {
 		quaternion.z = 0.5f * num5;
 		quaternion.w = ( m01 - m10 ) * num2;
 		return quaternion;
+	}
+
+	static Vector4 SlerpUnclamped( Vector4 lhs, Vector4 rhs, float t ) {
+		if ( lhs.LengthSquared() == 0.f ) {
+			if ( rhs.LengthSquared() == 0.f ) {
+				return Vector4( 0.f, 0.f, 0.f, 1.f );
+			}
+
+			return rhs;
+		}
+
+		else if ( rhs.LengthSquared() == 0.f ) {
+			return lhs;
+		}
+
+		float cosHalfAngle = lhs.w * rhs.w + Vector3::Dot( Vector3( lhs.x, lhs.y, lhs.z ), Vector3( rhs.x, rhs.y, rhs.z ) );
+
+		if ( cosHalfAngle >= 1.0f || cosHalfAngle <= -1.0f ) {
+			return lhs;
+		}
+
+		else if ( cosHalfAngle < 0.0f ) {
+			rhs.x = -rhs.x;
+			rhs.y = -rhs.y;
+			rhs.z = -rhs.z;
+			rhs.w = -rhs.w;
+			cosHalfAngle = -cosHalfAngle;
+		}
+
+		float blendA;
+		float blendB;
+		if ( cosHalfAngle < 0.99f ) {
+			float halfAngle = ( float )crt::acosf( cosHalfAngle );
+			float sinHalfAngle = ( float )crt::sinf( halfAngle );
+			float oneOverSinHalfAngle = 1.0f / sinHalfAngle;
+			blendA = ( float )crt::sinf( halfAngle * ( 1.0f - t ) ) * oneOverSinHalfAngle;
+			blendB = ( float )crt::sinf( halfAngle * t ) * oneOverSinHalfAngle;
+		}
+
+		else {
+			blendA = 1.f - t;
+			blendB = t;
+		}
+
+		Vector4 result = Vector4( Vector3( lhs.x, lhs.y, lhs.z ) * blendA + Vector3( rhs.x, rhs.y, rhs.z ) * blendB, blendA * lhs.w + blendB * rhs.w );
+		if ( result.LengthSquared() > 0.0f )
+			return Normalize( result );
+		else
+			return Vector4( 0.f, 0.f, 0.f, 1.f );
+	}
+
+	float LengthSquared() const {
+		return this->x * this->x + this->y * this->y + this->z * this->z + this->w * this->w;
+	}
+
+	static float LengthSquared( Vector4 value ) {
+		return value.x * value.x + value.y * value.y + value.z * value.z + value.w * value.w;
+	}
+
+	float Length() const {
+		return crt::sqrtf( this->x * this->x + this->y * this->y + this->z * this->z + this->w * this->w );
+	}
+
+	static float Length( Vector4 value ) {
+		return crt::sqrtf( value.x * value.x + value.y * value.y + value.z * value.z + value.w * value.w );
+	}
+
+	Vector4 Normalize() {
+		return Normalize( *this );
+	}
+
+	static Vector4 Normalize( Vector4 value ) {
+		float length = Vector4::Length( value );
+		if ( length > 0.f ) {
+			return value / length;
+		}
+
+		return Vector4();
+	}
+
+	Vector4 Inverse() {
+		return Inverse( *this );
+	}
+
+	static Vector4 Inverse( Vector4 rotation ) {
+		float lengthSq = rotation.LengthSquared();
+		if ( lengthSq != 0.f ) {
+			float i = 1.0f / lengthSq;
+			return Vector4( rotation.x * -i, rotation.y * -i, rotation.z * -i, rotation.w * i );
+		}
+
+		return rotation;
+	}
+
+	static float NormalizeAngle( float angle ) {
+		float modAngle = crt::fmodf( angle, 360.f );
+
+		if ( modAngle < 0.0f )
+			return modAngle + 360.f;
+		else
+			return modAngle;
+	}
+
+	static Vector3 NormalizeAngles( Vector3 angles ) {
+		angles.x = NormalizeAngle( angles.x );
+		angles.y = NormalizeAngle( angles.y );
+		angles.z = NormalizeAngle( angles.z );
+		return angles;
+	}
+
+	static Vector3 ToEulerRad( Vector4 rotation ) {
+		float sqw = rotation.w * rotation.w;
+		float sqx = rotation.x * rotation.x;
+		float sqy = rotation.y * rotation.y;
+		float sqz = rotation.z * rotation.z;
+		float unit = sqx + sqy + sqz + sqw;
+		float test = rotation.x * rotation.w - rotation.y * rotation.z;
+		Vector3 v;
+
+		if ( test > 0.4995f * unit ) {
+			v.y = 2.f * crt::atan2f( rotation.y, rotation.x );
+			v.x = 3.14159265f / 2.f;
+			v.z = 0;
+			return NormalizeAngles( v * 57.2957795786f );
+		}
+
+		if ( test < -0.4995f * unit ) {
+			v.y = -2.f * crt::atan2f( rotation.y, rotation.x );
+			v.x = -3.14159265f / 2.f;
+			v.z = 0;
+			return NormalizeAngles( v * 57.2957795786f );
+		}
+
+		Vector4 q = Vector4( rotation.w, rotation.z, rotation.x, rotation.y );
+		v.y = ( float )crt::atan2f( 2.f * q.x * q.w + 2.f * q.y * q.z, 1 - 2.f * ( q.z * q.z + q.w * q.w ) );
+		v.x = ( float )crt::asinf( 2.f * ( q.x * q.z - q.w * q.y ) );
+		v.z = ( float )crt::atan2f( 2.f * q.x * q.y + 2.f * q.z * q.w, 1 - 2.f * ( q.y * q.y + q.z * q.z ) );
+		return NormalizeAngles( v * 57.2957795786f );
+	}
+
+	Vector3 EulerAngles() {
+		return ToEulerRad( *this );
+	}
+
+	static Vector4 FromEulerRad( Vector3 euler ) {
+		float yaw = euler.x;
+		float pitch = euler.y;
+		float roll = euler.z;
+		float rollOver2 = roll * 0.5f;
+		float sinRollOver2 = ( float )crt::sinf( ( double )rollOver2 );
+		float cosRollOver2 = ( float )crt::cosf( ( double )rollOver2 );
+		float pitchOver2 = pitch * 0.5f;
+		float sinPitchOver2 = ( float )crt::sinf( ( double )pitchOver2 );
+		float cosPitchOver2 = ( float )crt::cosf( ( double )pitchOver2 );
+		float yawOver2 = yaw * 0.5f;
+		float sinYawOver2 = ( float )crt::sinf( ( double )yawOver2 );
+		float cosYawOver2 = ( float )crt::cosf( ( double )yawOver2 );
+		Vector4 result;
+		result.x = cosYawOver2 * cosPitchOver2 * cosRollOver2 + sinYawOver2 * sinPitchOver2 * sinRollOver2;
+		result.y = cosYawOver2 * cosPitchOver2 * sinRollOver2 - sinYawOver2 * sinPitchOver2 * cosRollOver2;
+		result.z = cosYawOver2 * sinPitchOver2 * cosRollOver2 + sinYawOver2 * cosPitchOver2 * sinRollOver2;
+		result.w = sinYawOver2 * cosPitchOver2 * cosRollOver2 - cosYawOver2 * sinPitchOver2 * sinRollOver2;
+		return result;
 	}
 };
 

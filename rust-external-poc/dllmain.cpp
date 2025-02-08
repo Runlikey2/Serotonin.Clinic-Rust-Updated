@@ -11,7 +11,8 @@
 struct ClassLookup {
     Il2CppClass** mValue;
     void* mStaticFields;
-    uint64_t mHash;
+    uint64_t mNameHash;
+    uint64_t mNamespaceHash = H( "" );
 };
 
 struct ParentLookup {
@@ -22,9 +23,9 @@ struct ParentLookup {
 };
 
 ClassLookup lClasses[] = {
-    { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
-    { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
-    { nullptr, &Graphics::static_fields, H( ConVar_Graphics_Static_ClassNameShort ) },
+    { nullptr, &BaseNetworkable::static_fields, H( "BaseNetworkable" ) },
+    { nullptr, &BasePlayer::static_fields, H( "BasePlayer" ) },
+    { nullptr, &Graphics::static_fields, H( "Graphics" ), H( "ConVar" ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
@@ -65,19 +66,25 @@ bool PopulateClasses() {
         if ( !klass ) 
             continue;
 
-        uintptr_t name = ReadMemory<uintptr_t>( ( uintptr_t )klass + 0x10 );
-        if ( !name ) 
+        uintptr_t name = klass->name;
+        if ( !name )
             continue;
 
-        char buffer[ 256 ] {};
-        ReadMemory( name, buffer, sizeof( buffer ) - 1 );
+        uintptr_t namespaze = klass->namespaze;
+        if ( !namespaze )
+            continue;
 
-        uint64_t hash = utility::Hash( buffer );
+        char buffer[ 2 ][ 256 ] {};
+        ReadMemory( name, buffer[ 0 ], sizeof( buffer[ 0 ] ) - 1 );
+        ReadMemory( namespaze, buffer[ 1 ], sizeof( buffer[ 1 ] ) - 1 );
+
+        uint64_t nameHash = utility::Hash( buffer[ 0 ] );
+        uint64_t namespazeHash = utility::Hash( buffer[ 1 ] );
 
         for ( int j = 0; j < _countof( lClasses ); j++ ) {
             ClassLookup* lookup = &lClasses[ j ];
-
-            if ( hash == lookup->mHash ) {
+ 
+            if ( nameHash == lookup->mNameHash && namespazeHash == lookup->mNamespaceHash ) {
                 if ( lookup->mValue ) {
                     *lookup->mValue = klass;
                 }
