@@ -170,7 +170,8 @@ public:
     int _size;
 
     std::tuple<int, Array<T>*> Get() {
-        return ReadMemory<int, Array<T>*>( _this, { offsetof( List, _size ), offsetof( List, _items ) } );
+        uint8_t buffer[ sizeof( List<T> ) ] {};
+        return ReadMemory<int, Array<T>*>( _this, { offsetof( List, _size ), offsetof( List, _items ) }, buffer );
     }
 };
 
@@ -184,7 +185,8 @@ template <typename T>
 class BufferList {
 public:
     std::tuple<int, Array<T>*> Get() {
-        return ReadMemory<int, Array<T>*>( _this, { Offsets::System_BufferList::count, Offsets::System_BufferList::buffer } );
+        uint8_t buffer[ 128 ] {};
+        return ReadMemory<int, Array<T>*>( _this, { Offsets::System_BufferList::count, Offsets::System_BufferList::buffer }, buffer );
     }
 
     WRAP_PLACEMENT( int, count, Offsets::System_BufferList::count );
@@ -238,9 +240,16 @@ class ItemDefinition;
 class ItemContainer;
 
 class Time {
+private:
+    static inline uintptr_t sTimeManager;
+
 public:
     static float get_time() {
-        return ( float )ReadChain<double>( hUnityPlayer, 0x1CA3978, 0x90 );
+        if ( !sTimeManager ) {
+            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + 0x1CA3978 );
+        }
+
+        return ( float )ReadMemory<double>( sTimeManager + 0x90 );
     }
 };
 
@@ -687,7 +696,7 @@ struct TransformSnapshot {
 template <typename T>
 class Interpolator {
 private:
-    static inline uint8_t mCacheBuffer[ 1024 ];
+    static inline uint8_t mCacheBuffer[ 4096 ];
 
 public:
     struct Segment {
@@ -791,6 +800,7 @@ public:
     WRAP_PLACEMENT( Interpolator<TransformSnapshot>*, interpolator, Offsets::PositionLerp::interpolator );
 
     std::tuple<Vector3, Quaternion> GetEstimatedVelocities() {
+        Interpolator<TransformSnapshot>* interpolator = this->interpolator;
         if ( !interpolator )
             return { Vector3(), Quaternion() };
 

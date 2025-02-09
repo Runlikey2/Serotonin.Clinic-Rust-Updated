@@ -10,7 +10,7 @@ struct UpdateContext {
 static UpdateContext lContext;
 
 void tUpdate() {
-    utility::Timer tUpdateCamera;
+    utility::Timer<TimeUnit::milliseconds> tUpdateCamera;
 
     while ( uRunning[ 0 ] ) {
         utility::Mutex mutex( &uRunLock );

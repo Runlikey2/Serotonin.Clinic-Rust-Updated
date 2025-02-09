@@ -344,6 +344,7 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
 
 void tRender() {
     uRunning[ 2 ] = true;
+    utility::Timer<TimeUnit::seconds> tTimer;
     config::LoadDefaults();
     config::Load( S( "Config.ini" ) );
 
@@ -380,10 +381,12 @@ void tRender() {
 
         if ( ShouldDraw() ) {
             if ( cvarAimbot.mEnabled ) {
+                double deltaTime = tTimer.GetDeltaTime();
+
                 if ( lContext.mTarget && lContext.mTargetDistance < cvarAimbot.mFOV ) {
                     if ( input::GetKey( cvarAimbot.mKey ) ) {
                         if ( !lContext.mFriends.contains( lContext.mTarget->mUserID ) ) {
-                            ftAimbot( lContext.mTarget, lContext.mCameraPosition );
+                            ftAimbot( lContext.mTarget, lContext.mCameraPosition, deltaTime );
                         }
                     }
                 }

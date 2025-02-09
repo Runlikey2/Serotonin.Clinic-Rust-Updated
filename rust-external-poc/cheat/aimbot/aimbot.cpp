@@ -67,9 +67,8 @@ void ftAimbot( Player* target, const Vector3& localPosition ) {
 
 	if ( cvarAimbot.mType == 0 ) {
         PlayerInput* input = uLocalPlayer.mInput;
-        if ( !input ) {
+        if ( !input ) 
             return;
-        }
 
 		Vector2 bodyAngles = input->bodyAngles;
         Vector2 aimAngles = CalcAngle( Vector3(), launchDirection );

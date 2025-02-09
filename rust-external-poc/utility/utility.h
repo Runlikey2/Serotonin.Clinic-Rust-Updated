@@ -4,6 +4,12 @@
 #include <intrin.h>
 #include <windows.h>
 
+enum TimeUnit {
+	microseconds = 10,
+	milliseconds = 10000,
+	seconds = 10000000
+};
+
 namespace utility {
 	class Mutex {
 	public:
@@ -40,13 +46,14 @@ namespace utility {
 
 #define KUSER_SHARED_DATA_ADDRESS ( ( PKUSER_SHARED_DATA )0x7FFE0000 )
 
+	template <uint64_t Unit>
 	class Timer {
 	public:
 		Timer() :
 			mPreviousTime( GetTime() ) {}
 
-		bool HasElapsed( uint64_t ms ) {
-			if ( ( ( GetTime() - mPreviousTime ) / 10000 ) > ms ) {
+		bool HasElapsed( uint64_t time ) {
+			if ( ( ( GetTime() - mPreviousTime ) / Unit ) > time ) {
 				mPreviousTime = GetTime();
 				return true;
 			}
@@ -55,7 +62,14 @@ namespace utility {
 		}
 
 		uint64_t GetElapsed() {
-			return ( GetTime() - mPreviousTime ) / 10000;
+			return ( GetTime() - mPreviousTime ) / Unit;
+		}
+
+		double GetDeltaTime() {
+			uint64_t time = GetTime();
+			uint64_t delta = time - mPreviousTime;
+			mPreviousTime = time;
+			return ( double )delta / Unit;
 		}
 
 	private:

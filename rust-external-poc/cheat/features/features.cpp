@@ -109,7 +109,7 @@ void ftSlow() {
 }
 
 void ftFast() {
-    static utility::Timer tFastTimer;
+    static utility::Timer<TimeUnit::milliseconds> tFastTimer;
 
     if ( tFastTimer.HasElapsed( 30 ) ) {
         ftTOD();

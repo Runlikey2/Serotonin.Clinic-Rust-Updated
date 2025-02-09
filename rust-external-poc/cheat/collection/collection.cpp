@@ -324,7 +324,7 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
 
 void tCollect() {
     uRunning[ 1 ] = true;
-    utility::Timer tEntities, tPlayers;
+    utility::Timer<TimeUnit::milliseconds> tEntities, tPlayers;
 
     while ( uRunning[ 0 ] ) {
         LI_FN( Sleep ).cached()( 1 );
