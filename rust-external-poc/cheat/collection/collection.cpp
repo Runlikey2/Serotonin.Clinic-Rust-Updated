@@ -165,6 +165,7 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
     Player& player = list.emplace_back();
 
     player.mID = id;
+    player.mUserID = playerInfo->mUserID;
     player.mEntity = playerInfo->mEntity;
     player.mLifestate = playerInfo->mLifestate;
     player.mTeamID = playerInfo->mCurrentTeam > 65536 ? 0 : playerInfo->mCurrentTeam;

@@ -790,47 +790,37 @@ void MultiCombo( float x, float y, const char* label, uint64_t chash, std::initi
 	}
 }
 
-class CButton
+uint64_t lActiveButton;
+
+void Button( float x, float y, const Vector2& ButtonSize, const char* m_Name, void* _function, float lol = 0.f )
 {
-public:
+	uint64_t hash = utility::Hash( m_Name );
+	bool active = lActiveButton == hash;
 
-	CButton( void* Function )
+	if ( CurrentEventType == MOUSE_DOWN )
 	{
-		_function = Function;
-	}
-
-	void DoButton( float x, float y, const Vector2& ButtonSize, const char* m_Name, float lol = 0.f )
-	{
-		if ( CurrentEventType == MOUSE_DOWN )
+		if ( Rect( x, y, ButtonSize.x, ButtonSize.y ).Contains( lCursorPosition ) )
 		{
-			if ( Rect( x, y, ButtonSize.x, ButtonSize.y ).Contains( lCursorPosition ) )
-			{
-				ButtonPressed = true;
-			}
-		}
-
-		if ( CurrentEventType == MOUSE_UP )
-		{
-			if ( ButtonPressed )
-			{
-				( ( void( * )( ) )_function )( );
-				ButtonPressed = false;
-			}
-		}
-
-		if ( CurrentEventType == REPAINT )
-		{
-			DrawFilledRect( { x, y, ButtonSize.x, ButtonSize.y }, SAFE_OSD_MAKE_COLOR( 31, 31, 31, 255 ), 2.f );
-			DrawFilledRect( { x + 1.f, y + 1.f, ButtonSize.x - 2.f, ButtonSize.y - 2.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
-			DrawMenuString( x + ButtonSize.x / 2.f, y + 3.f + lol, m_Name, 16.f, SAFE_OSD_FLAG_ALIGN_CENTER, ButtonPressed ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SafeOSD_Color::Gray );
+			lActiveButton = hash;
 		}
 	}
 
-private:
+	if ( CurrentEventType == MOUSE_UP )
+	{
+		if ( active )
+		{
+			( ( void( * )( ) )_function )( );
+			lActiveButton = 0;
+		}
+	}
 
-	bool ButtonPressed = false;
-	void* _function;
-};
+	if ( CurrentEventType == REPAINT )
+	{
+		DrawFilledRect( { x, y, ButtonSize.x, ButtonSize.y }, SAFE_OSD_MAKE_COLOR( 31, 31, 31, 255 ), 2.f );
+		DrawFilledRect( { x + 1.f, y + 1.f, ButtonSize.x - 2.f, ButtonSize.y - 2.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
+		DrawMenuString( x + ButtonSize.x / 2.f, y + 3.f + lol, m_Name, 16.f, SAFE_OSD_FLAG_ALIGN_CENTER, active ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SafeOSD_Color::Gray );
+	}
+}
 
 void TestTab( float x, float y, const char* name, int tab, int& _tab )
 {
@@ -957,6 +947,14 @@ void DrawBelt( void* player_ ) {
 			DrawStringA( x + 10.f, y + 38.f + ( i * 18.f ), 16.f, UI_FONT, COL32( 128, 128, 128, 255 ), FormatStringA( S( "Slot %d:" ), i + 1 ) );
 		}
 	}
+}
+
+void SaveConfig() {
+	config::Save( S( "Config.ini" ) );
+}
+
+void LoadConfig() {
+	config::Load( S( "Config.ini" ) );
 }
 
 #define VISUAL_OPTIONS( Name, Visual ) \
@@ -1503,13 +1501,13 @@ void EventBus( EventType Event ) {
 		break;
 	case Settings:
 		Groupbox( xPosition + 116, yPosition + 55, 190, 102, S( "Keybinds" ) );
-		//MenuKeybind.DoKeybind( xPosition + 126, yPosition + 96, S( "Menu Key" ), true );
-		//PanicKeybind.DoKeybind( xPosition + 126, yPosition + 116, S( "Panic Key" ), true );
+		Keybind( xPosition + 126, yPosition + 96, S( "Menu Key" ), &cvarMenuKey, true );
+		Keybind( xPosition + 126, yPosition + 116, S( "Panic Key" ), &cvarPanicKey, true );
 
-		Groupbox( xPosition + 116, yPosition + 171, 190, 200, S( "Config" ) );
-		//LoadDefaultsButton.DoButton( xPosition + 130, yPosition + 214, { 100, 24 }, S( "Load Defaults" ) );
-		//LoadConfigButton.DoButton( xPosition + 130, yPosition + 248, { 100, 24 }, S( "Load Config" ) );
-		//SaveConfigButton.DoButton( xPosition + 130, yPosition + 282, { 100, 24 }, S( "Save Config" ) );
+		Groupbox( xPosition + 116, yPosition + 171, 190, 304, S( "Config" ) );
+		Button( xPosition + 130, yPosition + 214, { 162, 24 }, S( "Load Defaults" ), config::LoadDefaults );
+		Button( xPosition + 130, yPosition + 248, { 162, 24 }, S( "Save Config" ), SaveConfig );
+		Button( xPosition + 130, yPosition + 282, { 162, 24 }, S( "Load Config" ), LoadConfig );
 
 		Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Visuals" ) );
 		Toggle2( xPosition + 330, yPosition + 94, &cvarBrightMenu, S( "Brighter Menu" ) );

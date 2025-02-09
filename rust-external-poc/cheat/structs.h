@@ -103,6 +103,7 @@ struct Player {
 
     int mID;
     BasePlayer* mEntity;
+    uint64_t mUserID;
     int mTeamID;
     int mLifestate;
     int mPlayerFlags;

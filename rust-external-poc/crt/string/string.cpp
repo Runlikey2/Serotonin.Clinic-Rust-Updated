@@ -206,9 +206,9 @@ __forceinline bool tcisalpha( T ch ) {
 
 template <class T>
 __forceinline bool tcisdigit( T ch ) {
-    return ( ch - '0' ) < 10;
+    return ( ch >= '0' ) && ( ch <= '9' );
 }
-
+ 
 template <class T>
 __forceinline bool tcisalnum( T ch ) {
     return tcisalpha<T>( ch ) || tcisdigit<T>( ch );
@@ -285,7 +285,7 @@ __forceinline double tctof( const T* str ) {
     return a;
 }
 
-inline unsigned long strtoul( const char* str, char** endptr, int base ) {
+inline unsigned long tstrtoul( const char* str, char** endptr, int base ) {
     volatile const char* s = str;
     volatile unsigned long acc;
     volatile int c;
@@ -337,7 +337,7 @@ inline unsigned long strtoul( const char* str, char** endptr, int base ) {
     return ( acc );
 }
 
-inline long strtol( const char* str, char** endptr, int base ) {
+inline long tstrtol( const char* str, char** endptr, int base ) {
     volatile const char* s = str;
     volatile unsigned long acc;
     volatile int c;
@@ -391,7 +391,7 @@ inline long strtol( const char* str, char** endptr, int base ) {
     return ( acc );
 }
 
-inline unsigned long long strtoull( const char* str, char** endptr, int base ) {
+inline unsigned long long tstrtoull( const char* str, char** endptr, int base ) {
     typedef unsigned long long ullong_type;
 
     volatile const char* s = str;
@@ -501,7 +501,7 @@ inline long long strtoll( const char* str, char** endptr, int base ) {
     return ( acc );
 }
 
-__forceinline double strtod( const char* str, char** endptr ) {
+__forceinline double tstrtod( const char* str, char** endptr ) {
     while ( tcisspace( *str ) ) {
         str++;
     }
@@ -612,6 +612,22 @@ const char* crt::strchr( const char* str, int ch ) {
 
 const wchar_t* crt::wcschr( const wchar_t* str, wchar_t ch ) {
     return tcschr( str, ch );
+}
+
+long crt::strtol( const char* str, char** endptr, int base ) {
+    return tstrtol( str, endptr, base );
+}
+
+unsigned long crt::strtoul( const char* str, char** endptr, int base ) {
+    return tstrtoul( str, endptr, base );
+}
+
+unsigned long long crt::strtoull( const char* str, char** endptr, int base ) {
+    return tstrtoull( str, endptr, base );
+}
+
+double crt::strtod( const char* str ) {
+    return tctof( str );
 }
 
 int crt::snprintf( char* buffer, size_t buf_size, const char* format, ... ) {

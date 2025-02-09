@@ -13,7 +13,7 @@ struct CvarT {
 	void operator=( const CvarT& ) = delete;
 	void operator=( CvarT& ) = delete;
 
-	CvarT( uint64_t hash, T value = 0 ) : mHash( hash ), mValue( value ) {
+	CvarT( uint64_t hash, T value = 0 ) : mHash( hash ), mValue( value ), mDefaultValue( value ) {
 		sInstances[ sCount++ ] = this;
 	}
 
@@ -35,6 +35,7 @@ struct CvarT {
 
 	uint64_t mHash;
 	T mValue;
+	T mDefaultValue;
 };
 
 using Cvar = CvarT<bool>;
@@ -138,9 +139,9 @@ DEFINE_FEATURE( cvarFOVModifier,
 );
 
 DEFINE_FEATURE( cvarZoom,
-	Cvar mEnabled = Cvar( H( "Zoom" ), false );
+	Cvar mEnabled = Cvar( H( "Zoom" ), true );
 	CvarI mKey = CvarI( H( "Zoom Key" ), 'X' );
-	CvarF mFOV = CvarF( H( "Zoom FOV" ), 15.f );
+	CvarF mFOV = CvarF( H( "Zoom FOV" ), 25.f );
 
 	bool mDirty;
 );
@@ -164,7 +165,7 @@ inline Cvar cvarPlayersTeamID = Cvar( H( "Players Team ID" ), true );
 inline CvarUI cvarPlayersTeamIDColor = CvarUI( H( "Players Team ID Color" ), COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersDrawFriends = Cvar( H( "Players Draw Friends" ), true );
 inline CvarI cvarPlayersAddFriendKey = CvarI( H( "Players Add Friend Key" ), VK_MBUTTON );
-inline CvarUI cvarPlayersFriendColor = CvarUI( H( "Players Friend Color" ), COL32( 0, 255, 0, 255 ) );
+inline CvarUI cvarPlayersFriendColor = CvarUI( H( "Players Friend Color" ), COL32( 100, 255, 100, 255 ) );
 
 inline PlayerVisuals cvarScientists = WRAP_PLAYER_VISUALS( "Scientists", COL32( 125, 195, 255, 255 ) );
 
@@ -262,10 +263,11 @@ inline CvarI cvarDroppedItemsMaximumDistance = CvarI( H( "Dropped Items Maximum 
 
 inline Cvar cvarBrightMenu = Cvar( H( "Bright Menu" ), false );
 inline CvarI cvarMenuKey = CvarI( H( "Menu Key" ), VK_END );
+inline CvarI cvarPanicKey = CvarI( H( "Panic Key" ), VK_F11 );
 inline CvarI cvarFontSize = CvarI( H( "Font Size" ), 14 );
 
 namespace config {
 	void LoadDefaults();
-	void Load( const char* name );
 	void Save( const char* name );
+	void Load( const char* name );
 }

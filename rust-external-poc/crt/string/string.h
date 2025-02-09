@@ -14,6 +14,11 @@ namespace crt {
 	const char* strchr( const char* str, int ch );
 	const wchar_t* wcschr( const wchar_t* str, wchar_t ch );
 
+	long strtol( const char* str, char** endptr, int base );
+	unsigned long strtoul( const char* str, char** endptr, int base );
+	unsigned long long strtoull( const char* str, char** endptr, int base );
+	double strtod( const char* str );
+
 	int snprintf( char* buffer, size_t buf_size, const char* format, ... );
 	int vsnprintf( char* buffer, size_t buf_size, const char* format, va_list vlist );
 
