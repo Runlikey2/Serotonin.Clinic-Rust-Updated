@@ -3,6 +3,8 @@
 #include "../../render/renderi.h"
 #include "../../input/input.h"
 #include "../aimbot/aimbot.h"
+#include "../../ui/serotonin.h"
+#include "../../config/config.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -340,9 +342,6 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
     }
 }
 
-#include "../../ui/serotonin.h"
-#include "../../config/config.h"
-
 void tRender() {
     uRunning[ 2 ] = true;
     config::LoadDefaults();
@@ -403,7 +402,7 @@ void tRender() {
             }
 
             lContext.mTarget = nullptr;
-            lContext.mTargetDistance = 250.f;
+            lContext.mTargetDistance = FLT_MAX;
 
             if ( lContext.mPlayers ) {
                 Players* players = lContext.mPlayers;
