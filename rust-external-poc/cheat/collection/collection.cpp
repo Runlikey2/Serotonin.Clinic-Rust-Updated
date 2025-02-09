@@ -323,9 +323,10 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
 }
 
 void tCollect() {
+    uRunning[ 1 ] = true;
     utility::Timer tEntities, tPlayers;
 
-    while ( true ) {
+    while ( uRunning[ 0 ] ) {
         LI_FN( Sleep ).cached()( 1 );
 
         if ( tEntities.HasElapsed( 150 ) ) {
@@ -796,4 +797,6 @@ void tCollect() {
             crt::free( players );
         }
     }
+
+    uRunning[ 1 ] = false;
 }

@@ -1,9 +1,8 @@
 #include "pch.h"
-
 #include "interaction/windows/windows.h"
 #include "interaction/crocus/crocus.h"
-#include "sdk/sdk.h"
-
+#include "interaction/crocus/sdk/CoreSDK.h"
+#include "interaction/crocus/sdk/Watch.h"
 #include "cheat/render/render.h"
 #include "cheat/collection/collection.h"
 #include "cheat/update/update.h"
@@ -155,6 +154,8 @@ int main() {
     if ( !PopulateClasses() ) 
         return 6;
 
+    uRunning[ 0 ] = true;
+
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tCollect, NULL, NULL, NULL );
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tUpdate, NULL, NULL, NULL );
 
@@ -163,9 +164,95 @@ int main() {
     return 0;
 }
 
-bool DllMain( void*, unsigned long fdwReason, void* ) {
-    if ( fdwReason == 1 ) {
+static uintptr_t lCallGadget;
 
+static uint8_t lKiUserExceptionDispatcherStub[ 38 ] = {
+    0xFC, 0x48, 0xB8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xDE, 0x48, 0x89, 0xE1, 0x48, 0x81, 0xC1, 0xF0, 0x04, 0x00,
+    0x00, 0x48, 0x89, 0xE2, 0xFF, 0xD0, 0x48, 0xB8, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xE0
+};
+
+static NTSTATUS( *lNtContinue )( PCONTEXT ThreadContext, BOOLEAN RaiseAlert );
+
+void hkKiUserExceptionDispatcher( EXCEPTION_RECORD* ExceptionRecord, PCONTEXT Context ) {
+    if ( Context->Rip == lCallGadget + 4 ) {
+        Context->Rip = Context->Rcx + 0x20;
+        lNtContinue( Context, false );
+    }
+}
+
+bool InitializeExceptionHandler() {
+    HMODULE ntdll = GetModuleHandleA( S( "ntdll.dll" ) );
+    if ( ntdll == INVALID_HANDLE_VALUE )
+        return false;
+
+    uintptr_t result = FindPatternImage( ( uintptr_t )ntdll, S( "\x48\x8B\x41\x20\xFF\xD0" ) );
+    if ( !result )
+        return false;
+
+    lCallGadget = result;
+
+    lNtContinue = ( decltype( lNtContinue ) )GetProcAddress( ntdll, S( "NtContinue" ) );
+
+    *( uint64_t* )( lKiUserExceptionDispatcherStub + 0x3 ) = ( uint64_t )hkKiUserExceptionDispatcher;
+    *( uint64_t* )( lKiUserExceptionDispatcherStub + 0x1C ) =
+        ( uint64_t )GetProcAddress( ntdll, S( "KiUserExceptionDispatcher" ) );
+
+    return CORE_SDK_OK( CoreSDK_SetExceptionHandler( lKiUserExceptionDispatcherStub ) );
+}
+
+void Cleanup() {
+    utility::Mutex mutex( &uRunLock );
+
+    while ( uRunning[ 1 ] || uRunning[ 2 ] ) {
+        Sleep( 100 );
+    }
+
+    Watch_SetProcess( 0 );
+}
+
+void MainThread() {
+    crt::init();
+
+    uint32_t processID = wini::GetProcessID( H( "RustClient.exe" ) );
+    if ( !processID )
+        return;
+
+    if ( !crocus::Initialize( processID ) )
+        return;
+
+    hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
+    if ( !hGameAssembly )
+        return;
+
+    hUnityPlayer = crocus::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
+    if ( !hUnityPlayer )
+        return;
+
+    if ( !PopulateClasses() )
+        return;
+
+    uRunning[ 0 ] = true;
+
+    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tCollect - 0x20 ), NULL, NULL );
+    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tRender - 0x20 ), NULL, NULL );
+    tUpdate();
+    Cleanup();
+}
+
+bool DllMain( void*, unsigned long fdwReason, void* ) {
+    if ( fdwReason == DLL_PROCESS_ATTACH ) {
+        if ( InitializeExceptionHandler() ) {
+            CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )MainThread - 0x20 ), NULL, NULL );
+        }
+    }
+
+    else if (fdwReason == DLL_PROCESS_DETACH ) {
+        Cleanup();
+        Sleep( 250 );
+        CoreSDK_SetExceptionHandler( nullptr );
+        Sleep( 250 );
     }
 
     return true;

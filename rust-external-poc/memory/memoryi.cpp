@@ -28,6 +28,33 @@ uintptr_t FindPattern( uint8_t* base, size_t size, uint8_t* pattern, size_t mask
 	return 0;
 }
 
+uintptr_t FindPatternImage( uintptr_t image, const char* pattern ) {
+	IMAGE_DOS_HEADER dosHeader = *( IMAGE_DOS_HEADER* )( image );
+	IMAGE_NT_HEADERS ntHeaders = *( IMAGE_NT_HEADERS* )( image + dosHeader.e_lfanew );
+
+	uintptr_t sectionBase = image + dosHeader.e_lfanew + FIELD_OFFSET( IMAGE_NT_HEADERS, OptionalHeader ) +
+		ntHeaders.FileHeader.SizeOfOptionalHeader;
+
+	for ( int i = 0; i < ntHeaders.FileHeader.NumberOfSections; i++ ) {
+		IMAGE_SECTION_HEADER section =
+			*( IMAGE_SECTION_HEADER* )( sectionBase + ( i * sizeof( IMAGE_SECTION_HEADER ) ) );
+
+		if ( ( section.Characteristics & IMAGE_SCN_MEM_EXECUTE ) == 0 ||
+			( section.Characteristics & IMAGE_SCN_MEM_DISCARDABLE ) != 0 ) {
+			continue;
+		}
+
+		uintptr_t result = FindPattern( ( uint8_t* )image + section.VirtualAddress,
+			max( section.SizeOfRawData, section.Misc.VirtualSize ), ( uint8_t* )pattern, crt::strlen( pattern ) );
+
+		if ( result ) {
+			return result;
+		}
+	}
+
+	return 0;
+}
+
 uintptr_t FindPatternRemote( uintptr_t address, size_t size, const char* pattern, size_t mask ) {
 	uint8_t buffer[ PAGE_SIZE + MAX_PATTERN_SIZE ];
 	memset( buffer, 0xCC, mask );

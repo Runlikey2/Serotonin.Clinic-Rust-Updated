@@ -170,7 +170,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="cheat\aimbot\aimbot.cpp" />
+    <ClCompile Include="cheat\aimbot\prediction\Predict.cpp" />
+    <ClCompile Include="cheat\aimbot\prediction\Weapon.cpp" />
     <ClCompile Include="cheat\collection\collection.cpp" />
+    <ClCompile Include="cheat\features\features.cpp" />
     <ClCompile Include="cheat\render\render.cpp" />
     <ClCompile Include="cheat\update\update.cpp" />
     <ClCompile Include="config\config.cpp" />
@@ -197,7 +201,11 @@
     <ClCompile Include="ui\serotonin.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="cheat\global.h" />
+    <ClInclude Include="cheat\aimbot\aimbot.h" />
+    <ClInclude Include="cheat\aimbot\prediction\Constants.h" />
+    <ClInclude Include="cheat\aimbot\prediction\Predict.h" />
+    <ClInclude Include="cheat\aimbot\prediction\Weapon.h" />
+    <ClInclude Include="cheat\features\features.h" />
     <ClInclude Include="cheat\prefab_id.h" />
     <ClInclude Include="cheat\registry.h" />
     <ClInclude Include="cheat\render\render.h" />

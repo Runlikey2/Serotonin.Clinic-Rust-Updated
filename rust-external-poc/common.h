@@ -19,5 +19,5 @@
 #ifndef CROCUS
 #define S( s ) xorstr_( s ) 
 #else
-#define S( s ) s 
+#define S( s ) xorstr_( s ) 
 #endif

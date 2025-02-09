@@ -83,5 +83,6 @@ inline std::tuple<Types...> ReadMemory( T address, const std::array<size_t, N>& 
     return result;
 }
 
+uintptr_t FindPatternImage( uintptr_t image, const char* pattern );
 uintptr_t FindPatternImageRemote( uintptr_t image, const char* pattern );
 uintptr_t Relative32( uintptr_t instruction, int offset );

@@ -2,6 +2,9 @@
 
 #include <cstdint>
 
+inline bool uRunning[ 3 ];
+inline char uRunLock;
+
 inline uintptr_t hGameAssembly;
 inline uintptr_t hUnityPlayer;
 inline uintptr_t hWindow;

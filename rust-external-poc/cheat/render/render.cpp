@@ -2,19 +2,26 @@
 #include "render.h"
 #include "../../render/renderi.h"
 #include "../../input/input.h"
+#include "../aimbot/aimbot.h"
 
 struct RenderContext {
     Entities* mEntities;
     Players* mPlayers;
     Rect mRect;
+    Vector2 mCenter;
+    bool mMenuOpen = true;
 
     Matrix4x4 mViewMatrix;
     Vector3 mCameraPosition;
     Vector3 mCameraForward;
 
-    wchar_t mFormatBuffer[ 1024 ];
+    uint8_t mFormatBuffer[ 1024 ];
 
     utility::FIFOQueue<Players*, 32> mFree;
+    ImVector<uint64_t> mFriends;
+
+    Player* mTarget;
+    float mTargetDistance;
 };
 
 static RenderContext lContext;
@@ -51,6 +58,11 @@ bool ShouldDraw() {
 
     lContext.mRect = Rect( 0.f, 0.f, 2560.f, 1440.f );
 
+    lContext.mCenter = Vector2( 
+        lContext.mRect.x + ( lContext.mRect.w / 2.f ), 
+        lContext.mRect.y + ( lContext.mRect.h / 2.f ) 
+    );
+
     Camera* mainCamera = MainCamera::static_fields->mainCamera;
     if ( !mainCamera )
         return false;
@@ -59,17 +71,11 @@ bool ShouldDraw() {
     if ( !cachedPtr )
         return false;
 
- /*   TransformAccess transformAccess = mainCamera->get_transformAccess( cachedPtr );
-    if ( !transformAccess.Valid() )
-        return false;
-
-    lContext.mCameraForward = transformAccess.get_forward();*/
-
-    auto [ cameraPosition, viewMatrix ] = 
+    auto [ cameraPosition, viewMatrix ] =
         ReadMemory<Vector3, Matrix4x4>( cachedPtr, { 0x454, 0x30C } );
 
     lContext.mCameraPosition = cameraPosition;
-    lContext.mViewMatrix = viewMatrix;   
+    lContext.mViewMatrix = viewMatrix;
     return true;
 }
 
@@ -82,48 +88,267 @@ int lBoneConnections[][ 2 ] = {
     { 13, 15 }, { 15, 17 }
 };
 
-const wchar_t* FormatString( wchar_t* format, ... ) {
+const char* FormatStringA( char* format, ... ) {
     va_list val;
     va_start( val, format );
-    wvsprintfW( lContext.mFormatBuffer, format, val );
+    npf_vsnprintf( ( char* )lContext.mFormatBuffer, sizeof( lContext.mFormatBuffer ), format, val );
     va_end( val );
-    return lContext.mFormatBuffer;
+    return ( const char* )lContext.mFormatBuffer;
+}
+
+const wchar_t* FormatStringW( wchar_t* format, ... ) {
+    va_list val;
+    va_start( val, format );
+    wvsprintfW( ( wchar_t* )lContext.mFormatBuffer, format, val );
+    va_end( val );
+    return ( const wchar_t* )lContext.mFormatBuffer;
 }
 
 template <typename T>
-void DrawEntities( ImVector<T>& entities ) {
+void DrawEntities( ImVector<T>& entities, int* maximumDistance ) {
     for ( Entity& entity : entities ) {
+        if ( entity.mDestroyed )
+            continue;
+
+        EntityListing* listing = rEntities.Get( entity.mID );
+        if ( !listing )
+            continue;
+
+        Visual* visual = listing->mVisual;
+        if ( !visual )
+            continue;
+
+        if ( !visual->mEnabled )
+            continue;
+
+        float distance = lContext.mCameraPosition.Distance( entity.mPosition );
+        if ( distance > ( float )*maximumDistance )
+            continue;
+
         Vector2 screen;
         if ( !WorldToScreen( &entity.mPosition, &screen ) )
             continue;
 
-        DrawString( screen.x, screen.y, 13.f, SHADOW | ALIGN_CENTER | SMALL_FONT, COL32( 255, 0, 0, 64 ), rEntities.Get( entity.mID )->mWideName );
-        DrawString( screen.x, screen.y + 11.f, 13.f, SHADOW | ALIGN_CENTER | SMALL_FONT, 0xFFFFFFFF,
-            FormatString( WS( L"%dm" ), ( int )lContext.mCameraPosition.Distance( entity.mPosition ) ) );
+        DrawStringA( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, listing->mName );
+        DrawStringA( screen.x, screen.y + cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )distance ) );
     }
 }
 
 void DrawDroppedItems( ImVector<IEntity>& entities ) {
+    static Visual* sVisuals[] = {
+        &cvarDroppedWeapon, &cvarDroppedConstruction, &cvarDroppedItems,
+        &cvarDroppedResources, &cvarDroppedAttire, &cvarDroppedTool,
+        &cvarDroppedMedical, &cvarDroppedFood, &cvarDroppedAmmunition,
+        &cvarDroppedTraps, &cvarDroppedMisc, nullptr,
+        nullptr, &cvarDroppedComponent, nullptr,
+        nullptr, &cvarDroppedElectrical, &cvarDroppedFun
+    };
+
     for ( IEntity& entity : entities ) {
+        if ( entity.mDestroyed )
+            continue;
+
+        if ( entity.mCategory < 0 || entity.mCategory >= _countof( sVisuals ) )
+            continue;
+
+        Visual* visual = sVisuals[ entity.mCategory ];
+        if ( !visual )
+            continue;
+
+        if ( !visual->mEnabled )
+            continue;
+
         Vector2 screen;
         if ( !WorldToScreen( &entity.mPosition, &screen ) )
             continue;
 
-        float distance = lContext.mCameraPosition.Distance( entity.mPosition );
-        //if ( distance > )
+        entity.mAmount > 1
+            ? DrawStringW( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, FormatStringW( S( L"%ws (%dx)" ), entity.mName._firstChar, entity.mAmount ) )
+            : DrawStringW( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, FormatStringW( S( L"%ws" ), entity.mName._firstChar ) );
 
-        DrawString( screen.x, screen.y, 14.f, SHADOW | ALIGN_CENTER | SMALL_FONT, COL32( 177, 156, 217, 64 ), FormatString( WS( L"%ws (%dx)" ), entity.mName._firstChar, entity.mAmount ) );
-        DrawString( screen.x, screen.y + 12.f, 14.f, SHADOW | ALIGN_CENTER | SMALL_FONT, COL32( 177, 156, 217, 64 ), FormatString( WS( L"%dm" ), ( int )distance ) );
+        DrawStringA( screen.x, screen.y + cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )lContext.mCameraPosition.Distance( entity.mPosition ) ) );
+    }
+}
+
+struct Bounds {
+    float left, right, top, bottom;
+};
+
+bool GetBounds( Bounds* bounds, Vector2* screen, bool* success, int count, float distance ) {
+    bounds->left = FLT_MAX; bounds->right = FLT_MIN; bounds->top = FLT_MAX; bounds->bottom = FLT_MIN;
+    for ( int i = 0; i < count; i++ ) {
+        if ( !success[ i ] )
+            continue;
+
+        Vector2 position = screen[ i ];
+        if ( position.x < bounds->left )
+            bounds->left = position.x;
+        if ( position.x > bounds->right )
+            bounds->right = position.x;
+        if ( position.y < bounds->top )
+            bounds->top = position.y;
+        if ( position.y > bounds->bottom )
+            bounds->bottom = position.y;
+    }
+
+    if ( bounds->left == FLT_MAX )
+        return false;
+    if ( bounds->right == FLT_MIN )
+        return false;
+    if ( bounds->top == FLT_MAX )   
+        return false;
+    if ( bounds->bottom == FLT_MIN )
+        return false;
+
+    float padding = ( 1.f / distance ) * 75.f;
+
+    bounds->left -= max( padding, 2.f );
+    bounds->left = floorf( bounds->left );
+
+    bounds->right += max( padding, 4.f );
+    bounds->right = floorf( bounds->right );
+
+    bounds->top -= max( padding, 2.f );
+    bounds->top = floorf( bounds->top );
+
+    bounds->bottom += max( padding, 4.f );
+    bounds->bottom = floorf( bounds->bottom );
+
+    if ( bounds->top < 0.f && ( bounds->bottom <= max( padding, 4.f ) || bounds->bottom > lContext.mRect.h ) )
+        return false;
+    if ( bounds->left < 0.f && bounds->right <= max( padding, 4.f ) )
+        return false;
+
+    return true;
+}
+
+#define PLAYER_COLOR( color ) \
+    ( ( player.mID == EntityRegistry::PLAYER ) ? \
+        ( friendly ? cvarPlayersFriendColor : \
+            ( wounded ? cvarPlayersWoundedColor : \
+                ( sleeping ? cvarPlayersSleepersColor : color ) ) ) \
+        : color )
+
+void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
+    if ( !visuals->mEnabled )
+        return;
+
+    for ( Player& player : players ) {
+        if ( player.mLifestate != LifeState::Alive )
+            continue;
+
+        bool wounded = player.mPlayerFlags & PlayerFlags::Wounded;
+        if ( wounded && !cvarPlayersDrawWounded )
+            continue;
+
+        bool sleeping = player.mPlayerFlags & PlayerFlags::Sleeping;
+        if ( sleeping && !cvarPlayersDrawSleepers )
+            continue;
+
+        float maximumDistance = visuals->mMaximumDistance;
+        if ( player.mID == EntityRegistry::PLAYER ) {
+            if ( wounded ) {
+                maximumDistance = cvarPlayersWoundedMaximumDistance;
+            }
+
+            else if ( sleeping ) {
+                maximumDistance = cvarPlayersSleepersMaximumDistance;
+            }
+        }
+
+        float distance = lContext.mCameraPosition.Distance( player.mBonePositions[ _countof( player.mBonePositions ) - 1 ] );
+        if ( distance > maximumDistance )
+            continue;
+
+        bool friendly = false;
+        if ( player.mID == EntityRegistry::PLAYER ) {
+            friendly = lContext.mFriends.find( player.mUserID ) != lContext.mFriends.end();
+        }
+
+        if ( friendly && !cvarPlayersDrawFriends )
+            continue;
+
+        Vector2 screen[ _countof( player.mBonePositions ) ];
+        bool success[ _countof( player.mBonePositions ) ];
+        for ( int i = 0; i < _countof( player.mBonePositions ); i++ ) {
+            success[ i ] = WorldToScreen( &player.mBonePositions[ i ], &screen[ i ] );
+        }
+
+        Bounds bounds;
+        if ( !GetBounds( &bounds, screen, success, _countof( player.mBonePositions ), distance ) ) {
+            continue;
+        }
+
+        if ( lContext.mCenter.Distance( screen[ 1 ] ) < lContext.mTargetDistance ) {
+            lContext.mTargetDistance = lContext.mCenter.Distance( screen[ 1 ] );
+            lContext.mTarget = &player;
+        }
+
+        float half = ( bounds.right - bounds.left ) / 2.f;
+
+        if ( visuals->mBox ) {
+            uint32_t color = PLAYER_COLOR( visuals->mBoxColor );
+
+            if ( visuals->mBoxType == 0 ) {
+                DrawRect( bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top, 3.f, COL32( 0, 0, 0, 48 ) );
+                DrawRect( bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top, 1.f, color );
+            }
+
+            else {
+                DrawCornerRect( bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top, 3.f, COL32( 0, 0, 0, 48 ) );
+                DrawCornerRect( bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top, 1.f, color );
+            }
+        }
+
+        if ( visuals->mSkeleton ) {
+            uint32_t color = PLAYER_COLOR( visuals->mSkeletonColor );
+
+            for ( int j = 0; j < _countof( lBoneConnections ); j++ ) {
+                int aIndex = lBoneConnections[ j ][ 0 ];
+                int bIndex = lBoneConnections[ j ][ 1 ];
+                if ( !success[ aIndex ] || !success[ bIndex ] )
+                    continue;
+
+                Vector2* aPosition = &screen[ aIndex ];
+                Vector2* bPosition = &screen[ bIndex ];
+                DrawLine( aPosition->x, aPosition->y, bPosition->x, bPosition->y, 1.15f, color );
+            }
+        }
+
+        if ( visuals->mName ) {
+            uint32_t color = PLAYER_COLOR( visuals->mNameColor );
+
+            player.mID == EntityRegistry::PLAYER
+                ? DrawStringW( bounds.left + half, bounds.top - cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, color, player.mName._firstChar )
+                : DrawStringA( bounds.left + half, bounds.top - cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, color, rEntities.Get( player.mID )->mName );
+        }
+
+        if ( player.mID == EntityRegistry::PLAYER && cvarPlayersTeamID && player.mTeamID ) {
+            DrawStringA( bounds.right + 2.f, bounds.top - 5.f, cvarFontSize, SHADOW | UI_FONT, PLAYER_COLOR( cvarPlayersTeamIDColor ), FormatStringA( S( "%d" ), player.mTeamID ) );
+        }
+
+        Vector2 offset;
+
+        if ( visuals->mHeldItem && player.mActiveItem != -1 ) {
+            DrawStringW( bounds.left + half, bounds.bottom - 1.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, PLAYER_COLOR( visuals->mHeldItemColor ), player.mBeltItems[ player.mActiveItem ].mName._firstChar );
+            offset.y += cvarFontSize - 3.f;
+        }
+
+        if ( visuals->mDistance ) {
+            DrawStringA( bounds.left + half, bounds.bottom + offset.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, PLAYER_COLOR( visuals->mDistanceColor ), FormatStringA( S( "%dm" ), ( int )distance ) );
+        }
     }
 }
 
 #include "../../ui/serotonin.h"
+#include "../../config/config.h"
 
 void tRender() {
-    pCameraPosition = &lContext.mCameraPosition;
-    pCameraForward = &lContext.mCameraForward;
+    uRunning[ 2 ] = true;
+    config::LoadDefaults();
+    config::Load( S( "Config.ini" ) );
 
-    while ( true ) {
+    while ( uRunning[ 0 ] ) {
 #ifdef CROCUS
         fWaitForWatchStats( StatType::CountFailure, 150 );
 #endif
@@ -155,46 +380,83 @@ void tRender() {
         BeginFrame();
 
         if ( ShouldDraw() ) {
+            if ( cvarAimbot.mEnabled ) {
+                if ( lContext.mTarget && lContext.mTargetDistance < cvarAimbot.mFOV ) {
+                    if ( input::GetKey( cvarAimbot.mKey ) ) {
+                        if ( !lContext.mFriends.contains( lContext.mTarget->mUserID ) ) {
+                            ftAimbot( lContext.mTarget, lContext.mCameraPosition );
+                        }
+                    }
+                }
+            }
+
             if ( lContext.mEntities ) {
                 Entities* entities = lContext.mEntities;
 
-                DrawEntities( entities->mResources );
-                DrawEntities( entities->mCollectables );
-                DrawEntities( entities->mVehicles );
-                DrawEntities( entities->mAnimals );
-                DrawEntities( entities->mLoot );
-                DrawEntities( entities->mTraps );     
+                DrawEntities( entities->mResources, &cvarStoneOre.mMaximumDistance );
+                DrawEntities( entities->mCollectables, &cvarHemp.mMaximumDistance );
+                DrawEntities( entities->mVehicles, &cvarRowboat.mMaximumDistance );
+                DrawEntities( entities->mAnimals, &cvarBear.mMaximumDistance );
+                DrawEntities( entities->mLoot, &cvarRedBarrel.mMaximumDistance );
+                DrawEntities( entities->mTraps, &cvarShotgunTrap.mMaximumDistance );
                 DrawDroppedItems( entities->mDroppedItems );
             }
 
+            lContext.mTarget = nullptr;
+            lContext.mTargetDistance = 250.f;
+
             if ( lContext.mPlayers ) {
-                for ( Player& player : lContext.mPlayers->mPlayers ) {
-                    if ( player.mLifestate == LifeState::Dead )
-                        continue;
+                Players* players = lContext.mPlayers;
 
-                    Vector2 screen[ 18 ];
-                    bool success[ 18 ];
-                    for ( int i = 0; i < _countof( screen ); i++ ) {
-                        success[ i ] = WorldToScreen( &player.mBonePositions[ i ], &screen[ i ] );
+                DrawPlayers( players->mPlayers, &cvarPlayers );
+                DrawPlayers( players->mScientists, &cvarScientists );
+            }
+
+            if ( cvarAimbot.mEnabled ) {
+                if ( cvarAimbot.mDrawFOV ) {
+                    DrawCircle( lContext.mCenter.x, lContext.mCenter.y, cvarAimbot.mFOV, 1.f, cvarAimbot.mFOVColor );
+                }
+            }
+
+            if ( lContext.mTarget ) {
+                if ( lContext.mTarget->mID == EntityRegistry::PLAYER ) {
+                    if ( input::GetKeyDown( cvarPlayersAddFriendKey ) ) {
+                        uint64_t* it = lContext.mFriends.find( lContext.mTarget->mUserID );
+
+                        if ( it == lContext.mFriends.end() ) {
+                            lContext.mFriends.push_back( lContext.mTarget->mUserID );
+                        }
+
+                        else {
+                            lContext.mFriends.erase( it );
+                        }
                     }
 
-                    for ( int j = 0; j < _countof( lBoneConnections ); j++ ) {
-                        int aIndex = lBoneConnections[ j ][ 0 ];
-                        int bIndex = lBoneConnections[ j ][ 1 ];
-                        if ( !success[ aIndex ] || !success[ bIndex ] )
-                            continue;
-
-                        Vector2* aPosition = &screen[ aIndex ];
-                        Vector2* bPosition = &screen[ bIndex ];
-                        DrawLine( aPosition->x, aPosition->y, bPosition->x, bPosition->y, 1.15f, COL32( 9, 255, 0, 255 ) );              
+                    if ( cvarPlayers.mBelt && lContext.mTargetDistance < cvarPlayers.mBeltFOV ) {
+                        DrawBelt( lContext.mTarget );
                     }
+                }
+
+                else if ( cvarScientists.mBelt && lContext.mTargetDistance < cvarScientists.mBeltFOV ) {
+                    DrawBelt( lContext.mTarget );
                 }
             }
         }
 
-        DrawMenu();
+        DrawStringA( 10.f, 6.f, 16.f, SHADOW | UI_FONT, COL32( 255, 255, 255, 255 ), S( "serotonin" ) );
+        DrawStringA( 61.f, 6.f, 16.f, SHADOW | UI_FONT, COL32( 194, 100, 255, 255 ), S( ".clinic" ) );
+
+        if ( input::GetKeyDown( cvarMenuKey ) ) {
+            lContext.mMenuOpen = !lContext.mMenuOpen;
+        }
+
+        if ( lContext.mMenuOpen ) {
+            DrawMenu();
+        }
 
         EndFrame();
         input::EndFrame();
     }
+
+    uRunning[ 2 ] = false;
 }

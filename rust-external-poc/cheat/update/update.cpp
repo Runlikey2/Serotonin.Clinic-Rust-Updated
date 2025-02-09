@@ -1,6 +1,7 @@
 #include "../../pch.h"
 #include "update.h"
 #include "../features/features.h"
+#include "../../input/input.h"
 
 struct UpdateContext {
     Players* mPlayers;
@@ -11,10 +12,16 @@ static UpdateContext lContext;
 void tUpdate() {
     utility::Timer tUpdateCamera;
 
-    while ( true ) {
+    while ( uRunning[ 0 ] ) {
+        utility::Mutex mutex( &uRunLock );
+
 #ifdef CROCUS
         fWaitForWatchStats( StatType::CountFailure, 100 );
 #endif
+        if ( input::GetKeyDown( cvarPanicKey ) ) {
+            uRunning[ 0 ] = false;
+            break;
+        }
 
         Players* msg = nullptr;
         while ( qUpdate.try_pop( msg ) ) {
