@@ -35,6 +35,8 @@
 #define SAFE_OSD_FLAG_SHADOW ( 1 << 5 )
 // SafeOSD Flags: Text Small Font
 #define SAFE_OSD_FLAG_SMALL_FONT ( 1 << 6 )
+// SafeOSD Flags: Segoe UI Font
+#define SAFE_OSD_FLAG_LEAN_FONT ( 1 << 7 )
 
 #pragma pack( push, 1 )
 /// <summary>
@@ -57,8 +59,8 @@ enum class SafeOSD_RenderType : uint8_t {
 	FilledCircle,
 	Circle,
 	Line,
-	String,
-	StringASCII,
+	StringW,
+	StringA,
 	Max,
 };
 
@@ -564,7 +566,7 @@ SAFE_OSD_INLINE void SafeOSD_AddLine( SafeOSD_Context* context, float x1, float 
 /// <param name="rgba">RGBA color code</param>
 /// <param name="text">Pointer to a null-terminated unicode string</param>
 /// <returns></returns>
-SAFE_OSD_INLINE void SafeOSD_AddString( SafeOSD_Context* context, float x, float y, float size, uint16_t flags,
+SAFE_OSD_INLINE void SafeOSD_AddStringW( SafeOSD_Context* context, float x, float y, float size, uint16_t flags,
 					uint32_t rgba, const wchar_t* text ) {
 	SafeOSD_Command* cmd = SafeOSD_GetNextCommand( context );
 
@@ -572,7 +574,7 @@ SAFE_OSD_INLINE void SafeOSD_AddString( SafeOSD_Context* context, float x, float
 		return;
 	}
 
-	cmd->Type = SafeOSD_RenderType::String;
+	cmd->Type = SafeOSD_RenderType::StringW;
 	cmd->X = x;
 	cmd->Y = y;
 	cmd->RGBA = rgba;
@@ -600,7 +602,7 @@ SAFE_OSD_INLINE void SafeOSD_AddString( SafeOSD_Context* context, float x, float
 /// <param name="rgba">RGBA color code</param>
 /// <param name="text">Pointer to a null-terminated ascii string</param>
 /// <returns></returns>
-SAFE_OSD_INLINE void SafeOSD_AddStringASCII( SafeOSD_Context* context, float x, float y, float size, uint16_t flags,
+SAFE_OSD_INLINE void SafeOSD_AddStringA( SafeOSD_Context* context, float x, float y, float size, uint16_t flags,
 	uint32_t rgba, const char* text ) {
 	SafeOSD_Command* cmd = SafeOSD_GetNextCommand( context );
 
@@ -608,7 +610,7 @@ SAFE_OSD_INLINE void SafeOSD_AddStringASCII( SafeOSD_Context* context, float x, 
 		return;
 	}
 
-	cmd->Type = SafeOSD_RenderType::StringASCII;
+	cmd->Type = SafeOSD_RenderType::StringA;
 	cmd->X = x;
 	cmd->Y = y;
 	cmd->RGBA = rgba;

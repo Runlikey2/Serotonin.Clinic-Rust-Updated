@@ -12,7 +12,7 @@
 #define ALIGN_BOTTOM ( 1 << 4 )
 #define SHADOW ( 1 << 5 )
 #define SMALL_FONT ( 1 << 6 )
-#define UI_FONT ( 1 << 8 )
+#define UI_FONT ( 1 << 7 )
 
 void BeginFrame();
 void EndFrame();
