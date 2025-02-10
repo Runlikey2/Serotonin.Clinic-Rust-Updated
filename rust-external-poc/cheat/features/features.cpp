@@ -16,7 +16,7 @@ void ftRecoilModifier() {
     if ( !recoilProperties )
         return;
 
-    recoilProperties = recoilProperties->newRecoilOverride ? : recoilProperties;
+    recoilProperties = recoilProperties->newRecoilOverride ?: recoilProperties;
 
     float modYaw = uLocalPlayer.mRecoilScale;
     if ( cvarRecoilModifier.mEnabled ) {
@@ -73,21 +73,60 @@ void ftTOD() {
         cvarTOD.mActive = !cvarTOD.mActive;
     }
 
-    if ( !( cvarTOD.mBrightNight && cvarTOD.mActive ) && !cvarTOD.mBrightCaves
-        && !cvarTOD.mDirty )
-        return;
+    bool active = cvarTOD.mBrightNight && cvarTOD.mActive;
 
-    RustCamera* rustCamera = RustCamera::static_fields->Instance;
-    if ( !rustCamera )
-        return;
+    if ( active || cvarTOD.mDirty ) {
+        RustCamera* rustCamera = RustCamera::static_fields->Instance;
+        if ( !rustCamera )
+            return;
 
-    rustCamera->ambientLightNight = ( cvarTOD.mBrightNight && cvarTOD.mActive ) ? ( float )cvarTOD.mBrightness : 0.f;
+        TOD_Sky* instance = TOD_Sky::get_Instance();
+        if ( !instance )
+            return;
 
-    if ( cvarTOD.mBrightCaves ) {
-        rustCamera->ambientLightMultiplier = 1.f;
+        TOD_AmbientParameters* ambient = instance->Ambient;
+        if ( !ambient )
+            return;
+
+        TOD_NightParameters* night = instance->Night;
+        if ( !night )
+            return;
+
+        float ambientLightNight = 0.f;
+        if ( active ) {
+            ambientLightNight = cvarTOD.mAmbientMultiplier;
+        }
+
+        float ambientLightMultiplier = rustCamera->ambientLightMultiplier;
+        if ( active ) {
+            ambientLightMultiplier = 1.f;
+        }
+
+        float saturation = 1.f;
+        if ( active ) {
+            saturation = cvarTOD.mSaturation;
+        }
+
+        rustCamera->ambientLightNight = ambientLightNight;
+        rustCamera->ambientLightMultiplier = ambientLightMultiplier;
+        ambient->Saturation = saturation;
+
+        if ( Gradient* ambientColor = night->AmbientColor ) {
+            Color color = active ? Color( cvarTOD.mAmbientColor ) : Color( 0.f, 0.0343f, 0.099f, 1.f );
+
+            ColorKey colorKeys[ 2 ];
+            colorKeys[ 0 ] = ColorKey( color, 0.f );
+            colorKeys[ 1 ] = ColorKey( color, 1.f );
+
+            AlphaKey alphaKeys[ 2 ];
+            alphaKeys[ 0 ] = AlphaKey( 1.f, 0.f );
+            alphaKeys[ 1 ] = AlphaKey( 1.f, 1.f );
+
+            ambientColor->SetKeys( colorKeys, 2, alphaKeys, 2 );
+        }
+
+        cvarTOD.mDirty = active;
     }
-
-    cvarTOD.mDirty = cvarTOD.mBrightNight && cvarTOD.mActive;
 }
 
 void ftFOV() {

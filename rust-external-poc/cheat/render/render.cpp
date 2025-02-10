@@ -5,6 +5,7 @@
 #include "../aimbot/aimbot.h"
 #include "../../ui/serotonin.h"
 #include "../../config/config.h"
+#include "../../interaction/crocus/sdk/SafeOSD.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -17,7 +18,7 @@ struct RenderContext {
     Vector3 mCameraPosition;
     Vector3 mCameraForward;
 
-    uint8_t mFormatBuffer[ 1024 ];
+    uint8_t mFormatBuffer[ 0x1000 ];
 
     utility::FIFOQueue<Players*, 32> mFree;
     ImVector<uint64_t> mFriends;
@@ -50,21 +51,6 @@ bool WorldToScreen( Vector3* world ) {
 }
 
 bool ShouldDraw() {
-    //RECT rect;
-    //if ( !GetClientRect( ( HWND )hWindow, &rect ) )
-    //    return false;
-
-    //POINT point = { rect.left, rect.top };
-    //if ( !ClientToScreen((HWND)hWindow, &point))
-    //    return false;
-
-    lContext.mRect = Rect( 0.f, 0.f, 2560.f, 1440.f );
-
-    lContext.mCenter = Vector2( 
-        lContext.mRect.x + ( lContext.mRect.w / 2.f ), 
-        lContext.mRect.y + ( lContext.mRect.h / 2.f ) 
-    );
-
     Camera* mainCamera = MainCamera::static_fields->mainCamera;
     if ( !mainCamera )
         return false;
@@ -347,6 +333,16 @@ void tRender() {
     utility::Timer<TimeUnit::seconds> tTimer;
     config::LoadDefaults();
     config::Load( S( "Config.ini" ) );
+
+    lContext.mRect = Rect( 0.f, 0.f, 
+        GetSystemMetrics( SM_CXSCREEN ), 
+        GetSystemMetrics( SM_CYSCREEN ) 
+    );
+
+    lContext.mCenter = Vector2(
+        lContext.mRect.x + ( lContext.mRect.w / 2.f ),
+        lContext.mRect.y + ( lContext.mRect.h / 2.f )
+    );
 
     while ( uRunning[ 0 ] ) {
 #ifdef CROCUS

@@ -99,7 +99,7 @@ struct BeltItem {
 };
 
 struct Player {
-    static inline uint8_t sCacheBuffer[ 2048 ];
+    static inline uint8_t sCacheBuffer[ 0x1000 ];
 
     int mID;
     BasePlayer* mEntity;

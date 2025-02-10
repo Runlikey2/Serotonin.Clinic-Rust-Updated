@@ -8,7 +8,7 @@
 #include "../features/features.h"
 
 struct CollectionContext {
-    uint8_t mCacheBuffer[ 2048 ];
+    uint8_t mCacheBuffer[ 0x1000 ];
     Entities* mSentEntities;
     Players* mSentPlayers;
 };
@@ -752,7 +752,7 @@ void tCollect() {
                             }, lContext.mCacheBuffer 
                         );
 
-                PlayerInfo playerInfo = PlayerInfo( player, model, lifestate, playerFlags, health, currentTeam, 
+                PlayerInfo playerInfo( player, model, lifestate, playerFlags, health, currentTeam,
                     activeItem.Get(), userID.Get(), inventory->Get( true ), displayName );
                 
                 if ( i == 0 ) {
@@ -760,7 +760,7 @@ void tCollect() {
                     continue;
                 }
 
-                if ( klass == BasePlayer::klass ) {
+                else if ( klass == BasePlayer::klass ) {
                     CachePlayer( EntityRegistry::PLAYER, msg->mPlayers, &playerInfo );
                     continue;
                 }

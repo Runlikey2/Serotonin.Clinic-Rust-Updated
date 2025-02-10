@@ -37,12 +37,12 @@ SAFE_OSD_INLINE void DrawFilledRect2( const Vector2& TopLeft, const Vector2& Bot
 }
 
 SAFE_OSD_INLINE void DrawMenuString( float x, float y, const char* string, float size, uint16_t flags, uint32_t color ) {
-	SafeOSD_AddStringASCII( ( SafeOSD_Context* )hRender, x, y, size, flags | ( 1 << 8 ), color, string );
+	SafeOSD_AddStringA( ( SafeOSD_Context* )hRender, x, y, size, flags | SAFE_OSD_FLAG_LEAN_FONT, color, string );
 }
 
 SAFE_OSD_INLINE void DrawString( float x, float y, const char* string, float size, uint16_t flags, uint32_t color ) {
 	flags |= SAFE_OSD_FLAG_SMALL_FONT;
-	SafeOSD_AddStringASCII( ( SafeOSD_Context* )hRender, x, y, size, flags, color, string );
+	SafeOSD_AddStringA( ( SafeOSD_Context* )hRender, x, y, size, flags, color, string );
 }
 
 SAFE_OSD_INLINE void DrawRect( const Rect& rect, float thickness, uint32_t color ) {
@@ -556,22 +556,24 @@ uint64_t lActiveKeybind;
 uint64_t lWaitingFrame;
 bool lWaiting;
 
-void Keybind( float x, float y, const char* label, int* key, bool show = false )
+void Keybind( float x, float y, const char* label, int* key, bool show = false, float width = 70.f )
 {
+	y -= 1.f;
+
 	uint64_t hash = utility::Hash( label );
 	bool active = lActiveKeybind == hash;
 	bool waiting = active && lWaiting;
 
 	if ( CurrentEventType == MOUSE_DOWN && !waiting )
 	{
-		if ( Rect( x + 100.f, y, 70.f, 12.f ).Contains( lCursorPosition ) )
+		if ( Rect( x + 100.f, y, width, 12.f ).Contains( lCursorPosition ) )
 		{
 			lActiveKeybind = hash;
 			lWaitingFrame = g_MenuFrameCount;
 			lWaiting = true;
 		}
 	}
-	
+
 	if ( CurrentEventType == KEY_DOWN && active && g_MenuFrameCount != lWaitingFrame )
 	{
 		if ( CurrentKey == VK_ESCAPE && waiting )
@@ -596,20 +598,21 @@ void Keybind( float x, float y, const char* label, int* key, bool show = false )
 		if ( show )
 			DrawMenuString( x, y - 2.f, label, 16.f, 0, SafeOSD_Color::Gray );
 
-		DrawFilledRect( { x + 100.f, y,     70.f, 14.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 3.f );
-		DrawFilledRect( { x + 101.f, y + 1.f, 68.f, 12.f }, SAFE_OSD_MAKE_COLOR( 26, 26, 26, 255 ), 3.f );
+		DrawFilledRect( { x + 100.f, y,     width, 14.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 3.f );
+		DrawFilledRect( { x + 101.f, y + 1.f, width - 2.f, 12.f }, SAFE_OSD_MAKE_COLOR( 26, 26, 26, 255 ), 3.f );
 
 		if ( active && waiting )
 		{
-			DrawMenuString( x + 135.f, y, S( "..." ), 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
+			DrawMenuString( x + 100.f + ( width * 0.5f ), y, S( "..." ), 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
 		}
 
 		else
 		{
-			DrawMenuString( x + 135.f, y + 1.f, KeyNames[ *key ], 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
+			DrawMenuString( x + 100.f + ( width * 0.5f ), y + 1.f, KeyNames[ *key ], 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
 		}
 	}
 }
+
 
 uint64_t lActiveColor;
 
@@ -1001,15 +1004,14 @@ void EventBus( EventType Event ) {
 			//AimbotKeybind.DoKeybind( xPosition + 126.f, yPosition + 94.f, S( "Aimbot Key" ) );
 			Toggle2( xPosition + 126.f, yPosition + 170.f, &cvarAimbot.mDrawFOV, S( "Draw FOV" ) );
 			ColorPicker( xPosition + 276.f, yPosition + 170.f, &cvarAimbot.mFOVColor, true, S( "Aimbot FOV Color" ) );
-			SliderInt2( xPosition + 128.f, yPosition + 190.f, &cvarAimbot.mFOV, 0.f, 1600.f, S( "Field Of View" ), S( "px" ) );
-			//Toggle2( xPosition + 126.f, yPosition + 233.f, &AimSmoothing, S( "Smoothing" ) );
-			//SliderInt2( xPosition + 128.f, yPosition + 253.f, &AimSmoothingValue, 0.f, 100.f, S( "Smoothness" ), S( "%" ) );
+			SliderInt2( xPosition + 128.f, yPosition + 190.f, &cvarAimbot.mFOV, 0.f, 1600.f, S( "Field Of View" ), S( "px" ) );;
+			SliderFloat( xPosition + 128.f, yPosition + 230.f, cvarAimbot.mSmoothing.mValue, 0.f, 1.f, S( "Smoothing" ), S( "%.2f" ) );
+			SliderFloat( xPosition + 128.f, yPosition + 270.f, cvarAimbot.mSnap.mValue, 0.f, 5.f, S( "Snap" ), S( "%.2f" ) );
 			//TargetBonesComboBox.DoMultiSelectComboBox( xPosition + 116.f, yPosition + 290.f, S( "Target Bones" ) );
 
-			MultiCombo( xPosition + 116.f, yPosition + 290.f, S( "Targetting" ), 0, {
+			MultiCombo( xPosition + 116.f, yPosition + 310.f, S( "Targetting" ), 0, {
 				{ S("Lock Target"), &cvarAimbot.mEnabled },
-				});
-
+			});
 
 			Combo( xPosition + 116.f, yPosition + 114.f, S( "Aimbot Type" ), 0, &cvarAimbot.mType, { S( "Normal" ), S( "Silent" ) } );
 
@@ -1470,9 +1472,13 @@ void EventBus( EventType Event ) {
 
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "TOD" ) );
 			Toggle2( xPosition + 126, yPosition + 94, &cvarTOD.mBrightNight, S( "Bright Night" ) );
-			Keybind( xPosition + 126, yPosition + 94, S( "Bright Night Key" ), &cvarTOD.mKey, false );
-			SliderFloat( xPosition + 128, yPosition + 115, cvarTOD.mBrightness.mValue, 0.f, 10.f, S( "Brightness" ), "" );
-			Toggle2( xPosition + 126, yPosition + 157, &cvarTOD.mBrightCaves, S( "Bright Caves" ) );
+			Keybind( xPosition + 118, yPosition + 94, S( "Bright Night Key" ), &cvarTOD.mKey, false, 50.f );
+			ColorPicker( xPosition + 276, yPosition + 94, &cvarTOD.mAmbientColor, true, S( "Ambient Color" ) );
+			SliderFloat( xPosition + 128, yPosition + 115, cvarTOD.mAmbientMultiplier.mValue, 0.f, 3.f, S( "Ambient Multiplier" ), S( "%.2fx" ) );
+			SliderFloat( xPosition + 128, yPosition + 154, cvarTOD.mSaturation.mValue, 0.f, 0.5f, S( "Saturation" ), S( "%.2f" ) );
+
+			//SliderFloat( xPosition + 128, yPosition + 178, cvarTOD.mAmbientMultiplier.mValue, 0.f, 10.f, S( "Ambient Multiplier" ), S( "%.2fx" ) );
+
 			//Toggle2( xPosition + 126, yPosition + 177, &Saturation, S( "Saturation" ) );
 			break;
 		case Misc3:

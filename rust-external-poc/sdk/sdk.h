@@ -94,6 +94,8 @@ struct Color {
 
     Color() : r( 1.f ), g( 1.f ), b( 1.f ), a( 1.f ) {};
     Color( float _r, float _g, float _b, float _a ) : r( _r ), g( _g ), b( _b ), a( _a ) {};
+    Color( uint32_t rgba ) : r( ( ( rgba >> 24 ) & 255 ) / 255.f ), g( ( ( rgba >> 16 ) & 255 ) / 255.f ), 
+        b( ( ( rgba >> 8 ) & 255 ) / 255.f ), a( ( rgba & 255 ) / 255.f ) {}
 };
 
 struct Rect {
@@ -157,6 +159,10 @@ public:
 
         ReadMemory( _this + offsetof( Array<T>, _buffer ), alloc, size );
         return { count, ( T* )alloc };
+    }
+
+    T Get( int index ) {
+        return ReadMemory<T>( _this + offsetof( Array<T>, _buffer ) + ( index * sizeof( T ) ) );
     }
 };
 
@@ -696,7 +702,7 @@ struct TransformSnapshot {
 template <typename T>
 class Interpolator {
 private:
-    static inline uint8_t mCacheBuffer[ 4096 ];
+    static inline uint8_t mCacheBuffer[ 0x1000 ];
 
 public:
     struct Segment {
@@ -1224,6 +1230,96 @@ public:
     public:
         WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov );
     };
+
+    static inline StaticFields* static_fields;
+};
+
+struct ColorKey {
+    Color color;
+    float time;
+
+    ColorKey() {};
+    ColorKey( Color _color, float _time ) : color( _color ), time( _time ) {};
+};
+
+struct AlphaKey {
+    float alpha;
+    float time;
+
+    AlphaKey() {};
+    AlphaKey( float _alpha, float _time ) : alpha( _alpha ), time( _time ) {};
+};
+
+class GradientInternal {
+public:
+    Color mKeys[ 8 ];
+    uint16_t mColorTime[ 8 ];
+    uint16_t mAlphaTime[ 8 ];
+    uint8_t mColorKeysCount;
+    uint8_t mAlphaKeysCount;
+
+    GradientInternal() {
+        memset( this, 0, sizeof( GradientInternal ) );
+    }
+};
+
+class Gradient : public Object {
+public:
+    void SetKeys( ColorKey* colorKeys, unsigned numColorKeys, AlphaKey* alphaKeys, unsigned numAlphaKeys ) {
+        uintptr_t cachedPtr = this->m_CachedPtr;
+        if ( !cachedPtr )
+            return;
+
+        GradientInternal gradient;
+
+        for ( int i = 0; i < numColorKeys; i++ ) {
+            gradient.mKeys[ i ] = colorKeys[ i ].color;
+            gradient.mColorTime[ i ] = ( uint16_t )( colorKeys[ i ].time * 65535.f );
+        }
+
+        for ( int j = 0; j < numAlphaKeys; j++ ) {
+            gradient.mKeys[ j ].a = alphaKeys[ j ].alpha;
+            gradient.mAlphaTime[ j ] = ( uint16_t )( alphaKeys[ j ].time * 65535.f );
+        }
+
+        gradient.mColorKeysCount = numColorKeys;
+        gradient.mAlphaKeysCount = numAlphaKeys;
+
+        WriteMemory( cachedPtr, gradient );
+    }
+};
+
+class TOD_NightParameters {
+public:
+    WRAP_PLACEMENT( Gradient*, AmbientColor, Offsets::TOD_NightParameters::AmbientColor );
+};
+
+class TOD_AmbientParameters {
+public:
+    WRAP_PLACEMENT( float, Saturation, Offsets::TOD_AmbientParameters::Saturation );
+};
+
+class TOD_Sky {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( List<TOD_Sky*>*, instances, Offsets::TOD_Sky_Static::instances );
+    };
+
+    WRAP_PLACEMENT( TOD_NightParameters*, Night, Offsets::TOD_Sky::Night );
+    WRAP_PLACEMENT( TOD_AmbientParameters*, Ambient, Offsets::TOD_Sky::Ambient );
+
+    static TOD_Sky* get_Instance() {
+        List<TOD_Sky*>* instances = TOD_Sky::static_fields->instances;
+        if ( !instances )
+            return nullptr;
+
+        auto [ count, buffer ] = instances->Get();
+        if ( !buffer || !count )
+            return nullptr;
+
+        return buffer->Get( count - 1 );
+    }
 
     static inline StaticFields* static_fields;
 };

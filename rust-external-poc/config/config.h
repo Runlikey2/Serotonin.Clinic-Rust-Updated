@@ -102,6 +102,8 @@ DEFINE_FEATURE( cvarAimbot,
 	Cvar mDrawFOV = Cvar( H( "Aimbot Draw FOV" ), true );
 	CvarI mFOV = CvarI( H( "Aimbot FOV" ), 60 );
 	CvarUI mFOVColor = CvarUI( H( "Aimbot FOV Color" ), COL32( 255, 255, 255, 255 ) );
+	CvarF mSmoothing = CvarF( H( "Aimbot Smoothing" ), 0.25f );
+	CvarF mSnap = CvarF( H( "Aimbot Snap" ), 0.1f );
 );
 
 DEFINE_FEATURE( cvarRecoilModifier,
@@ -124,8 +126,9 @@ DEFINE_FEATURE( cvarWeaponModifications,
 DEFINE_FEATURE( cvarTOD,
 	Cvar mBrightNight = Cvar( H( "Bright Night" ), true );
 	CvarI mKey = CvarI( H( "Bright Night Key" ), 'K' );
-	CvarF mBrightness = CvarF( H( "Brightness" ), 5.f );
-	Cvar mBrightCaves = Cvar( H( "Bright Caves" ), true );
+	CvarF mAmbientMultiplier = CvarF( H( "Bright Night Ambient Multiplier" ), 2.f );
+	CvarF mSaturation = CvarF( H( "Bright Night Saturation" ), 0.2f );
+	CvarUI mAmbientColor = CvarUI( H( "Bright Night Ambient Color" ), COL32( 85, 50, 75, 255 ) );
 
 	bool mActive;
 	bool mDirty;
