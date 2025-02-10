@@ -550,28 +550,33 @@ void tCollect() {
 
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-1.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_2.prefab" ): {
-                        CacheEntity( EntityRegistry::RED_BARREL, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::RED_BARREL, msg->mBarrels, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/loot/loot-barrel-2.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/loot_barrel_1.prefab" ): {
-                        CacheEntity( EntityRegistry::BLUE_BARREL, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::BLUE_BARREL, msg->mBarrels, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/oil_barrel.prefab" ): {
-                        CacheEntity( EntityRegistry::OIL_BARREL, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::OIL_BARREL, msg->mBarrels, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/content/structures/excavator/prefabs/diesel_collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::DIESEL_BARREL, msg->mBarrels, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_basic.prefab" ): {
-                        CacheEntity( EntityRegistry::WOODEN_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::WOODEN_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_ammunition.prefab" ): {
-                        CacheEntity( EntityRegistry::AMMO_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::AMMO_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
@@ -580,80 +585,80 @@ void tCollect() {
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_food_2.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2_food.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/foodbox.prefab" ): {
-                        CacheEntity( EntityRegistry::FOOD_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::FOOD_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_fuel.prefab" ): {
-                        CacheEntity( EntityRegistry::FUEL_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::FUEL_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/tech_parts_1.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/tech_parts_2.prefab" ): {
-                        CacheEntity( EntityRegistry::TECH_PARTS, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::TECH_PARTS, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/vehicle_parts.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/vehicle_parts.prefab" ): {
-                        CacheEntity( EntityRegistry::VEHICLE_PARTS, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::VEHICLE_PARTS, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_normal.prefab" ): 
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_normal_2.prefab" ): {
-                        CacheEntity( EntityRegistry::CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_underwater_basic.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_underwater_advanced.prefab" ): {
-                        CacheEntity( EntityRegistry::UNDERWATER_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::UNDERWATER_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_normal_2_medical.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_medical.prefab" ): {
-                        CacheEntity( EntityRegistry::MEDICAL_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::MEDICAL_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_tools.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_tools.prefab" ): {
-                        CacheEntity( EntityRegistry::TOOL_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::TOOL_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_normal.prefab" ): {
-                        CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::MILITARY_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_elite.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/radtown/underwater_labs/crate_elite.prefab" ): {
-                        CacheEntity( EntityRegistry::ELITE_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::ELITE_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/minecart.prefab" ): {
-                        CacheEntity( EntityRegistry::MINECART, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::MINECART, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/bundled/prefabs/radtown/crate_mine.prefab" ): {
-                        CacheEntity( EntityRegistry::MINE_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::MINE_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/prefabs/npc/m2bradley/bradley_crate.prefab" ): {
-                        CacheEntity( EntityRegistry::BRADLEY_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::BRADLEY_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
                     case PREFAB( "assets/prefabs/npc/patrol helicopter/heli_crate.prefab" ): {
-                        CacheEntity( EntityRegistry::HELI_CRATE, msg->mLoot, &entityInfo );
+                        CacheEntity( EntityRegistry::HELI_CRATE, msg->mCrates, &entityInfo );
                         break;
                     }
 
@@ -704,7 +709,8 @@ void tCollect() {
 
             UpdateEntityPositions( entities->mVehicles );
             UpdateEntityPositions( entities->mAnimals );
-            UpdateEntityPositions( entities->mLoot, false );
+            UpdateEntityPositions( entities->mBarrels, false );
+            UpdateEntityPositions( entities->mCrates, false );
             UpdateEntityPositions( entities->mTraps, false );
             UpdateEntityPositions( entities->mDroppedItems );
         }

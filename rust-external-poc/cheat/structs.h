@@ -193,7 +193,8 @@ struct Entities : Message {
     ImVector<Entity> mCollectables;
     ImVector<HEntity> mVehicles;
     ImVector<HEntity> mAnimals;
-    ImVector<Entity> mLoot;
+    ImVector<Entity> mBarrels;
+    ImVector<Entity> mCrates;
     ImVector<HEntity> mTraps;
     ImVector<IEntity> mDroppedItems;
 

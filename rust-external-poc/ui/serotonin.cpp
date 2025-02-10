@@ -608,7 +608,7 @@ void Keybind( float x, float y, const char* label, int* key, bool show = false, 
 
 		else
 		{
-			DrawMenuString( x + 100.f + ( width * 0.5f ), y + 1.f, KeyNames[ *key ], 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
+			DrawMenuString( x + 100.f + ( width * 0.5f ), y, KeyNames[ *key ], 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
 		}
 	}
 }
@@ -1146,7 +1146,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Sulfur Ore", cvarSulfurOre );
 				VISUAL_OPTIONS( "Wood Pile", cvarWoodPile );
 
-				SliderInt2( xPosition + 332, yPosition + 175, &cvarStoneOre.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + 175, &cvarResourcesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 1:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Collectables" ), true );
@@ -1161,7 +1161,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Sulfur", cvarSulfur );
 				VISUAL_OPTIONS( "Wood", cvarWood );
 
-				SliderInt2( xPosition + 332, yPosition + 275, &cvarHemp.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + 275, &cvarCollectablesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Berries" ) );
@@ -1190,7 +1190,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Wolf", cvarWolf );
 				VISUAL_OPTIONS( "Shark", cvarShark );
 
-				SliderInt2( xPosition + 332, yPosition + 235, &cvarBear.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + 235, &cvarAnimalsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 4:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Deployables" ) );
@@ -1246,7 +1246,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Electrical", cvarDroppedElectrical );
 				VISUAL_OPTIONS( "Fun", cvarDroppedFun );
 
-				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarDroppedWeapon.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarDroppedItemsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}
 			break;
@@ -1267,7 +1267,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Oil Barrel", cvarOilBarrel );
 				VISUAL_OPTIONS( "Diesel Barrel", cvarDieselBarrel );
 
-				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarRedBarrel.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarBarrelsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}
 			case 1:
@@ -1289,7 +1289,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Bradley Crate", cvarBradley );
 				VISUAL_OPTIONS( "Heli Crate", cvarHeliCrate );
 
-				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarRedBarrel.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarCratesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Hackable Crate" ), true );
@@ -1328,7 +1328,7 @@ void EventBus( EventType Event ) {
 			case 1:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Scrap Helicopter" ), true );
 				VISUAL_OPTIONS2( "Enabled", cvarScrapHelicopter );
-				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarMinicopter.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarScrapHelicopter.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Patrol Helicopter" ), true );
@@ -1473,7 +1473,7 @@ void EventBus( EventType Event ) {
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "TOD" ) );
 			Toggle2( xPosition + 126, yPosition + 94, &cvarTOD.mBrightNight, S( "Bright Night" ) );
 			Keybind( xPosition + 118, yPosition + 94, S( "Bright Night Key" ), &cvarTOD.mKey, false, 50.f );
-			ColorPicker( xPosition + 276, yPosition + 94, &cvarTOD.mAmbientColor, true, S( "Ambient Color" ) );
+			ColorPicker( xPosition + 276, yPosition + 94, &cvarTOD.mAmbientColor, false, S( "Ambient Color" ) );
 			SliderFloat( xPosition + 128, yPosition + 115, cvarTOD.mAmbientMultiplier.mValue, 0.f, 3.f, S( "Ambient Multiplier" ), S( "%.2fx" ) );
 			SliderFloat( xPosition + 128, yPosition + 154, cvarTOD.mSaturation.mValue, 0.f, 0.5f, S( "Saturation" ), S( "%.2f" ) );
 

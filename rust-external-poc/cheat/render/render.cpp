@@ -93,7 +93,7 @@ const wchar_t* FormatStringW( wchar_t* format, ... ) {
 }
 
 template <typename T>
-void DrawEntities( ImVector<T>& entities, int* maximumDistance ) {
+void DrawEntities( ImVector<T>& entities, int* maximumDistance = nullptr ) {
     for ( Entity& entity : entities ) {
         if ( entity.mDestroyed )
             continue;
@@ -110,7 +110,7 @@ void DrawEntities( ImVector<T>& entities, int* maximumDistance ) {
             continue;
 
         float distance = lContext.mCameraPosition.Distance( entity.mPosition );
-        if ( distance > ( float )*maximumDistance )
+        if ( distance > ( maximumDistance ? *maximumDistance : ( int )visual->mMaximumDistance ) )
             continue;
 
         Vector2 screen;
@@ -391,12 +391,13 @@ void tRender() {
             if ( lContext.mEntities ) {
                 Entities* entities = lContext.mEntities;
 
-                DrawEntities( entities->mResources, &cvarStoneOre.mMaximumDistance );
-                DrawEntities( entities->mCollectables, &cvarHemp.mMaximumDistance );
-                DrawEntities( entities->mVehicles, &cvarRowboat.mMaximumDistance );
-                DrawEntities( entities->mAnimals, &cvarBear.mMaximumDistance );
-                DrawEntities( entities->mLoot, &cvarRedBarrel.mMaximumDistance );
-                DrawEntities( entities->mTraps, &cvarShotgunTrap.mMaximumDistance );
+                DrawEntities( entities->mResources, &cvarResourcesMaximumDistance );
+                DrawEntities( entities->mCollectables, &cvarCollectablesMaximumDistance );
+                DrawEntities( entities->mVehicles );
+                DrawEntities( entities->mAnimals, &cvarAnimalsMaximumDistance );
+                DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
+                DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
+                DrawEntities( entities->mTraps );
                 DrawDroppedItems( entities->mDroppedItems );
             }
 
