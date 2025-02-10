@@ -53,7 +53,6 @@ enum class SafeOSD_CommandId : uint8_t {
 /// </summary>
 enum class SafeOSD_RenderType : uint8_t {
 	FilledRect,
-	FilledRectCustom,
 	Rect,
 	CornerRect,
 	FilledCircle,
@@ -61,6 +60,7 @@ enum class SafeOSD_RenderType : uint8_t {
 	Line,
 	StringW,
 	StringA,
+	FilledRectCustom,
 	Max,
 };
 
