@@ -162,6 +162,39 @@ void DrawDroppedItems( ImVector<IEntity>& entities ) {
     }
 }
 
+void DrawVisual( Entity* entity, Visual* visual, const char* name, const wchar_t* context ) {
+    if ( entity->mDestroyed )
+        return;
+
+    if ( !visual->mEnabled )
+        return;
+
+    float distance = lContext.mCameraPosition.Distance( entity->mPosition );
+    if ( distance > visual->mMaximumDistance )
+        return;
+
+    Vector2 screen;
+    if ( !WorldToScreen( &entity->mPosition, &screen ) )
+        return;
+
+    float offset = 0.f;
+    DrawStringA( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, name ? name : rEntities.Get( entity->mID )->mName );
+    offset += cvarFontSize - 2.f;
+
+    if ( context ) {
+        DrawStringW( screen.x, screen.y + offset, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), context );
+        offset += cvarFontSize - 2.f;
+    }
+
+    DrawStringA( screen.x, screen.y + offset, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )distance ) );
+}
+
+void DrawHackableCrates( ImVector<HackableCrate>& entities ) {
+    for ( HackableCrate& entity : entities ) {
+        DrawVisual( &entity, &cvarHackableCrate, S( "Hackable Crate" ), entity.mHacking ? entity.mText._firstChar : ( entity.mHacked ? S( L"Hacked" ) : nullptr ) );
+    }
+}
+
 struct Bounds {
     float left, right, top, bottom;
 };
@@ -421,6 +454,7 @@ void tRender() {
                 DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
                 DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
                 DrawEntities( entities->mTraps );
+                DrawHackableCrates( entities->mHackableCrates );
                 DrawDroppedItems( entities->mDroppedItems );
             }
 

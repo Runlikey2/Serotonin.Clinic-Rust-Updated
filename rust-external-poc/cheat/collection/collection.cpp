@@ -82,6 +82,38 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     entities.emplace_back( -1, cachedTransform, position, parented, english, amount, category );
 }
 
+void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
+    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
+        return;
+
+    HackableLockedCrate* hackableCrate = ( HackableLockedCrate* )info->mEntity;
+    if ( !hackableCrate )
+        return;
+
+    bool hacked = false, hacking = false;
+    String* timerText = nullptr;
+
+    if ( info->mFlags & 256 ) {
+        hacked = true;
+    }
+
+    else if ( info->mFlags & 128 ) {
+        Text* text = hackableCrate->timerText;
+        if ( text ) {
+            timerText = text->m_Text;
+            hacking = true;
+        }
+    }
+
+    bool parented = info->mParentEntity != nullptr;
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    entities.emplace_back( -1, cachedTransform, position, parented, hacked, hacking, timerText );
+}
+
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
     Model* model = playerInfo->mModel;
     if ( !model )
@@ -359,18 +391,18 @@ void tCollect() {
                 if ( !entity )
                     continue;
 
-                auto [ cachedPtr, prefabID, parentEntity, lifestate, health ] =
-                    ReadMemory<uintptr_t, uint32_t, BaseEntity*, int, float>( 
+                auto [ cachedPtr, prefabID, parentEntity, flags, lifestate, health ] =
+                    ReadMemory<uintptr_t, uint32_t, BaseEntity*, int, int, float>( 
                         entity, { 
                             Offsets::Object::m_CachedPtr, 
                             Offsets::BaseNetworkable::prefabID, 
                             Offsets::BaseNetworkable::parentEntity, 
+                            Offsets::BaseEntity::flags,
                             Offsets::BaseCombatEntity::lifestate, 
                             Offsets::BaseCombatEntity::_health 
                         }, lContext.mCacheBuffer );
 
-                EntityInfo entityInfo = EntityInfo(
-                    entity, cachedPtr, parentEntity, lifestate, health );
+                EntityInfo entityInfo( entity, cachedPtr, parentEntity, flags, lifestate, health );
 
                 switch ( prefabID ) {
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores/stone-ore.prefab" ):
@@ -692,6 +724,12 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/prefabs/deployable/chinooklockedcrate/codelockedhackablecrate.prefab" ):
+                    case PREFAB( "assets/prefabs/deployable/chinooklockedcrate/codelockedhackablecrate_oilrig.prefab" ): {
+                        CacheHackableCrate( msg->mHackableCrates, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/prefabs/deployable/single shot trap/guntrap.deployed.prefab" ): {
                         CacheHEntity( EntityRegistry::SHOTGUN_TRAP, msg->mTraps, &entityInfo );
                         break;
@@ -741,6 +779,7 @@ void tCollect() {
             UpdateEntityPositions( entities->mAnimals );
             UpdateEntityPositions( entities->mBarrels, false );
             UpdateEntityPositions( entities->mCrates, false );
+            UpdateEntityPositions( entities->mHackableCrates );
             UpdateEntityPositions( entities->mTraps, false );
             UpdateEntityPositions( entities->mDroppedItems );
         }

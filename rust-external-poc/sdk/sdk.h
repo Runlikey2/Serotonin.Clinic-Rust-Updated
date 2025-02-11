@@ -1328,3 +1328,13 @@ public:
 
     static inline StaticFields* static_fields;
 };
+
+class Text {
+public:
+    WRAP_PLACEMENT( String*, m_Text, Offsets::Text::m_Text );
+};
+
+class HackableLockedCrate {
+public:
+    WRAP_PLACEMENT( Text*, timerText, Offsets::HackableLockedCrate::timerText );
+};

@@ -255,10 +255,7 @@ inline Visual cvarHeliCrate = WRAP_VISUAL( "Heli Crate", false, 500, COL32( 255,
 inline CvarI cvarCratesMaximumDistance = CvarI( H( "Crates Maximum Distance" ), 500 );
 
 inline Visual cvarHackableCrate = WRAP_VISUAL( "Hackable Crate", false, 500, COL32( 255, 56, 56, 255 ) );
-inline CvarI cvarHackableCrateMaximumDistance = CvarI( H( "Hackable Crate Maximum Distance" ), 500 );
-
-inline Visual cvarSupplyDrop = WRAP_VISUAL( "Hackable Crate", false, 500, COL32( 255, 56, 56, 255 ) );
-inline CvarI cvarSupplyDropMaximumDistance = CvarI( H( "Supply Drop Maximum Distance" ), 500 );
+inline Visual cvarSupplyDrop = WRAP_VISUAL( "Supply Drop", false, 500, COL32( 255, 56, 56, 255 ) );
 
 inline Visual cvarShotgunTrap = WRAP_VISUAL( "Shotgun Trap", false, 500, COL32( 26, 188, 156, 255 ) );
 inline Visual cvarFlameTurret = WRAP_VISUAL( "Flame Turret", false, 500, COL32( 46, 204, 113, 255 ) );

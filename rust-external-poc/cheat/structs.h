@@ -37,15 +37,28 @@ struct IEntity : Entity {
     };
 };
 
+struct HackableCrate : Entity {
+    bool mHacked;
+    bool mHacking;
+    String mText;
+
+    HackableCrate( int id, CachedTransform cachedTransform, Vector3 position, bool parented, bool hacked, bool hacking, String* text ) :
+        Entity( id, cachedTransform, position, parented ), mHacked( hacked ), mHacking( hacking ) {
+        if ( hacking )
+            text->Copy( &mText );
+    };
+};
+
 struct EntityInfo {
     BaseNetworkable* mEntity;
     uintptr_t mCachedPtr;
     BaseEntity* mParentEntity;
+    int mFlags;
     int mLifestate;
     float mHealth;
 
-    EntityInfo( BaseNetworkable* entity, uintptr_t cachedPtr, BaseEntity* parentEntity, int lifestate, float health ) :
-        mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mLifestate( lifestate ), mHealth( health ) {};
+    EntityInfo( BaseNetworkable* entity, uintptr_t cachedPtr, BaseEntity* parentEntity, int flags, int lifestate, float health ) :
+        mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mFlags( flags ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
 enum Bones {
@@ -196,6 +209,7 @@ struct Entities : Message {
     ImVector<HEntity> mAnimals;
     ImVector<Entity> mBarrels;
     ImVector<Entity> mCrates;
+    ImVector<HackableCrate> mHackableCrates;
     ImVector<HEntity> mTraps;
     ImVector<IEntity> mDroppedItems;
 

@@ -1301,12 +1301,12 @@ void EventBus( EventType Event ) {
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Hackable Crate" ), true );
 				VISUAL_OPTIONS2( "Enabled", cvarHackableCrate );
-				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarHackableCrateMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarHackableCrate.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 3:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Supply Drop" ), true );
 				VISUAL_OPTIONS2( "Enabled", cvarSupplyDrop );
-				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSupplyDropMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSupplyDrop.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}
 
