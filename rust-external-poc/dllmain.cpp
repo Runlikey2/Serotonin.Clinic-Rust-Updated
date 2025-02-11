@@ -22,10 +22,10 @@ struct ParentLookup {
 };
 
 ClassLookup lClasses[] = {
-    { nullptr, &BaseNetworkable::static_fields, H( "BaseNetworkable" ) },
-    { nullptr, &BasePlayer::static_fields, H( "BasePlayer" ) },
-    { nullptr, &Graphics::static_fields, H( "Graphics" ), H( "ConVar" ) },
-    { nullptr, &TOD_Sky::static_fields, H( "TOD_Sky" ) },
+    { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
+    { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
+    { nullptr, &Graphics::static_fields, H( ConVar_Graphics_Static_ClassNameShort ) },
+    { nullptr, &TOD_Sky::static_fields, H( TOD_Sky_Static_ClassNameShort ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
@@ -99,14 +99,25 @@ bool PopulateClasses() {
         }
     }
 
-    if ( lClassPopulateCount != _countof( lClasses ) )
-        return false;
+    if ( lClassPopulateCount != _countof( lClasses ) ) {
+#ifdef DEBUG
+        for ( int k = 0; k < _countof( lClasses ); k++ ) {
+            ClassLookup* lookup = &lClasses[ k ];
 
-    for ( int k = 0; k < _countof( lParentedClasses ); k++ ) {
-        ParentLookup* lookup = &lParentedClasses[ k ];
+            if ( ( lookup->mStaticFields && !*( uintptr_t* )lookup->mStaticFields ) || ( lookup->mValue && !*lookup->mValue ) ) {
+                LOG( "Failed to resolve index %d\n", k );
+            }
+        }
+#endif
+
+        return false;
+    }
+
+    for ( int l = 0; l < _countof( lParentedClasses ); l++ ) {
+        ParentLookup* lookup = &lParentedClasses[ l ];
         Il2CppClass* klass = *lookup->mStart;
 
-        for ( int l = 0; l < lookup->mCount; l++ ) {
+        for ( int m = 0; m < lookup->mCount; m++ ) {
             if ( !klass ) {
                 break;
             }

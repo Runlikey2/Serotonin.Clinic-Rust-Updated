@@ -634,7 +634,8 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = values[ i ];
+                values[ i ] = ( ( ( ( values[ i ] ^ 0x4C69CEAF ) + 1555675504 ) << 19 ) |
+                    ( ( ( values[ i ] ^ 0x4C69CEAFu ) + 1555675504 ) >> 13 ) ) - 696500984;
             }
 
             return value;
@@ -650,7 +651,7 @@ public:
     template <typename T>
     class HiddenValue {
     private:
-        uint8_t _[ 0x10 ];
+        uint8_t _[ 0x18 ];
     public:
         T Get() {
             return ( T )il2cpp_gchandle_get_target( gchandle.Get() );
@@ -702,7 +703,7 @@ struct TransformSnapshot {
 template <typename T>
 class Interpolator {
 private:
-    static inline uint8_t mCacheBuffer[ 0x1000 ];
+    static inline uint8_t mCacheBuffer[ 0x4000 ];
 
 public:
     struct Segment {
@@ -960,9 +961,11 @@ public:
             uint32_t* values = ( uint32_t* )&value;
 
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
+            constexpr std::array<uint32_t, 2> keys = std::is_same_v<float, T> ? std::array<uint32_t, 2>{ 239005697, 0x5497D813 } : std::array<uint32_t, 2>{ 239005709, 0x5497D81F };
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = values[ i ];;
+                uint32_t a = ( ( ( values[ i ] - keys[ 0 ] ) << 26 ) | ( ( unsigned int )( values[ i ] - keys[ 0 ] ) >> 6 ) ) ^ keys[ 1 ];
+                values[ i ] = ( a << 18 ) | ( a >> 14 );
             }
 
             return value;
@@ -978,7 +981,7 @@ public:
     template <typename T>
     class HiddenValue {
     private:
-        uint8_t _[ 0x10 ];
+        uint8_t _[ 0x18 ];
     public:
         T Get( bool remote = false ) {
             if ( remote ) {
@@ -1217,7 +1220,7 @@ public:
 			constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
 			for ( uint32_t i = 0; i < iterations; i++ ) {
-				values[ i ] = values[ i ];
+                values[ i ] = ( ( ( values[ i ] ^ 0xDF71996D ) << 24 ) | ( ( values[ i ] ^ 0xDF71996D ) >> 8 ) ) + 1579618500;
 			}
 
 			_value = value;
