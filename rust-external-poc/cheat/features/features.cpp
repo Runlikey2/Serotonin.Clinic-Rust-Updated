@@ -162,6 +162,17 @@ void ftFOV() {
     }
 }
 
+void ftFastLoot() {
+    if ( cvarFastLoot )
+        return;
+
+    Dictionary<uint64_t, float>* containerLootStartTimes = ItemIcon::static_fields->containerLootStartTimes;
+    if ( !containerLootStartTimes )
+        return;
+
+    containerLootStartTimes->SetValues( FLT_MIN );
+}
+
 void ftSlow() {
     ftRecoilModifier();
     ftSpreadModifier();
@@ -174,5 +185,6 @@ void ftFast() {
     if ( tFastTimer.HasElapsed( 30 ) ) {
         ftTOD();
         ftFOV();
+        ftFastLoot();
     }
 }

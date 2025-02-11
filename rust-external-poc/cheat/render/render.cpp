@@ -195,6 +195,12 @@ void DrawHackableCrates( ImVector<HackableCrate>& entities ) {
     }
 }
 
+void DrawToolCupboards( ImVector<ToolCupboard>& entities ) {
+    for ( ToolCupboard& entity : entities ) {
+        DrawVisual( &entity, &cvarToolCupboard, S( "Tool Cupboard" ), FormatStringW( S( L"%02i:%02i:%02i" ), entity.mDays, entity.mHours, entity.mMinutes ) );
+    }
+}
+
 struct Bounds {
     float left, right, top, bottom;
 };
@@ -457,6 +463,7 @@ void tRender() {
                 DrawHackableCrates( entities->mHackableCrates );
                 DrawEntities( entities->mSupplyDrops );
                 DrawDroppedItems( entities->mDroppedItems );
+                DrawToolCupboards( entities->mToolCupboards );
             }
 
             lContext.mTarget = nullptr;

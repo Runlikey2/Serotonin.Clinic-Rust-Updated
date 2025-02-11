@@ -1223,11 +1223,9 @@ void EventBus( EventType Event ) {
 				SliderInt2( xPosition + 332, yPosition + 275, &DeployablesMaxDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );*/
 				break;
 			case 5:
-				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Tool Cupboard" ) );
-				/*Toggle2( xPosition + 330, yPosition + 94, &ToolCupboardESP, S( "Enabled" ) );
-				ToolCupboardColorPicker.DoColorPicker( xPosition + 480, yPosition + 94, &ToolCupboardColor, S( "Tool Cupboard Color" ) );
-				Toggle2( xPosition + 330, yPosition + 114, &ToolCupboardShowUpkeepTime, S( "Upkeep Time" ) );
-				SliderInt2( xPosition + 332, yPosition + 135, &ToolCupboardMaxDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );*/
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Tool Cupboard" ), true );
+				VISUAL_OPTIONS2( "Tool Cupboard", cvarToolCupboard );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarToolCupboard.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 6:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Backpack" ) );

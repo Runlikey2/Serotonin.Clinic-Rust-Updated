@@ -49,6 +49,15 @@ struct HackableCrate : Entity {
     };
 };
 
+struct ToolCupboard : Entity {
+    int mDays;
+    int mHours;
+    int mMinutes;
+
+    ToolCupboard( int id, CachedTransform cachedTransform, Vector3 position, bool parented, int days, int hours, int minutes ) :
+        Entity( id, cachedTransform, position, parented ), mDays( days ), mHours( hours ), mMinutes( minutes ) {};
+};
+
 struct EntityInfo {
     BaseNetworkable* mEntity;
     uintptr_t mCachedPtr;
@@ -210,6 +219,7 @@ struct Entities : Message {
     ImVector<Entity> mBarrels;
     ImVector<Entity> mCrates;
     ImVector<HackableCrate> mHackableCrates;
+    ImVector<ToolCupboard> mToolCupboards;
     ImVector<Entity> mSupplyDrops;
     ImVector<HEntity> mTraps;
     ImVector<IEntity> mDroppedItems;

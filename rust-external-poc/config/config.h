@@ -161,6 +161,15 @@ DEFINE_FEATURE( cvarZoom,
 	bool mDirty;
 );
 
+inline Cvar cvarFastLoot = Cvar( H( "Fast Loot" ), true );
+
+DEFINE_FEATURE( cvarBattleMode,
+	Cvar mEnabled = Cvar( H( "Battle Mode" ), false );
+	CvarI mKey = CvarI( H( "Battle Mode Key" ), 'B' );
+	
+	bool mActive;
+);
+
 inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersDrawWounded = Cvar( H( "Players Draw Wounded" ), true );
 inline CvarUI cvarPlayersWoundedColor = CvarUI( H( "Players Wounded Color" ), COL32( 255, 0, 0, 255 ) );
@@ -179,7 +188,7 @@ inline CvarUI cvarPlayersInventoryFlagsColor = CvarUI( H( "Players Inventory Fla
 inline Cvar cvarPlayersTeamID = Cvar( H( "Players Team ID" ), true );
 inline CvarUI cvarPlayersTeamIDColor = CvarUI( H( "Players Team ID Color" ), COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersDrawFriends = Cvar( H( "Players Draw Friends" ), true );
-inline CvarI cvarPlayersAddFriendKey = CvarI( H( "Players Add Friend Key" ), VK_MBUTTON );
+inline CvarI cvarPlayersAddFriendKey = CvarI( H( "Players Add Friend Key" ), VK_F5 );
 inline CvarUI cvarPlayersFriendColor = CvarUI( H( "Players Friend Color" ), COL32( 100, 255, 100, 255 ) );
 
 inline PlayerVisuals cvarScientists = WRAP_PLAYER_VISUALS( "Scientists", COL32( 125, 195, 255, 255 ) );
@@ -230,6 +239,8 @@ inline Visual cvarStag = WRAP_VISUAL( "Stag", false, 500, COL32( 142, 68, 173, 2
 inline Visual cvarWolf = WRAP_VISUAL( "Wolf", false, 500, COL32( 155, 89, 182, 255 ) );
 inline Visual cvarShark = WRAP_VISUAL( "Shark", false, 500, COL32( 255, 255, 255, 255 ) );
 inline CvarI cvarAnimalsMaximumDistance = CvarI( H( "Animals Maximum Distance" ), 500 );
+
+inline Visual cvarToolCupboard = WRAP_VISUAL( "Tool Cupboard", false, 500, COL32( 255, 255, 255, 255 ) );
 
 inline Visual cvarRedBarrel = WRAP_VISUAL( "Red Barrel", false, 500, COL32( 26, 188, 156, 255 ) );
 inline Visual cvarBlueBarrel = WRAP_VISUAL( "Blue Barrel", false, 500, COL32( 46, 204, 113, 255 ) );

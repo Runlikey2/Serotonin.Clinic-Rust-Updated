@@ -114,6 +114,29 @@ void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
     entities.emplace_back( -1, cachedTransform, position, parented, hacked, hacking, timerText );
 }
 
+void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
+    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
+        return;
+
+    BuildingPrivlidge* buildingPrivlidge = ( BuildingPrivlidge* )info->mEntity;
+    if ( !buildingPrivlidge )
+        return;
+
+    bool parented = info->mParentEntity != nullptr;
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    int cachedProtectedMinutes = ( int )buildingPrivlidge->cachedProtectedMinutes;
+    int days = cachedProtectedMinutes / 1440;
+    cachedProtectedMinutes %= 1440;
+    int hours = cachedProtectedMinutes / 60;
+    int minutes = cachedProtectedMinutes % 60;
+
+    entities.emplace_back( -1, cachedTransform, position, parented, days, hours, minutes );
+}
+
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
     Model* model = playerInfo->mModel;
     if ( !model )
@@ -607,6 +630,12 @@ void tCollect() {
 
                     case PREFAB( "assets/rust.ai/agents/wolf/wolf2.prefab" ): {
                         CacheHEntity( EntityRegistry::WOLF, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/tool cupboard/cupboard.tool.deployed.prefab" ):
+                    case PREFAB( "assets/prefabs/deployable/tool cupboard/shockbyte/cupboard.tool.shockbyte.deployed.prefab" ): {
+                        CacheToolCupboard( msg->mToolCupboards, &entityInfo );
                         break;
                     }
 

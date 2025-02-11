@@ -164,6 +164,10 @@ public:
     T Get( int index ) {
         return ReadMemory<T>( _this + offsetof( Array<T>, _buffer ) + ( index * sizeof( T ) ) );
     }
+
+    void Set( T value, int index ) {
+        return WriteMemory<T>( _this + offsetof( Array<T>, _buffer ) + ( index * sizeof( T ) ), value );
+    }
 };
 
 template <typename T>
@@ -184,7 +188,31 @@ public:
 template <typename Key, typename Value>
 class Dictionary {
 public:
+    struct Entry {
+        int hashCode;
+        int next;
+        Key key;
+        Value value;
+    };
 
+    std::tuple<int, Array<Entry>*> Get() {
+        uint8_t buffer[ 128 ] {};
+        return ReadMemory<int, Array<Entry>*>( _this, { 0x20, 0x18 }, buffer );
+    }
+
+    void SetValues( Value value ) {
+        auto [ count, buffer ] = this->Get();
+        if ( !buffer || ( count == 0 || count > 65536 ) )
+            return;
+
+        for ( int i = 0; i < count; i++ ) {
+            WriteMemory<Value>(
+                ( uintptr_t )buffer + offsetof( Array<Entry>, _buffer ) + ( i * sizeof( Entry ) ) + offsetof( Entry, value ), value );
+        }
+    }
+
+    WRAP_PLACEMENT( Array<Entry>*, _entries, 0x18 );
+    WRAP_PLACEMENT( int, _count, 0x20 );
 };
 
 template <typename T>
@@ -1337,4 +1365,20 @@ public:
 class HackableLockedCrate {
 public:
     WRAP_PLACEMENT( Text*, timerText, Offsets::HackableLockedCrate::timerText );
+};
+
+class ItemIcon {
+public:
+    class StaticFields {
+    public:
+        typedef Dictionary<uint64_t, float>* Type;
+        WRAP_PLACEMENT( Type, containerLootStartTimes, Offsets::ItemIcon_Static::containerLootStartTimes );
+    };
+
+    static inline StaticFields* static_fields;
+};
+
+class BuildingPrivlidge {
+public:
+    WRAP_PLACEMENT( float, cachedProtectedMinutes, Offsets::BuildingPrivlidge::cachedProtectedMinutes );
 };

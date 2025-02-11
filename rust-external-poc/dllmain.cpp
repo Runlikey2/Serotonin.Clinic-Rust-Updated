@@ -26,6 +26,7 @@ ClassLookup lClasses[] = {
     { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
     { nullptr, &Graphics::static_fields, H( ConVar_Graphics_Static_ClassNameShort ) },
     { nullptr, &TOD_Sky::static_fields, H( TOD_Sky_Static_ClassNameShort ) },
+    { nullptr, &ItemIcon::static_fields, H( ItemIcon_Static_ClassNameShort ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
