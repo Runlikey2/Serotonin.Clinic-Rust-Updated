@@ -452,6 +452,36 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/berry-black/berry-black-collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::BLACK_BERRY, msg->mBerries, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/berry-blue/berry-blue-collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::BLUE_BERRY, msg->mBerries, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/berry-green/berry-green-collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::GREEN_BERRY, msg->mBerries, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/berry-red/berry-red-collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::RED_BERRY, msg->mBerries, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/berry-white/berry-white-collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::WHITE_BERRY, msg->mBerries, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/autospawn/collectable/berry-yellow/berry-yellow-collectable.prefab" ): {
+                        CacheEntity( EntityRegistry::YELLOW_BERRY, msg->mBerries, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/content/vehicles/boats/rowboat/rowboat.prefab" ): {
                         CacheHEntity( EntityRegistry::ROWBOAT, msg->mVehicles, &entityInfo );
                         break;

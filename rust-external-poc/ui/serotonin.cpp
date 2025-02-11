@@ -1009,7 +1009,7 @@ void EventBus( EventType Event ) {
 			SliderFloat( xPosition + 128.f, yPosition + 270.f, cvarAimbot.mSnap.mValue, 0.f, 5.f, S( "Snap" ), S( "%.2f" ) );
 			//TargetBonesComboBox.DoMultiSelectComboBox( xPosition + 116.f, yPosition + 290.f, S( "Target Bones" ) );
 
-			MultiCombo( xPosition + 116.f, yPosition + 310.f, S( "Targetting" ), 0, {
+			MultiCombo( xPosition + 116.f, yPosition + 310.f, S( "Target Bones" ), 0, {
 				{ S("Lock Target"), &cvarAimbot.mEnabled },
 			});
 
@@ -1146,7 +1146,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Sulfur Ore", cvarSulfurOre );
 				VISUAL_OPTIONS( "Wood Pile", cvarWoodPile );
 
-				SliderInt2( xPosition + 332, yPosition + 175, &cvarResourcesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarResourcesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 1:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Collectables" ), true );
@@ -1161,23 +1161,19 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Sulfur", cvarSulfur );
 				VISUAL_OPTIONS( "Wood", cvarWood );
 
-				SliderInt2( xPosition + 332, yPosition + 275, &cvarCollectablesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarCollectablesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 2:
-				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Berries" ) );
-				/*Toggle2( xPosition + 330, yPosition + 94, &BlackBerryESP, S( "Black Berry" ) );
-				BlackBerryColorPicker.DoColorPicker( xPosition + 480, yPosition + 94, &BlackBerryColor, S( "Black Berry Color" ) );
-				Toggle2( xPosition + 330, yPosition + 114, &BlueBerryESP, S( "Blue Berry" ) );
-				BlueBerryColorPicker.DoColorPicker( xPosition + 480, yPosition + 114, &BlueBerryColor, S( "Blue Berry Color" ) );
-				Toggle2( xPosition + 330, yPosition + 134, &GreenBerryESP, S( "Green Berry" ) );
-				GreenBerryColorPicker.DoColorPicker( xPosition + 480, yPosition + 134, &GreenBerryColor, S( "Green Berry Color" ) );
-				Toggle2( xPosition + 330, yPosition + 154, &RedBerryESP, S( "Red Berry" ) );
-				RedBerryColorPicker.DoColorPicker( xPosition + 480, yPosition + 154, &RedBerryColor, S( "Red Berry Color" ) );
-				Toggle2( xPosition + 330, yPosition + 174, &WhiteBerryESP, S( "White Berry" ) );
-				WhiteBerryColorPicker.DoColorPicker( xPosition + 480, yPosition + 174, &WhiteBerryColor, S( "White Berry Color" ) );
-				Toggle2( xPosition + 330, yPosition + 194, &YellowBerryESP, S( "Yellow Berry" ) );
-				YellowBerryColorPicker.DoColorPicker( xPosition + 480, yPosition + 194, &YellowBerryColor, S( "Yellow Berry Color" ) );
-				SliderInt2( xPosition + 332, yPosition + 214, &BerryMaxDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );*/
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Berries" ), true );
+
+				VISUAL_OPTIONS( "Black Berry", cvarBlackBerry );
+				VISUAL_OPTIONS( "Blue Berry", cvarBlueBerry );
+				VISUAL_OPTIONS( "Green Berry", cvarGreenBerry );
+				VISUAL_OPTIONS( "Red Berry", cvarRedBerry );
+				VISUAL_OPTIONS( "White Berry", cvarWhiteBerry );
+				VISUAL_OPTIONS( "Yellow Berry", cvarYellowBerry );
+
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarBerriesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 3:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Animals" ), true );
@@ -1190,7 +1186,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Wolf", cvarWolf );
 				VISUAL_OPTIONS( "Shark", cvarShark );
 
-				SliderInt2( xPosition + 332, yPosition + 235, &cvarAnimalsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarAnimalsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 4:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Deployables" ) );
@@ -1450,7 +1446,7 @@ void EventBus( EventType Event ) {
 
 			Groupbox( xPosition + 320, yPosition + 55, 190, 102, S( "FOV Modifier" ) );
 			Toggle2( xPosition + 330, yPosition + 94, &cvarFOVModifier.mEnabled, S( "Enabled" ) );
-			SliderFloat( xPosition + 332, yPosition + 115, cvarFOVModifier.mFOV.mValue, 0.f, 120.f, S( "Field Of View" ), S( "%.0f" ) );
+			SliderFloat( xPosition + 332, yPosition + 115, cvarFOVModifier.mFOV.mValue, 60.f, 180.f, S( "Field Of View" ), S( "%.0f" ) );
 
 			Groupbox( xPosition + 320, yPosition + 171, 190, 102, S( "Zoom" ) );
 			Toggle2( xPosition + 330, yPosition + 210, &cvarZoom.mEnabled, S( "Enabled" ) );

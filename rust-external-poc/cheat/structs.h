@@ -191,6 +191,7 @@ struct Message {
 struct Entities : Message {
     ImVector<Entity> mResources;
     ImVector<Entity> mCollectables;
+    ImVector<Entity> mBerries;
     ImVector<HEntity> mVehicles;
     ImVector<HEntity> mAnimals;
     ImVector<Entity> mBarrels;

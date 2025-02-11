@@ -39,6 +39,13 @@ public:
 	static inline int SULFUR;
 	static inline int WOOD;
 
+	static inline int BLACK_BERRY;
+	static inline int BLUE_BERRY;
+	static inline int GREEN_BERRY;
+	static inline int RED_BERRY;
+	static inline int WHITE_BERRY;
+	static inline int YELLOW_BERRY;
+
 	static inline int ROWBOAT;
 	static inline int RHIB;
 	static inline int MINICOPTER;
@@ -116,6 +123,13 @@ public:
 		METAL = Register( S( "Metal" ), &cvarMetal );
 		SULFUR = Register( S( "Sulfur" ), &cvarSulfur );
 		WOOD = Register( S( "Wood" ), &cvarWood );
+
+		BLACK_BERRY = Register( S( "Black Berry" ), &cvarBlackBerry );
+		BLUE_BERRY = Register( S( "Blue Berry" ), &cvarBlueBerry );
+		GREEN_BERRY = Register( S( "Green Berry" ), &cvarGreenBerry );
+		RED_BERRY = Register( S( "Red Berry" ), &cvarRedBerry );
+		WHITE_BERRY = Register( S( "White Berry" ), &cvarWhiteBerry );
+		YELLOW_BERRY = Register( S( "Yellow Berry" ), &cvarYellowBerry );
 
 		ROWBOAT = Register( S( "Rowboat" ), &cvarRowboat );
 		RHIB = Register( S( "Rhib" ), &cvarRhib );

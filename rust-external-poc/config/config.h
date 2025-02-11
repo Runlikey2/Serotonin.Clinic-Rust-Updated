@@ -189,6 +189,14 @@ inline Visual cvarSulfur = WRAP_VISUAL( "Sulfur", false, 500, COL32( 241, 196, 1
 inline Visual cvarWood = WRAP_VISUAL( "Wood", false, 500, COL32( 192, 57, 43, 255 ) );
 inline CvarI cvarCollectablesMaximumDistance = CvarI( H( "Collectables Maximum Distance" ), 500 );
 
+inline Visual cvarBlackBerry = WRAP_VISUAL( "Black Berry", false, 500, COL32( 106, 176, 76, 255 ) );
+inline Visual cvarBlueBerry = WRAP_VISUAL( "Blue Berry", false, 500, COL32( 205, 97, 51, 255 ) );
+inline Visual cvarGreenBerry = WRAP_VISUAL( "Green Berry", false, 500, COL32( 255, 121, 63, 255 ) );
+inline Visual cvarRedBerry = WRAP_VISUAL( "Red Berry", false, 500, COL32( 255, 218, 121, 255 ) );
+inline Visual cvarWhiteBerry = WRAP_VISUAL( "White Berry", false, 500, COL32( 204, 142, 53, 255 ) );
+inline Visual cvarYellowBerry = WRAP_VISUAL( "Yellow Berry", false, 500, COL32( 189, 195, 199, 255 ) );
+inline CvarI cvarBerriesMaximumDistance = CvarI( H( "Berries Maximum Distance" ), 500 );
+
 inline Visual cvarRowboat = WRAP_VISUAL( "Rowboat", false, 500, COL32( 252, 66, 123, 255 ) );
 inline Visual cvarRhib = WRAP_VISUAL( "Rhib", false, 500, COL32( 50, 255, 126, 255 ) );
 inline Visual cvarMinicopter = WRAP_VISUAL( "Minicopter", false, 500, COL32( 255, 77, 77, 255 ) );
