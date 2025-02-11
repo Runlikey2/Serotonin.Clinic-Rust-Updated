@@ -50,6 +50,10 @@ bool WorldToScreen( Vector3* world ) {
     return true;
 }
 
+Vector2 GetCenter() {
+    return lContext.mCenter;
+}
+
 bool ShouldDraw() {
     Camera* mainCamera = MainCamera::static_fields->mainCamera;
     if ( !mainCamera )
@@ -328,6 +332,32 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
     }
 }
 
+void Aimbot( double deltaTime ) {
+    if ( !lContext.mTarget )
+        return;
+
+    if ( lContext.mTargetDistance > cvarAimbot.mFOV )
+        return;
+
+    if ( !input::GetKey( cvarAimbot.mKey ) )
+        return;
+
+    if ( lContext.mTarget->mID == EntityRegistry::PLAYER ) {
+        if ( !cvarAimbot.mTargetPlayers )
+            return;
+
+        if ( lContext.mFriends.contains( lContext.mTarget->mUserID ) )
+            return;
+    }
+
+    else {
+        if ( !cvarAimbot.mTargetScientists )
+            return;
+    }
+
+    ftAimbot( lContext.mTarget, lContext.mCameraPosition, deltaTime );
+}
+
 void tRender() {
     uRunning[ 2 ] = true;
     utility::Timer<TimeUnit::seconds> tTimer;
@@ -377,15 +407,7 @@ void tRender() {
 
         if ( ShouldDraw() ) {
             if ( cvarAimbot.mEnabled ) {
-                double deltaTime = tTimer.GetDeltaTime();
-
-                if ( lContext.mTarget && lContext.mTargetDistance < cvarAimbot.mFOV ) {
-                    if ( input::GetKey( cvarAimbot.mKey ) ) {
-                        if ( !lContext.mFriends.contains( lContext.mTarget->mUserID ) ) {
-                            ftAimbot( lContext.mTarget, lContext.mCameraPosition, deltaTime );
-                        }
-                    }
-                }
+                Aimbot( tTimer.GetDeltaTime() );
             }
 
             if ( lContext.mEntities ) {

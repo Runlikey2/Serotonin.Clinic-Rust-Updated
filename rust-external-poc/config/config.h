@@ -101,10 +101,22 @@ DEFINE_FEATURE( cvarAimbot,
 	CvarI mKey = CvarI( H( "Aimbot Key" ), 5 );
 	Cvar mDrawFOV = Cvar( H( "Aimbot Draw FOV" ), true );
 	CvarI mFOV = CvarI( H( "Aimbot FOV" ), 60 );
-	CvarUI mFOVColor = CvarUI( H( "Aimbot FOV Color" ), COL32( 255, 255, 255, 255 ) );
+	CvarUI mFOVColor = CvarUI( H( "Aimbot FOV Color" ), COL32( 255, 255, 255, 128 ) );
 	CvarF mSmoothing = CvarF( H( "Aimbot Smoothing" ), 0.25f );
 	CvarF mSnap = CvarF( H( "Aimbot Snap" ), 0.1f );
+	Cvar mTargetHead = Cvar( H( "Aimbot Target Head" ), true );
+	Cvar mTargetNeck = Cvar( H( "Aimbot Target Neck" ), true );
+	Cvar mTargetUpperSpine = Cvar( H( "Aimbot Target Upper Spine" ), true );
+	Cvar mTargetLowerSpine = Cvar( H( "Aimbot Target Lower Spine" ), true );
+	Cvar mTargetLegs = Cvar( H( "Aimbot Target Legs" ), true );
+	Cvar mTargetLine = Cvar( H( "Aimbot Target Line" ), true );
+	CvarUI mTargetLineColor = CvarUI( H( "Aimbot Target Line Color" ), COL32( 255, 255, 255, 128 ) );
+	Cvar mTargetPlayers = Cvar( H( "Aimbot Target Players" ), true );
+	Cvar mTargetScientists = Cvar( H( "Aimbot Target Scientists" ), true );
 );
+
+inline bool* uAimBones[] = { &cvarAimbot.mTargetHead, &cvarAimbot.mTargetNeck, 
+	&cvarAimbot.mTargetUpperSpine, &cvarAimbot.mTargetLowerSpine, &cvarAimbot.mTargetLegs };
 
 DEFINE_FEATURE( cvarRecoilModifier,
 	Cvar mEnabled = Cvar( H( "Recoil Modifier Enabled" ), true );
@@ -153,7 +165,7 @@ inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 2
 inline Cvar cvarPlayersDrawWounded = Cvar( H( "Players Draw Wounded" ), true );
 inline CvarUI cvarPlayersWoundedColor = CvarUI( H( "Players Wounded Color" ), COL32( 255, 0, 0, 255 ) );
 inline CvarI cvarPlayersWoundedMaximumDistance = CvarI( H( "Players Wounded Maximum Distance" ), 60 );
-inline Cvar cvarPlayersDrawSleepers = Cvar( H( "Players Draw Sleepers" ), true );
+inline Cvar cvarPlayersDrawSleepers = Cvar( H( "Players Draw Sleepers" ), false );
 inline CvarUI cvarPlayersSleepersColor = CvarUI( H( "Players Sleepers Color" ), COL32( 255, 255, 255, 255 ) );
 inline CvarI cvarPlayersSleepersMaximumDistance = CvarI( H( "Players Sleepers Maximum Distance" ), 30 );
 inline Cvar cvarPlayersDrawCorpses = Cvar( H( "Players Draw Corpses" ) );
@@ -273,7 +285,7 @@ inline Visual cvarDroppedFun = WRAP_VISUAL( "Dropped Fun", false, 500, COL32( 14
 inline CvarI cvarDroppedItemsMaximumDistance = CvarI( H( "Dropped Items Maximum Distance" ), 500 );
 
 inline Cvar cvarBrightMenu = Cvar( H( "Bright Menu" ), false );
-inline CvarI cvarMenuKey = CvarI( H( "Menu Key" ), VK_END );
+inline CvarI cvarMenuKey = CvarI( H( "Menu Key" ), VK_INSERT );
 inline CvarI cvarPanicKey = CvarI( H( "Panic Key" ), VK_F11 );
 inline CvarI cvarFontSize = CvarI( H( "Font Size" ), 14 );
 

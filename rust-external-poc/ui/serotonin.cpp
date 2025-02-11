@@ -1010,7 +1010,11 @@ void EventBus( EventType Event ) {
 			//TargetBonesComboBox.DoMultiSelectComboBox( xPosition + 116.f, yPosition + 290.f, S( "Target Bones" ) );
 
 			MultiCombo( xPosition + 116.f, yPosition + 310.f, S( "Target Bones" ), 0, {
-				{ S("Lock Target"), &cvarAimbot.mEnabled },
+				{ S( "Head" ), &cvarAimbot.mTargetHead },
+				{ S( "Neck" ), &cvarAimbot.mTargetNeck },
+				{ S( "Upper Spine" ), &cvarAimbot.mTargetUpperSpine },
+				{ S( "Lower Spine" ), &cvarAimbot.mTargetLowerSpine },
+				{ S( "Legs" ), &cvarAimbot.mTargetLegs }
 			});
 
 			Combo( xPosition + 116.f, yPosition + 114.f, S( "Aimbot Type" ), 0, &cvarAimbot.mType, { S( "Normal" ), S( "Silent" ) } );
@@ -1032,8 +1036,15 @@ void EventBus( EventType Event ) {
 			break;
 		case Combat2:
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "Other" ) );
+			Toggle2( xPosition + 126.f, yPosition + 94, &cvarAimbot.mTargetLine, S( "Target Line" ) );
+			ColorPicker( xPosition + 276, yPosition + 94, &cvarAimbot.mTargetLineColor, true, S( "Target Line Color" ) );
 
 			Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Settings" ) );
+			MultiCombo( xPosition + 320, yPosition + 94, S( "Targets" ), 0, {
+				{ S( "Players" ), &cvarAimbot.mTargetPlayers },
+				{ S( "Scientists" ), &cvarAimbot.mTargetScientists }
+			} );
+
 			////Toggle2(xPosition + 330, yPosition + 94, &AimTargetVisibleOnly, S("Target Visible Only"));
 			//Toggle2( xPosition + 330, yPosition + 94, &AimTargetWounded, S( "Target Wounded" ) );
 			//Toggle2( xPosition + 330, yPosition + 114, &AimTargetScientists, S( "Target Scientists" ) );
