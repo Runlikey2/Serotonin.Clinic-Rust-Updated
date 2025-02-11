@@ -1131,6 +1131,8 @@ public:
 
 class FlintStrikeWeapon : BaseProjectile {
 public:
+    WRAP_PLACEMENT( RecoilProperties*, strikeRecoil, Offsets::FlintStrikeWeapon::strikeRecoil );
+    WRAP_PLACEMENT( bool, _didSparkThisFrame, Offsets::FlintStrikeWeapon::_didSparkThisFrame );
 
     static inline Il2CppClass* klass;
 };

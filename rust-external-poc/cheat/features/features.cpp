@@ -68,6 +68,26 @@ void ftSpreadModifier() {
     }
 }
 
+void ftWeaponModifications() {
+    BaseProjectile* baseProjectile = uLocalPlayer.mBaseProjectile;
+    if ( !baseProjectile )
+        return;
+
+    if ( cvarWeaponModifications.mRemoveSway ) {
+        baseProjectile->aimSway = 0.f;
+    }
+
+    if ( cvarWeaponModifications.mForceAutomatic ) {
+        baseProjectile->automatic = true;
+    }
+
+    if ( cvarWeaponModifications.mInstantEoka ) {
+        if ( uLocalPlayer.mBaseProjectileClass == FlintStrikeWeapon::klass ) {
+            ( ( FlintStrikeWeapon* )baseProjectile )->_didSparkThisFrame = true;
+        }
+    }
+}
+
 void ftTOD() {
     if ( cvarTOD.mBrightNight && input::GetKeyDown( cvarTOD.mKey ) ) {
         cvarTOD.mActive = !cvarTOD.mActive;
@@ -145,6 +165,7 @@ void ftFOV() {
 void ftSlow() {
     ftRecoilModifier();
     ftSpreadModifier();
+    ftWeaponModifications();
 }
 
 void ftFast() {
