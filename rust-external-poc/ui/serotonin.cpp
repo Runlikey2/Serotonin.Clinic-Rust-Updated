@@ -966,8 +966,8 @@ void LoadConfig() {
 	yOffset += 20.f;
 
 #define VISUAL_OPTIONS2( Name, Visual ) { \
-	Toggle2( xStart + 10.f, yStart + 39.f + yOffset, &Visual.mEnabled, S( Name ) ); \
-	char buffer[ 64 ]; crt::snprintf( buffer, 64, S( "%s Color" ), lGroupboxName ); \
+	Toggle2( xStart + 10.f, yStart + 39.f + yOffset, &Visual.mEnabled, S( "Enabled" ) ); \
+	char buffer[ 64 ]; crt::snprintf( buffer, 64, S( "%s Color" ), Name ); \
 	ColorPicker( xStart + 160.f, yStart + 39.f + yOffset, &Visual.mColor, false, buffer ); \
 	yOffset += 20.f; }
 
@@ -1300,12 +1300,12 @@ void EventBus( EventType Event ) {
 				break;
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Hackable Crate" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarHackableCrate );
+				VISUAL_OPTIONS2( "Hackable Crate", cvarHackableCrate );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarHackableCrate.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 3:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Supply Drop" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarSupplyDrop );
+				VISUAL_OPTIONS2( "Supply Drop", cvarSupplyDrop );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSupplyDrop.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}
@@ -1329,47 +1329,47 @@ void EventBus( EventType Event ) {
 			{
 			case 0:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Minicopter" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarMinicopter );
+				VISUAL_OPTIONS2( "Minicopter", cvarMinicopter );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarMinicopter.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 1:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Scrap Helicopter" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarScrapHelicopter );
+				VISUAL_OPTIONS2( "Scrap Helicopter", cvarScrapHelicopter );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarScrapHelicopter.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Patrol Helicopter" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarPatrolHelicopter );
+				VISUAL_OPTIONS2( "Patrol Helicopter", cvarPatrolHelicopter );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarPatrolHelicopter.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 3:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Bradley" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarBradley );
+				VISUAL_OPTIONS2( "Bradley", cvarBradley );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarBradley.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 4:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Rowboat" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarRowboat );
+				VISUAL_OPTIONS2( "Rowboat", cvarRowboat );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarRowboat.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 5:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Tugboat" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarTugboat );
+				VISUAL_OPTIONS2( "Tugboat", cvarTugboat );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarTugboat.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 6:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Rhib" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarRhib );
+				VISUAL_OPTIONS2( "Rhib", cvarRhib );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarRhib.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 7:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Submarine" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarSubmarine );
+				VISUAL_OPTIONS2( "Submarine", cvarSubmarine );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSubmarine.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 8:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Hot Air Balloon" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarHotAirBalloon );
+				VISUAL_OPTIONS2( "Hot Air Balloon", cvarHotAirBalloon );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarHotAirBalloon.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 9:
@@ -1391,32 +1391,32 @@ void EventBus( EventType Event ) {
 			{
 			case 0:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Shotgun Trap" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarShotgunTrap );
+				VISUAL_OPTIONS2( "Shotgun Trap", cvarShotgunTrap );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarShotgunTrap.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 1:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Flame Turret" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarFlameTurret );
+				VISUAL_OPTIONS2( "Flame Turret", cvarFlameTurret );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarFlameTurret.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Auto Turret" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarAutoTurret );
+				VISUAL_OPTIONS2( "Auto Turret", cvarAutoTurret );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarAutoTurret.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 3:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "SAM Site" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarSAMSite );
+				VISUAL_OPTIONS2( "SAM Site", cvarSAMSite );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSAMSite.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 4:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Land Mine" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarLandMine );
+				VISUAL_OPTIONS2( "Land Mine", cvarLandMine );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarLandMine.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 5:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Bear Trap" ), true );
-				VISUAL_OPTIONS2( "Enabled", cvarBearTrap );
+				VISUAL_OPTIONS2( "Bear Trap", cvarBearTrap );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarBearTrap.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}

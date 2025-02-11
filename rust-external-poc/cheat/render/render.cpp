@@ -455,6 +455,7 @@ void tRender() {
                 DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
                 DrawEntities( entities->mTraps );
                 DrawHackableCrates( entities->mHackableCrates );
+                DrawEntities( entities->mSupplyDrops );
                 DrawDroppedItems( entities->mDroppedItems );
             }
 

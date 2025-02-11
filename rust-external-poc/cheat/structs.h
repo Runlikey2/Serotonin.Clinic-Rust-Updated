@@ -210,6 +210,7 @@ struct Entities : Message {
     ImVector<Entity> mBarrels;
     ImVector<Entity> mCrates;
     ImVector<HackableCrate> mHackableCrates;
+    ImVector<Entity> mSupplyDrops;
     ImVector<HEntity> mTraps;
     ImVector<IEntity> mDroppedItems;
 

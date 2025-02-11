@@ -730,6 +730,12 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/prefabs/misc/supply drop/supply_drop.prefab" ):
+                    case PREFAB( "assets/prefabs/misc/xmas/sleigh/presentdrop.prefab" ): {
+                        CacheEntity( EntityRegistry::SUPPLY_DROP, msg->mSupplyDrops, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/prefabs/deployable/single shot trap/guntrap.deployed.prefab" ): {
                         CacheHEntity( EntityRegistry::SHOTGUN_TRAP, msg->mTraps, &entityInfo );
                         break;
@@ -780,6 +786,7 @@ void tCollect() {
             UpdateEntityPositions( entities->mBarrels, false );
             UpdateEntityPositions( entities->mCrates, false );
             UpdateEntityPositions( entities->mHackableCrates );
+            UpdateEntityPositions( entities->mSupplyDrops );
             UpdateEntityPositions( entities->mTraps, false );
             UpdateEntityPositions( entities->mDroppedItems );
         }

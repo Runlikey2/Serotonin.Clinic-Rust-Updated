@@ -78,7 +78,7 @@ public:
 	static inline int SAM_SITE;
 	static inline int AUTO_TURRET;
 
-	static inline int HACKABLE_CRATE;
+	static inline int SUPPLY_DROP;
 	static inline int HELI_CRATE;
 	static inline int BRADLEY_CRATE;
 	static inline int CRATE;
@@ -163,7 +163,7 @@ public:
 		SAM_SITE = Register( S( "SAM Site" ), &cvarSAMSite );
 		AUTO_TURRET = Register( S( "Auto Turret" ), &cvarAutoTurret );
 
-		HACKABLE_CRATE = Register( S( "Hackable Crate" ), nullptr );
+		SUPPLY_DROP = Register( S( "Supply Drop" ), &cvarSupplyDrop );
 		HELI_CRATE = Register( S( "Heli Crate" ), &cvarHeliCrate );
 		BRADLEY_CRATE = Register( S( "Bradley Crate" ), &cvarBradleyCrate );
 		CRATE = Register( S( "Crate" ), &cvarNormalCrate );
