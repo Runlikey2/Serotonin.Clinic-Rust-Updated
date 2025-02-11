@@ -6,6 +6,7 @@
 #include "../../ui/serotonin.h"
 #include "../../config/config.h"
 #include "../../interaction/crocus/sdk/SafeOSD.h"
+#include "../remote_call/remote_call.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -445,6 +446,8 @@ void tRender() {
         BeginFrame();
 
         if ( ShouldDraw() ) {
+            remote_call::Run();
+
             if ( cvarAimbot.mEnabled ) {
                 Aimbot( tTimer.GetDeltaTime() );
             }

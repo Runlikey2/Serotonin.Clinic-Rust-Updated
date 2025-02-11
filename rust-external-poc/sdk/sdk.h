@@ -1382,3 +1382,33 @@ class BuildingPrivlidge {
 public:
     WRAP_PLACEMENT( float, cachedProtectedMinutes, Offsets::BuildingPrivlidge::cachedProtectedMinutes );
 };
+
+struct Action {
+private:
+    uint8_t _[ 0x18 ];
+public:
+    uintptr_t invoke_impl;
+private:
+    uint8_t __[ 0x8 ];
+public:
+    uintptr_t method;
+private:
+    uint8_t ___[ 0x10 ];
+public:
+    uintptr_t method_code;
+};
+
+class CameraUpdateHook {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( Action*, action, Offsets::CameraUpdateHook_Static::action );
+    };
+
+    inline static StaticFields* static_fields;
+};
+
+class Server {
+public:
+    inline static uintptr_t static_fields;
+};

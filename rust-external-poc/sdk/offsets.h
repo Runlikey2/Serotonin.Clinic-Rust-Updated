@@ -1678,6 +1678,16 @@ namespace Offsets {
 		constexpr const static size_t itemDictionaryByName = 0x178;
 	}
 
+	// obf name: ::%e6ec600d0cfb5356f6e0342adfa2617a3fd0eb86
+#define ConVar_Server_Static_ClassName "%a013ac356777eb7275fd327e560c8c5e6a0557b2/%e6ec600d0cfb5356f6e0342adfa2617a3fd0eb86"
+#define ConVar_Server_Static_ClassNameShort "%e6ec600d0cfb5356f6e0342adfa2617a3fd0eb86"
+
+	namespace ServerAdminUGCEntry {
+
+		// Functions
+		constexpr const static size_t ReceivedDataFromServer = 0x59f62b0;
+	}
+
 	// obf name: ::%57651a7b744b75d4155ca6904694b40ed6b2c48c
 #define ProtoBuf_ProjectileShoot_ClassName "%57651a7b744b75d4155ca6904694b40ed6b2c48c"
 #define ProtoBuf_ProjectileShoot_ClassNameShort "%57651a7b744b75d4155ca6904694b40ed6b2c48c"
