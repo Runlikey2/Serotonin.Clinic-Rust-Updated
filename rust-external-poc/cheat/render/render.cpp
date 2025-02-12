@@ -151,6 +151,10 @@ void DrawDroppedItems( ImVector<IEntity>& entities ) {
         if ( !visual->mEnabled )
             continue;
 
+        float distance = lContext.mCameraPosition.Distance( entity.mPosition );
+        if ( distance > cvarDroppedItemsMaximumDistance )
+            continue;
+
         Vector2 screen;
         if ( !WorldToScreen( &entity.mPosition, &screen ) )
             continue;
@@ -159,7 +163,7 @@ void DrawDroppedItems( ImVector<IEntity>& entities ) {
             ? DrawStringW( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, FormatStringW( S( L"%ws (%dx)" ), entity.mName._firstChar, entity.mAmount ) )
             : DrawStringW( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, FormatStringW( S( L"%ws" ), entity.mName._firstChar ) );
 
-        DrawStringA( screen.x, screen.y + cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )lContext.mCameraPosition.Distance( entity.mPosition ) ) );
+        DrawStringA( screen.x, screen.y + cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )distance ) );
     }
 }
 

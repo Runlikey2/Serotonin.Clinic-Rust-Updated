@@ -636,12 +636,15 @@ inline WeaponAmmoData* GetWeaponAmmoData( WeaponData* weaponData, int itemid ) {
     return nullptr;
 }
 
+inline utility::Timer<TimeUnit::milliseconds> uTimer;
 inline EntityRegistry rEntities;
 
 struct LocalPlayer {
+    uint64_t mTime;
     BasePlayer* mEntity;
     PlayerInput* mInput;
     PlayerEyes* mEyes;
+    BaseMovement* mMovement;
     BaseProjectile* mBaseProjectile;
     Il2CppClass* mBaseProjectileClass;
     RecoilData* mRecoilData;
@@ -657,9 +660,15 @@ struct LocalPlayer {
     LocalPlayer() {};
     LocalPlayer( PlayerInfo* playerInfo ) {
         memset( this, 0, sizeof( LocalPlayer ) );
+        mTime = uTimer.GetElapsed();
         mEntity = playerInfo->mEntity;
         mInput = mEntity->input;
         mEyes = mEntity->eyes;
+        mMovement = mEntity->movement;
+    }
+
+    bool Valid() {
+        return ( uTimer.GetElapsed() - mTime ) < 1000;
     }
 };
 

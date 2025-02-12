@@ -18,14 +18,20 @@ void tUpdate() {
 #ifdef CROCUS
         fWaitForWatchStats( StatType::CountFailure, 100 );
 #endif
+
+        Players* msg = nullptr;
+        while ( qUpdate.try_pop( msg ) ) {
+            lContext.mPlayers = ( Players* )msg;
+        }
+
         if ( input::GetKeyDown( cvarPanicKey ) ) {
             uRunning[ 0 ] = false;
             break;
         }
 
-        Players* msg = nullptr;
-        while ( qUpdate.try_pop( msg ) ) {
-            lContext.mPlayers = ( Players* )msg;
+        if ( !uLocalPlayer.Valid() ) {
+            ftReset();
+            continue;
         }
 
         if ( lContext.mPlayers ) {

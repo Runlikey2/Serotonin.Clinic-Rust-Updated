@@ -27,6 +27,7 @@ namespace Offsets {
 	namespace GameObject {
 
 		// Functions
+		constexpr const static size_t SetActive = 0xfc850;
 		constexpr const static size_t Internal_AddComponentWithType = 0xfbc60;
 		constexpr const static size_t GetComponent = 0xf96d0;
 		constexpr const static size_t GetComponentCount = 0x6a3f0;
@@ -44,6 +45,12 @@ namespace Offsets {
 		// Functions
 		constexpr const static size_t get_gameObject = 0xf7b70;
 		constexpr const static size_t get_transform = 0xf77d0;
+	}
+
+	namespace Behaviour {
+
+		// Functions
+		constexpr const static size_t set_enabled = 0xa1de0;
 	}
 
 	namespace Transform {
@@ -301,6 +308,7 @@ namespace Offsets {
 		constexpr const static size_t positionLerp = 0x110;
 
 		// Functions
+		constexpr const static size_t ServerRPC = 0x2ba0170;
 		constexpr const static size_t FindBone = 0x2b9fc90;
 		constexpr const static size_t GetWorldVelocity = 0x2bb2040;
 		constexpr const static size_t GetParentVelocity = 0x2bdcf70;
@@ -607,6 +615,7 @@ namespace Offsets {
 		constexpr const static size_t _lookingAtEntity = 0x598;
 
 		// Functions
+		constexpr const static size_t OnViewModeChanged = 0x33686a0;
 		constexpr const static size_t ChatMessage = 0x32cc740;
 		constexpr const static size_t IsOnGround = 0x32319f0;
 		constexpr const static size_t GetHeldItemID = 0x32351e0;
@@ -1686,6 +1695,19 @@ namespace Offsets {
 
 		// Functions
 		constexpr const static size_t ReceivedDataFromServer = 0x59f62b0;
+	}
+
+	namespace LoadingScreen {
+
+		// Offsets
+		constexpr const static size_t panel = 0x20;
+	}
+
+	namespace MixerSnapshotManager {
+
+		// Offsets
+		constexpr const static size_t defaultSnapshot = 0x20;
+		constexpr const static size_t loadingSnapshot = 0x30;
 	}
 
 	// obf name: ::%57651a7b744b75d4155ca6904694b40ed6b2c48c

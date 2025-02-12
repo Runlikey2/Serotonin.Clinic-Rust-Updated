@@ -29,6 +29,7 @@ ClassLookup lClasses[] = {
     { nullptr, &ItemIcon::static_fields, H( ItemIcon_Static_ClassNameShort ) },
     { nullptr, &CameraUpdateHook::static_fields, H( CameraUpdateHook_Static_ClassNameShort ) },
     { nullptr, &Server::static_fields, H( ConVar_Server_Static_ClassNameShort ) },
+    { nullptr, &GameManager::static_fields, H( GameManager_Static_ClassNameShort ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
@@ -42,13 +43,19 @@ ClassLookup lClasses[] = {
     { &FlintStrikeWeapon::klass, nullptr, H( "FlintStrikeWeapon" ) },
     { &MiniCrossbow::klass, nullptr, H( "MiniCrossbow" ) },
     { &SpinUpWeapon::klass, nullptr, H( "SpinUpWeapon" ) },
-    { &ProjectileWeaponMod::klass, nullptr, H( "ProjectileWeaponMod" ) }
+    { &ProjectileWeaponMod::klass, nullptr, H( "ProjectileWeaponMod" ) },
+    { &CameraMan::klass, nullptr, H( "CameraMan" ) },
+    { &LoadingScreen::klass, nullptr, H( "LoadingScreen" ) },
+    { &MixerSnapshotManager::klass, nullptr, H( "MixerSnapshotManager" ) }
 };
 
 int lClassPopulateCount = 0;
 
 ParentLookup lParentedClasses[] = {
-    { &MainCamera::klass, nullptr, &RustCamera::static_fields, 2 }
+    { &MainCamera::klass, nullptr, &RustCamera::static_fields, 2 },
+    { &CameraMan::klass, nullptr, &CameraMan::static_fields, 1 },
+    { &LoadingScreen::klass, nullptr, &LoadingScreen::static_fields, 1 },
+    { &MixerSnapshotManager::klass, nullptr, &MixerSnapshotManager::static_fields, 1 }
 };
 
 int lParentedClassPopulateCount = 0;

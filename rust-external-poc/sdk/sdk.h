@@ -80,6 +80,13 @@ public:
     int _stringLength;
     wchar_t _firstChar[ 256 + 1 ];
 
+    String() {}
+    String( const wchar_t* st ) {
+        _stringLength = min( crt::wcslen( st ), 256 );
+        crt::wcscpy( _firstChar, st );
+        _firstChar[ _stringLength ] = L'\0';
+    }
+
     String Read() {
         return ReadMemory<String>( _this );
     }
@@ -593,11 +600,21 @@ public:
 
 class GameObject : public Object {
 public:
+    void set_activeSelf( bool active ) {
+        uintptr_t cachedPtr = this->m_CachedPtr;
+        if ( !cachedPtr )
+            return;
 
+        WriteMemory<bool>( cachedPtr + 0x56, active );
+    }
 };
 
 class Component : public Object {
 public:
+    GameObject* get_gameObject() {
+        return ReadChain<GameObject*>( m_CachedPtr, 0x30, 0x28 );
+    }
+
     Transform* get_transform( uintptr_t cachedPtr = 0 ) {
         return ReadChain<Transform*>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
     }
@@ -1411,4 +1428,34 @@ public:
 class Server {
 public:
     inline static uintptr_t static_fields;
+};
+
+class GameManager {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( uintptr_t, client, Offsets::GameManager_Static::client );
+    };
+
+    inline static StaticFields* static_fields;
+};
+
+class CameraMan : public SingletonComponent<CameraMan*> {
+public:
+    inline static Il2CppClass* klass;
+};
+
+class LoadingScreen : public SingletonComponent<LoadingScreen*> {
+public:
+    WRAP_PLACEMENT( Component*, panel, Offsets::LoadingScreen::panel );
+
+    inline static Il2CppClass* klass;
+};
+
+class MixerSnapshotManager : public SingletonComponent<MixerSnapshotManager*> {
+public:
+    WRAP_PLACEMENT( uintptr_t, defaultSnapshot, Offsets::MixerSnapshotManager::defaultSnapshot );
+    WRAP_PLACEMENT( uintptr_t, loadingSnapshot, Offsets::MixerSnapshotManager::loadingSnapshot );
+
+    inline static Il2CppClass* klass;
 };

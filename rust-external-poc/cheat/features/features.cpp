@@ -2,6 +2,7 @@
 #include "features.h"
 #include "../structs.h"
 #include "../../input/input.h"
+#include "../remote_call/remote_call.h"
 
 void ftRecoilModifier() {
     BaseProjectile* baseProjectile = uLocalPlayer.mBaseProjectile;
@@ -171,6 +172,90 @@ void ftFastLoot() {
         return;
 
     containerLootStartTimes->SetValues( FLT_MIN );
+}   
+
+void ftDebugCamera() {
+    static utility::Timer<TimeUnit::milliseconds> tKeepAlive;
+
+    if ( cvarDebugCamera.mActive && cvarDebugCamera.mSet ) {
+        if ( tKeepAlive.HasElapsed( 100 ) ) {
+            remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC, 
+                ( uint64_t )uLocalPlayer.mEntity, remote_call::CreateString( S( L"ClientKeepConnectionAlive" ) ) );
+        }
+    }
+
+    if ( ( cvarDebugCamera.mEnabled && input::GetKeyDown( cvarDebugCamera.mKey ) ) || cvarDebugCamera.mRestore ) {
+       LoadingScreen* loadingScreen = LoadingScreen::static_fields->Instance;
+       if ( !loadingScreen )
+           return;
+
+       Component* panel = loadingScreen->panel;
+       if ( !panel )
+           return;
+
+       GameObject* gameObject = panel->get_gameObject();
+       if ( !gameObject )
+           return;
+
+       MixerSnapshotManager* mixerSnapshotManager = MixerSnapshotManager::static_fields->Instance;
+       if ( !mixerSnapshotManager )
+           return;
+
+       if ( cvarDebugCamera.mRestore ) {
+           cvarDebugCamera.mRestoreFrameCount++;
+
+           if ( cvarDebugCamera.mRestoreFrameCount > 1 ) {
+               gameObject->set_activeSelf( false );
+               mixerSnapshotManager->loadingSnapshot = cvarDebugCamera.mLoadingSnapshot;
+               cvarDebugCamera.mSet = false;
+               cvarDebugCamera.mRestore = false;
+           }
+
+           return;
+       }
+
+       uintptr_t client = GameManager::static_fields->client;
+       if ( !client )
+           return;
+
+       cvarDebugCamera.mActive = !cvarDebugCamera.mActive;
+
+       if ( cvarDebugCamera.mActive ) {
+           gameObject->set_activeSelf( true );
+           cvarDebugCamera.mLoadingSnapshot = mixerSnapshotManager->loadingSnapshot;
+           mixerSnapshotManager->loadingSnapshot = mixerSnapshotManager->defaultSnapshot;
+           cvarDebugCamera.mSet = true;
+       }
+
+       else if ( !cvarDebugCamera.mActive && cvarDebugCamera.mSet ) {
+           cvarDebugCamera.mRestore = true;
+           cvarDebugCamera.mRestoreFrameCount = 0;
+       }
+
+       CameraMan* cameraMan = CameraMan::static_fields->Instance;
+
+       if ( !cameraMan ) {
+           remote_call::Call( hGameAssembly + Offsets::GameManager::CreatePrefab,
+               client, remote_call::CreateString( S( L"assets/bundled/prefabs/system/debug/debug_camera.prefab" ) ), true );
+
+           remote_call::Call( hGameAssembly + Offsets::BasePlayer::OnViewModeChanged, ( uint64_t )uLocalPlayer.mEntity );
+       }
+
+       else if ( cameraMan ) {
+           remote_call::Call( hUnityPlayer + Offsets::Behaviour::set_enabled, ( uint64_t )cameraMan, cvarDebugCamera.mActive );
+           remote_call::Call( hGameAssembly + Offsets::BasePlayer::OnViewModeChanged, ( uint64_t )uLocalPlayer.mEntity );
+       }
+    }
+}
+
+void ftReset() {
+    cvarTOD.mDirty = false;
+    cvarFOVModifier.mDirty = false;
+    cvarDebugCamera.mActive = false;
+    cvarDebugCamera.mSet = false;
+    cvarDebugCamera.mRestore = false;
+    cvarDebugCamera.mRestoreFrameCount = 0;
+    cvarDebugCamera.mLoadingSnapshot = 0;
 }
 
 void ftSlow() {
@@ -186,5 +271,6 @@ void ftFast() {
         ftTOD();
         ftFOV();
         ftFastLoot();
+        ftDebugCamera();
     }
 }

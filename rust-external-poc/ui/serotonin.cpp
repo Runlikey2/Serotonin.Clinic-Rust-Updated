@@ -1432,8 +1432,8 @@ void EventBus( EventType Event ) {
 		case Misc1:
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "Main" ) );
 
-			//DebugCameraKeybind.DoKeybind( xPosition + 126, yPosition + 94, S( "Debug Camera Key" ) );
-			//Toggle2( xPosition + 126, yPosition + 94, &DebugCamera, S( "Debug Camera" ) );
+			Toggle2( xPosition + 126, yPosition + 94, &cvarDebugCamera.mEnabled, S( "Debug Camera" ) );
+			Keybind( xPosition + 146, yPosition + 94, S( "Debug Camera Key" ), &cvarDebugCamera.mKey, false, 50.f );
 
 			//Toggle2( xPosition + 126, yPosition + 170, &LayerToggle, S( "Layer Toggle" ) );
 			//Toggle2( xPosition + 126, yPosition + 246, &BattleMode, S( "Battle Mode" ) );

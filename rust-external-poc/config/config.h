@@ -161,6 +161,17 @@ DEFINE_FEATURE( cvarZoom,
 	bool mDirty;
 );
 
+DEFINE_FEATURE( cvarDebugCamera,
+	Cvar mEnabled = Cvar( H( "Debug Camera" ), true );
+	CvarI mKey = CvarI( H( "Debug Camera Key" ), 'Y' );
+
+	bool mActive;
+	bool mSet;
+	bool mRestore;
+	int mRestoreFrameCount;
+	uintptr_t mLoadingSnapshot;
+);
+
 inline Cvar cvarFastLoot = Cvar( H( "Fast Loot" ), true );
 
 DEFINE_FEATURE( cvarBattleMode,
@@ -209,6 +220,14 @@ inline Visual cvarMetal = WRAP_VISUAL( "Metal", false, 500, COL32( 230, 126, 34,
 inline Visual cvarSulfur = WRAP_VISUAL( "Sulfur", false, 500, COL32( 241, 196, 15, 255 ) );
 inline Visual cvarWood = WRAP_VISUAL( "Wood", false, 500, COL32( 192, 57, 43, 255 ) );
 inline CvarI cvarCollectablesMaximumDistance = CvarI( H( "Collectables Maximum Distance" ), 500 );
+
+inline Visual cvarVendingMachine = WRAP_VISUAL( "Vending Machine", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarWB1 = WRAP_VISUAL( "Tier 1 Workbench", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarWB2 = WRAP_VISUAL( "Tier 2 Workbench", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarWB3 = WRAP_VISUAL( "Tier 3 Workbench", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarSleepingBag = WRAP_VISUAL( "Sleeping Bag", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarBed = WRAP_VISUAL( "Bed", false, 500, COL32( 255, 255, 255, 255 ) );
+inline CvarI cvarDeployablesMaximumDistance = CvarI( H( "Deployables Maximum Distance" ), 500 );
 
 inline Visual cvarBlackBerry = WRAP_VISUAL( "Black Berry", false, 500, COL32( 106, 176, 76, 255 ) );
 inline Visual cvarBlueBerry = WRAP_VISUAL( "Blue Berry", false, 500, COL32( 205, 97, 51, 255 ) );
