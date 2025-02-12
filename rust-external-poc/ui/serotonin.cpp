@@ -9,7 +9,6 @@
 #include "../interaction/crocus/sdk/SafeOSD.h"
 #include "../global.h"
 #include "../math/vector.h"
-#include "../sdk/sdk.h"
 #include "../cheat/structs.h"
 
 extern CoreSDK_KeyStates lKeyStates;
@@ -904,16 +903,18 @@ void AcceptDisclaimer() {
 	AcceptedDisclaimer = true;
 }
 
-//void DoWarning()
-//{
-//	if ( CurrentEventType == REPAINT ) {
-//		Groupbox( ( g_DisplaySize.Width * 0.5f ) - 150.f, ( g_DisplaySize.Height * 0.5f ) - 75.f, 300, 150, S( "Disclaimer" ) );
-//		DrawMenuString( ( g_DisplaySize.Width * 0.5f ) - 130.f, ( g_DisplaySize.Height * 0.5f ) - 25.f, S( "If you experience laggy visuals in game, press" ), 15.f, 0, SafeOSD_Color::Gray );
-//		DrawMenuString( ( g_DisplaySize.Width * 0.5f ) - 130.f, ( g_DisplaySize.Height * 0.5f ) - 10.f, S( "F1 while in game to fix it." ), 15.f, 0, SafeOSD_Color::Gray );
-//	}
-//
-//	AcceptDisclaimerButton.DoButton( ( g_DisplaySize.Width * 0.5f ) - 130.f, ( g_DisplaySize.Height * 0.5f ) + 20.f, Vector2( 260.f, 30.f ), S( "OK" ), 3.f );
-//}
+Rect g_DisplaySize;
+
+void DoWarning()
+{
+	if ( CurrentEventType == REPAINT ) {
+		Groupbox( ( g_DisplaySize.w * 0.5f ) - 150.f, ( g_DisplaySize.h * 0.5f ) - 75.f, 300, 150, S( "Disclaimer" ) );
+		DrawMenuString( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) - 30.f, S( "If you experience laggy visuals in game, press F1" ), 16.f, 0, SafeOSD_Color::Gray );
+		DrawMenuString( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) - 12.f, S( "while in game to fix it." ), 16.f, 0, SafeOSD_Color::Gray );
+	}
+
+	Button( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) + 20.f, Vector2( 260.f, 30.f ), S( "OK" ), AcceptDisclaimer, 3.f );
+}
 
 extern const char* FormatStringA( char* format, ... );
 extern const wchar_t* FormatStringW( wchar_t* format, ... );
@@ -967,7 +968,7 @@ void LoadConfig() {
 
 #define VISUAL_OPTIONS2( Name, Visual ) { \
 	Toggle2( xStart + 10.f, yStart + 39.f + yOffset, &Visual.mEnabled, S( "Enabled" ) ); \
-	char buffer[ 64 ]; crt::snprintf( buffer, 64, S( "%s Color" ), Name ); \
+	char buffer[ 64 ]; crt::snprintf( buffer, 64, S( "%s Color" ), S( Name ) ); \
 	ColorPicker( xStart + 160.f, yStart + 39.f + yOffset, &Visual.mColor, false, buffer ); \
 	yOffset += 20.f; }
 
@@ -982,6 +983,9 @@ void EventBus( EventType Event ) {
 
 	if ( Event == REPAINT )
 		DrawMenuBackground( ( float )xPosition, ( float )yPosition );
+
+	if ( !AcceptedDisclaimer )
+		DoWarning();
 
 	Tab( xPosition, yPosition + 50.f, S( "Combat" ), Tabs::Combat );
 	Tab( xPosition, yPosition + 85.f, S( "Visuals" ), Tabs::Visuals );
@@ -1532,7 +1536,9 @@ void EventBus( EventType Event ) {
 	}
 }
 
-void DrawMenu() {
+void DrawMenu( Rect rect ) {
+	g_DisplaySize = rect;
+
 	bool MouseDown = GetKeyState( VK_LBUTTON, PRESSED );
 
 	if ( MouseDown ) {

@@ -20,7 +20,7 @@ struct EntityListing {
 
 class EntityRegistry {
 private:
-	EntityListing* mEntities;
+	EntityListing mEntities[ ENTITY_REGISTRY_COUNT ];
 	int mIndex;
 
 public:
@@ -115,7 +115,7 @@ public:
 	static inline int SCARECROW_NPC;
 	static inline int GINGERBREAD_NPC;
 
-	EntityRegistry() : mEntities( new EntityListing[ ENTITY_REGISTRY_COUNT ] ), mIndex( 0 ) {
+	EntityRegistry() : mIndex( 0 ) {
 		STONE_ORE = Register( S( "Stone Ore" ), &cvarStoneOre );
 		METAL_ORE = Register( S( "Metal Ore" ), &cvarMetalOre );
 		SULFUR_ORE = Register( S( "Sulfur Ore" ), &cvarSulfurOre );

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../sdk/sdk.h"
+
 enum EventType {
 	MOUSE_DOWN,
 	MOUSE_UP,
@@ -56,5 +58,5 @@ enum TestSubTabs {
 	Test4
 };
 
-void DrawMenu();
+void DrawMenu( Rect rect );
 void DrawBelt( void* player_ );
