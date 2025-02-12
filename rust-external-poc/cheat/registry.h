@@ -71,6 +71,13 @@ public:
 	static inline int WOLF;
 	static inline int SHARK;
 
+	static inline int VENDING_MACHINE;
+	static inline int T1_WORKBENCH;
+	static inline int T2_WORKBENCH;
+	static inline int T3_WORKBENCH;
+	static inline int SLEEPING_BAG;
+	static inline int BED;
+
 	static inline int SHOTGUN_TRAP;
 	static inline int FLAME_TURRET;
 	static inline int LAND_MINE;
@@ -162,6 +169,13 @@ public:
 		BEAR_TRAP = Register( S( "Bear Trap" ), &cvarBearTrap );
 		SAM_SITE = Register( S( "SAM Site" ), &cvarSAMSite );
 		AUTO_TURRET = Register( S( "Auto Turret" ), &cvarAutoTurret );
+
+		VENDING_MACHINE = Register( S( "Vending Machine" ), &cvarVendingMachine );
+		T1_WORKBENCH = Register( S( "Tier 1 Workbench" ), &cvarWB1);
+		T2_WORKBENCH = Register( S( "Tier 2 Workbench" ), &cvarWB2 );
+		T3_WORKBENCH = Register( S( "Tier 3 Workbench" ), &cvarWB3 );
+		SLEEPING_BAG = Register( S( "Sleeping Bag" ), &cvarSleepingBag );
+		BED = Register( S( "Bed" ), &cvarBed );
 
 		SUPPLY_DROP = Register( S( "Supply Drop" ), &cvarSupplyDrop );
 		HELI_CRATE = Register( S( "Heli Crate" ), &cvarHeliCrate );

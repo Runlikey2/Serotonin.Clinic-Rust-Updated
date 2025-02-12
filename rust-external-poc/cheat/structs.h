@@ -216,6 +216,7 @@ struct Entities : Message {
     ImVector<Entity> mBerries;
     ImVector<HEntity> mVehicles;
     ImVector<HEntity> mAnimals;
+    ImVector<Entity> mDeployables;
     ImVector<Entity> mBarrels;
     ImVector<Entity> mCrates;
     ImVector<HackableCrate> mHackableCrates;

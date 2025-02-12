@@ -464,6 +464,7 @@ void tRender() {
                 DrawEntities( entities->mBerries, &cvarBerriesMaximumDistance );
                 DrawEntities( entities->mVehicles );
                 DrawEntities( entities->mAnimals, &cvarAnimalsMaximumDistance );
+                DrawEntities( entities->mDeployables, &cvarDeployablesMaximumDistance );
                 DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
                 DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
                 DrawEntities( entities->mTraps );

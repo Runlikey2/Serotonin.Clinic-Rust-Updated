@@ -1200,27 +1200,16 @@ void EventBus( EventType Event ) {
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarAnimalsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 4:
-				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Deployables" ) );
-				/*Toggle2( xPosition + 330, yPosition + 94, &LargeWoodenBoxESP, S( "Large Box" ) );
-				LargeBoxColorPicker.DoColorPicker( xPosition + 480, yPosition + 94, &LargeWoodenBoxColor, S( "Large Box Color" ) );
-				Toggle2( xPosition + 330, yPosition + 114, &SmallWoodenBoxESP, S( "Small Box" ) );
-				SmallBoxColorPicker.DoColorPicker( xPosition + 480, yPosition + 114, &SmallWoodenBoxColor, S( "Small Box Color" ) );
-				Toggle2( xPosition + 330, yPosition + 134, &FurnaceESP, S( "Furnace" ) );
-				FurnaceColorPicker.DoColorPicker( xPosition + 480, yPosition + 134, &FurnaceColor, S( "Furnace Color" ) );
-				Toggle2( xPosition + 330, yPosition + 154, &LargeFurnaceESP, S( "Large Furnace" ) );
-				LargeFurnaceColorPicker.DoColorPicker( xPosition + 480, yPosition + 154, &LargeFurnaceColor, S( "Large Furnace Color" ) );
-				Toggle2( xPosition + 330, yPosition + 174, &VendingMachineESP, S( "Vending Machine" ) );
-				VendingMachineColorPicker.DoColorPicker( xPosition + 480, yPosition + 174, &VendingMachineColor, S( "Vending Machine Color" ) );
-				Toggle2( xPosition + 330, yPosition + 194, &WorkbenchTier1ESP, S( "Tier 1 Workbench" ) );
-				Tier1WorkbenchColorPicker.DoColorPicker( xPosition + 480, yPosition + 194, &WorkbenchTier1Color, S( "Tier 1 Workbench Color" ) );
-				Toggle2( xPosition + 330, yPosition + 214, &WorkbenchTier2ESP, S( "Tier 2 Workbench" ) );
-				Tier2WorkbenchColorPicker.DoColorPicker( xPosition + 480, yPosition + 214, &WorkbenchTier2Color, S( "Tier 2 Workbench Color" ) );
-				Toggle2( xPosition + 330, yPosition + 234, &WorkbenchTier3ESP, S( "Tier 3 Workbench" ) );
-				Tier3WorkbenchColorPicker.DoColorPicker( xPosition + 480, yPosition + 234, &WorkbenchTier3Color, S( "Tier 3 Workbench Color" ) );
-				Toggle2( xPosition + 330, yPosition + 254, &SleepingBagESP, S( "Sleeping Bag" ) );
-				SleepingBagColorPicker.DoColorPicker( xPosition + 480, yPosition + 254, &SleepingBagColor, S( "Sleeping Bag Color" ) );
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Deployables" ), true );
 
-				SliderInt2( xPosition + 332, yPosition + 275, &DeployablesMaxDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );*/
+				VISUAL_OPTIONS( "Vending Machine", cvarVendingMachine );
+				VISUAL_OPTIONS( "Tier 1 Workbench", cvarWB1 );
+				VISUAL_OPTIONS( "Tier 2 Workbench", cvarWB2 );
+				VISUAL_OPTIONS( "Tier 3 Workbench", cvarWB3 );
+				VISUAL_OPTIONS( "Sleeping Bag", cvarSleepingBag );
+				VISUAL_OPTIONS( "Bed", cvarBed );
+
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarDeployablesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 5:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Tool Cupboard" ), true );

@@ -633,6 +633,39 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/prefabs/deployable/vendingmachine/vendingmachine.deployed.prefab" ): {
+                        CacheEntity( EntityRegistry::VENDING_MACHINE, msg->mDeployables, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/static/workbench1.static.prefab" ):
+                    case PREFAB( "assets/prefabs/deployable/tier 1 workbench/workbench1.deployed.prefab" ): {
+                        CacheEntity( EntityRegistry::T1_WORKBENCH, msg->mDeployables, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/bundled/prefabs/static/workbench2.static.prefab" ):
+                    case PREFAB( "assets/prefabs/deployable/tier 2 workbench/workbench2.deployed.prefab" ): {
+                        CacheEntity( EntityRegistry::T2_WORKBENCH, msg->mDeployables, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/tier 3 workbench/workbench3.deployed.prefab" ): {
+                        CacheEntity( EntityRegistry::T3_WORKBENCH, msg->mDeployables, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/sleeping bag/sleepingbag_leather_deployed.prefab" ):
+                    case PREFAB( "assets/prefabs/misc/summer_dlc/beach_towel/beachtowel.deployed.prefab" ): {
+                        CacheEntity( EntityRegistry::SLEEPING_BAG, msg->mDeployables, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/deployable/bed/bed_deployed.prefab" ): {
+                        CacheEntity( EntityRegistry::BED, msg->mDeployables, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/prefabs/deployable/tool cupboard/cupboard.tool.deployed.prefab" ):
                     case PREFAB( "assets/prefabs/deployable/tool cupboard/shockbyte/cupboard.tool.shockbyte.deployed.prefab" ): {
                         CacheToolCupboard( msg->mToolCupboards, &entityInfo );
@@ -812,6 +845,7 @@ void tCollect() {
 
             UpdateEntityPositions( entities->mVehicles );
             UpdateEntityPositions( entities->mAnimals );
+            UpdateEntityPositions( entities->mDeployables, false );
             UpdateEntityPositions( entities->mBarrels, false );
             UpdateEntityPositions( entities->mCrates, false );
             UpdateEntityPositions( entities->mHackableCrates );
