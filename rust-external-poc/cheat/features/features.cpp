@@ -97,7 +97,7 @@ void ftTOD() {
     bool active = cvarTOD.mBrightNight && cvarTOD.mActive;
 
     if ( active || cvarTOD.mDirty ) {
-        RustCamera* rustCamera = RustCamera::static_fields->Instance;
+        RustCamera* rustCamera = SingletonComponent<RustCamera>::static_fields->Instance;
         if ( !rustCamera )
             return;
 
@@ -185,7 +185,7 @@ void ftDebugCamera() {
     }
 
     if ( ( cvarDebugCamera.mEnabled && input::GetKeyDown( cvarDebugCamera.mKey ) ) || cvarDebugCamera.mRestore ) {
-       LoadingScreen* loadingScreen = LoadingScreen::static_fields->Instance;
+       LoadingScreen* loadingScreen = SingletonComponent<LoadingScreen>::static_fields->Instance;
        if ( !loadingScreen )
            return;
 
@@ -197,7 +197,7 @@ void ftDebugCamera() {
        if ( !gameObject )
            return;
 
-       MixerSnapshotManager* mixerSnapshotManager = MixerSnapshotManager::static_fields->Instance;
+       MixerSnapshotManager* mixerSnapshotManager = SingletonComponent<MixerSnapshotManager>::static_fields->Instance;
        if ( !mixerSnapshotManager )
            return;
 
@@ -232,7 +232,7 @@ void ftDebugCamera() {
            cvarDebugCamera.mRestoreFrameCount = 0;
        }
 
-       CameraMan* cameraMan = CameraMan::static_fields->Instance;
+       CameraMan* cameraMan = SingletonComponent<CameraMan>::static_fields->Instance;
 
        if ( !cameraMan ) {
            remote_call::Call( hGameAssembly + Offsets::GameManager::CreatePrefab,

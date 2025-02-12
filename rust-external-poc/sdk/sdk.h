@@ -245,7 +245,7 @@ class SingletonComponent {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT( T, Instance, Offsets::SingletonComponent::Instance );
+        WRAP_PLACEMENT( T*, Instance, Offsets::SingletonComponent::Instance );
     };
 
     static inline StaticFields* static_fields;
@@ -285,6 +285,14 @@ private:
     static inline uintptr_t sTimeManager;
 
 public:
+    static float get_realtimeSinceStartup() {
+        if ( !sTimeManager ) {
+            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + 0x1CA3978 );
+        }
+
+        return ( float )ReadMemory<double>( sTimeManager + 0x70 );
+    }
+
     static float get_time() {
         if ( !sTimeManager ) {
             sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + 0x1CA3978 );
@@ -1229,7 +1237,7 @@ public:
 
 };
 
-class RustCamera : public SingletonComponent<RustCamera*> {
+class RustCamera {
 public:
     WRAP_PLACEMENT( float, ambientLightNight, 0xDC );
     WRAP_PLACEMENT( float, ambientLightMultiplier, 0xE0 );
@@ -1440,22 +1448,41 @@ public:
     inline static StaticFields* static_fields;
 };
 
-class CameraMan : public SingletonComponent<CameraMan*> {
+class CameraMan {
 public:
     inline static Il2CppClass* klass;
 };
 
-class LoadingScreen : public SingletonComponent<LoadingScreen*> {
+class LoadingScreen {
 public:
     WRAP_PLACEMENT( Component*, panel, Offsets::LoadingScreen::panel );
 
     inline static Il2CppClass* klass;
 };
 
-class MixerSnapshotManager : public SingletonComponent<MixerSnapshotManager*> {
+class MixerSnapshotManager {
 public:
     WRAP_PLACEMENT( uintptr_t, defaultSnapshot, Offsets::MixerSnapshotManager::defaultSnapshot );
     WRAP_PLACEMENT( uintptr_t, loadingSnapshot, Offsets::MixerSnapshotManager::loadingSnapshot );
 
     inline static Il2CppClass* klass;
+};
+
+class CraftingQueueIcon {
+public:
+    WRAP_PLACEMENT( float, endTime, Offsets::CraftingQueueIcon::endTime );
+    WRAP_PLACEMENT( ItemDefinition*, item, Offsets::CraftingQueueIcon::item );
+};
+
+class CraftingQueue {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( bool, isCrafting, Offsets::CraftingQueue_Static::isCrafting );
+    };
+
+    WRAP_PLACEMENT( List<CraftingQueueIcon*>*, icons, Offsets::CraftingQueue::icons );
+
+    inline static Il2CppClass* klass;
+    inline static StaticFields* static_fields;
 };

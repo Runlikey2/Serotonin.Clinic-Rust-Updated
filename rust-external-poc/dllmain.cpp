@@ -30,6 +30,7 @@ ClassLookup lClasses[] = {
     { nullptr, &CameraUpdateHook::static_fields, H( CameraUpdateHook_Static_ClassNameShort ) },
     { nullptr, &Server::static_fields, H( ConVar_Server_Static_ClassNameShort ) },
     { nullptr, &GameManager::static_fields, H( GameManager_Static_ClassNameShort ) },
+    { &CraftingQueue::klass, &CraftingQueue::static_fields, H( "CraftingQueue" ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
@@ -52,10 +53,11 @@ ClassLookup lClasses[] = {
 int lClassPopulateCount = 0;
 
 ParentLookup lParentedClasses[] = {
-    { &MainCamera::klass, nullptr, &RustCamera::static_fields, 2 },
-    { &CameraMan::klass, nullptr, &CameraMan::static_fields, 1 },
-    { &LoadingScreen::klass, nullptr, &LoadingScreen::static_fields, 1 },
-    { &MixerSnapshotManager::klass, nullptr, &MixerSnapshotManager::static_fields, 1 }
+    { &MainCamera::klass, nullptr, &SingletonComponent<RustCamera>::static_fields, 2 },
+    { &CameraMan::klass, nullptr, &SingletonComponent<CameraMan>::static_fields, 1 },
+    { &LoadingScreen::klass, nullptr, &SingletonComponent<LoadingScreen>::static_fields, 1 },
+    { &MixerSnapshotManager::klass, nullptr, &SingletonComponent<MixerSnapshotManager>::static_fields, 1 },
+    { &CraftingQueue::klass, nullptr, &SingletonComponent<CraftingQueue>::static_fields, 1 } 
 };
 
 int lParentedClassPopulateCount = 0;
