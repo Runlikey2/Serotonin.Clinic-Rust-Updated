@@ -30,7 +30,7 @@ ClassLookup lClasses[] = {
     { nullptr, &CameraUpdateHook::static_fields, H( CameraUpdateHook_Static_ClassNameShort ) },
     { nullptr, &Server::static_fields, H( ConVar_Server_Static_ClassNameShort ) },
     { nullptr, &GameManager::static_fields, H( GameManager_Static_ClassNameShort ) },
-    { &CraftingQueue::klass, &CraftingQueue::static_fields, H( "CraftingQueue" ) },
+    { nullptr, &CraftingQueue::static_fields, H( CraftingQueue_Static_ClassNameShort ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
@@ -47,7 +47,8 @@ ClassLookup lClasses[] = {
     { &ProjectileWeaponMod::klass, nullptr, H( "ProjectileWeaponMod" ) },
     { &CameraMan::klass, nullptr, H( "CameraMan" ) },
     { &LoadingScreen::klass, nullptr, H( "LoadingScreen" ) },
-    { &MixerSnapshotManager::klass, nullptr, H( "MixerSnapshotManager" ) }
+    { &MixerSnapshotManager::klass, nullptr, H( "MixerSnapshotManager" ) },
+    { &CraftingQueue::klass, nullptr, H( "CraftingQueue" ) },
 };
 
 int lClassPopulateCount = 0;

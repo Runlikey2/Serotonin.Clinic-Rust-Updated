@@ -172,7 +172,41 @@ DEFINE_FEATURE( cvarDebugCamera,
 	uintptr_t mLoadingSnapshot;
 );
 
+DEFINE_FEATURE( cvarLayerToggle,
+	Cvar mEnabled = Cvar( H( "Layer Toggle" ), false );
+	CvarI mKey = CvarI( H( "Layer Toggle Key" ), VK_MBUTTON );
+	Cvar mConstruction = Cvar( H( "Construction Layer" ), false );
+	Cvar mTransparent = Cvar( H( "Transparent Layer" ), false );
+	Cvar mDebris = Cvar( H( "Debris Layer" ), false );
+	Cvar mDefault = Cvar( H( "Default Layer" ), false );
+	Cvar mDeployed = Cvar( H( "Deployed Layer" ), false );
+	Cvar mRagdoll = Cvar( H( "Ragdoll Layer" ), false );
+	Cvar mTerrain = Cvar( H( "Terrain Layer" ), false );
+	Cvar mTree = Cvar( H( "Tree Layer" ), false );
+	Cvar mWorld = Cvar( H( "World Layer" ), false );
+	Cvar mWater = Cvar( H( "Water Layer" ), false );
+	Cvar mClutter = Cvar( H( "Clutter Layer" ), false );
+
+	bool mActive;
+);
+
+inline Cvar cvarInfiniteJump = Cvar( H( "Infinite Jump" ), false );
+
+DEFINE_FEATURE( cvarAutoResetCrafting,
+	Cvar mEnabled = Cvar( H( "Auto Reset Crafting" ), false );
+	Cvar mToolCupboard = Cvar( H( "Auto Reset Tool Cupboard" ), true );
+	Cvar mMetalDoubleDoor = Cvar( H( "Auto Reset Metal Double Door" ), true );
+	Cvar mStoneBarricade = Cvar( H( "Auto Reset Stone Barricade" ), true );
+
+	float mNextCancelTime;
+);
+
 inline Cvar cvarFastLoot = Cvar( H( "Fast Loot" ), true );
+
+DEFINE_FEATURE( cvarLootWithoutUntie,
+	Cvar mEnabled = Cvar( H( "Loot Without Untie" ), false );
+	CvarI mKey = CvarI( H( "Loot Without Untie Key" ), 'M' );
+);
 
 DEFINE_FEATURE( cvarBattleMode,
 	Cvar mEnabled = Cvar( H( "Battle Mode" ), false );

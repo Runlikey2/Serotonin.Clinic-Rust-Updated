@@ -247,6 +247,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="render\renderi.h" />
     <ClInclude Include="sdk\offsets.h" />
+    <ClInclude Include="sdk\offsets_manual.h" />
     <ClInclude Include="sdk\sdk.h" />
     <ClInclude Include="ui\serotonin.h" />
     <ClInclude Include="utility\utility.h" />

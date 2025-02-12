@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "offsets_manual.h"
 
 namespace Offsets {
 	namespace GameAssembly {

@@ -1435,23 +1435,38 @@ void EventBus( EventType Event ) {
 			Toggle2( xPosition + 126, yPosition + 94, &cvarDebugCamera.mEnabled, S( "Debug Camera" ) );
 			Keybind( xPosition + 146, yPosition + 94, S( "Debug Camera Key" ), &cvarDebugCamera.mKey, false, 50.f );
 
-			//Toggle2( xPosition + 126, yPosition + 170, &LayerToggle, S( "Layer Toggle" ) );
-			//Toggle2( xPosition + 126, yPosition + 246, &BattleMode, S( "Battle Mode" ) );
-			//BattleModeKeybind.DoKeybind( xPosition + 126, yPosition + 246, S( "Battle Mode Key" ), false );
+			Toggle2( xPosition + 126, yPosition + 114, &cvarLayerToggle.mEnabled, S( "Layer Toggle" ) );
+			Keybind( xPosition + 126, yPosition + 114, S( "Layer Toggle Key" ), &cvarLayerToggle.mKey, false );
 
-			//Toggle2( xPosition + 126, yPosition + 266, &FastLoot, S( "Fast Loot" ) );
+			Toggle2( xPosition + 126, yPosition + 191, &cvarBattleMode.mEnabled, S( "Battle Mode" ) );
+			Keybind( xPosition + 126, yPosition + 191, S( "Battle Mode Key" ), &cvarBattleMode.mKey, false );
 
+			Toggle2( xPosition + 126, yPosition + 211, &cvarFastLoot, S( "Fast Loot" ) );
 
-			//LootWithoutUntieKeybind.DoKeybind( xPosition + 126, yPosition + 286, S( "Loot Without Untie Key" ), false );
-			//Toggle2( xPosition + 126, yPosition + 286, &LootWithoutUntie, S( "Loot Without Untie" ) );
+			Toggle2( xPosition + 126, yPosition + 233, &cvarLootWithoutUntie.mEnabled, S( "Loot Without Untie" ) );
+			Keybind( xPosition + 156, yPosition + 233, S( "Loot Without Untie Key" ), &cvarLootWithoutUntie.mKey, false, 40.f );
 
-			//InstantPickupKeybind.DoKeybind( xPosition + 126, yPosition + 306, S( "Instant Pickup Key" ), false );
-			//Toggle2( xPosition + 126, yPosition + 306, &InstantPickup, S( "Instant Pickup" ) );
+			Toggle2( xPosition + 126, yPosition + 253, &cvarInfiniteJump, S( "Infinite Jump" ) );
+			Toggle2( xPosition + 126, yPosition + 273, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
 
-			//Toggle2( xPosition + 126, yPosition + 326, &InfiniteJump, S( "Infinite Jump" ) );
+			MultiCombo( xPosition + 116.f, yPosition + 294, S( "Items" ), 0, {
+				{ S( "Tool Cupboard" ), &cvarAutoResetCrafting.mToolCupboard },
+				{ S( "Metal Double Door" ), &cvarAutoResetCrafting.mMetalDoubleDoor },
+				{ S( "Stone Barricade" ), &cvarAutoResetCrafting.mStoneBarricade },
+			} );
 
-			//Toggle2( xPosition + 126, yPosition + 346, &AutoResetCrafting, S( "Auto Reset Crafting" ) );
-			//AutoResetCraftingComboBox.DoMultiSelectComboBox( xPosition + 116, yPosition + 366, S( "Items" ) );
+			MultiCombo( xPosition + 116.f, yPosition + 135, S( "Layers" ), 0, {
+				{ S( "Construction" ), &cvarLayerToggle.mConstruction },
+				{ S( "Transparent" ), &cvarLayerToggle.mTransparent },
+				{ S( "Debris" ), &cvarLayerToggle.mDebris },
+				{ S( "Deployed" ), &cvarLayerToggle.mDeployed },
+				{ S( "Ragdoll" ), &cvarLayerToggle.mRagdoll },
+				{ S( "Terrain" ), &cvarLayerToggle.mTerrain },
+				{ S( "Tree" ), &cvarLayerToggle.mTree },
+				{ S( "World" ), &cvarLayerToggle.mWorld },
+				{ S( "Water" ), &cvarLayerToggle.mWater },
+				{ S( "Clutter" ), &cvarLayerToggle.mClutter }
+			} );
 
 			Groupbox( xPosition + 320, yPosition + 55, 190, 102, S( "FOV Modifier" ) );
 			Toggle2( xPosition + 330, yPosition + 94, &cvarFOVModifier.mEnabled, S( "Enabled" ) );

@@ -164,7 +164,7 @@ void ftFOV() {
 }
 
 void ftFastLoot() {
-    if ( cvarFastLoot )
+    if ( !cvarFastLoot )
         return;
 
     Dictionary<uint64_t, float>* containerLootStartTimes = ItemIcon::static_fields->containerLootStartTimes;
@@ -173,6 +173,53 @@ void ftFastLoot() {
 
     containerLootStartTimes->SetValues( FLT_MIN );
 }   
+
+void ftLayerToggle() {
+    if ( cvarLayerToggle.mEnabled && input::GetKeyDown( cvarLayerToggle.mKey ) ) {
+        Camera* mainCamera = MainCamera::static_fields->mainCamera;
+        if ( !mainCamera )
+            return;
+
+        uintptr_t cachedPtr = mainCamera->m_CachedPtr;
+        if ( !cachedPtr )
+            return;
+
+        cvarLayerToggle.mActive = !cvarLayerToggle.mActive;
+
+        if ( cvarLayerToggle.mActive ) {
+            int layerMask = -537953485;
+
+            if ( cvarLayerToggle.mConstruction )
+                layerMask &= ~2097152;
+            if ( cvarLayerToggle.mTransparent )
+                layerMask &= ~16777216;
+            if ( cvarLayerToggle.mDebris )
+                layerMask &= ~67108864;
+            if ( cvarLayerToggle.mDefault )
+                layerMask &= ~1;
+            if ( cvarLayerToggle.mDeployed )
+                layerMask &= ~256;
+            if ( cvarLayerToggle.mRagdoll )
+                layerMask &= ~512;
+            if ( cvarLayerToggle.mTerrain )
+                layerMask &= ~8388608;
+            if ( cvarLayerToggle.mTree )
+                layerMask &= ~1073741824;
+            if ( cvarLayerToggle.mWorld )
+                layerMask &= ~65536;
+            if ( cvarLayerToggle.mWater )
+                layerMask &= ~16;
+            if ( cvarLayerToggle.mClutter )
+                layerMask &= ~33554432;
+
+            WriteMemory<int>( cachedPtr + 0x43C, layerMask );
+        }
+
+        else {
+            WriteMemory<int>( cachedPtr + 0x43C, -537953485 );
+        }
+    }
+}
 
 void ftDebugCamera() {
     static utility::Timer<TimeUnit::milliseconds> tKeepAlive;
@@ -248,6 +295,59 @@ void ftDebugCamera() {
     }
 }
 
+void ftAutoResetCrafting() {
+    if ( !cvarAutoResetCrafting.mEnabled )
+        return;
+
+    if ( !CraftingQueue::static_fields->isCrafting )
+        return;
+
+    CraftingQueue* instance = SingletonComponent<CraftingQueue>::static_fields->Instance;
+    if ( !instance )
+        return;
+
+    List<CraftingQueueIcon*>* icons = instance->icons;
+    if ( !icons )
+        return;
+
+    auto [ count, buffer ] = icons->Get();
+    if ( !buffer || ( count <= 1 || count > 80 ) )
+        return;
+
+    CraftingQueueIcon* icon = buffer->Get( 0 );
+    if ( !icon )
+        return;
+
+    ItemDefinition* item = icon->item;
+    if ( !item )
+        return;
+
+    int itemid = item->itemid;
+    if ( !( itemid == -97956382 && cvarAutoResetCrafting.mToolCupboard ) &&
+        !( itemid == 1390353317 && cvarAutoResetCrafting.mMetalDoubleDoor ) &&
+        !( itemid == 15388698 && cvarAutoResetCrafting.mStoneBarricade ) )
+        return;
+
+    float time = Time::get_realtimeSinceStartup();
+    if ( time > cvarAutoResetCrafting.mNextCancelTime && ( icon->endTime - time ) < 2.f ) {
+        for ( int i = 1; i < count; i++ ) {
+            CraftingQueueIcon* _icon = buffer->Get( i );
+            if ( !_icon )
+                continue;
+
+            ItemDefinition* _item = _icon->item;
+            if ( !_item )
+                continue;
+
+            if ( _item->itemid == itemid ) {
+                remote_call::Call( hGameAssembly + Offsets::CraftingQueueIcon::FastTrack, ( uint64_t )_icon );
+                cvarAutoResetCrafting.mNextCancelTime = time + 1.5f;
+                break;
+            }
+        }
+    }
+}
+
 void ftReset() {
     cvarTOD.mDirty = false;
     cvarFOVModifier.mDirty = false;
@@ -262,6 +362,7 @@ void ftSlow() {
     ftRecoilModifier();
     ftSpreadModifier();
     ftWeaponModifications();
+    ftAutoResetCrafting();
 }
 
 void ftFast() {
@@ -272,5 +373,6 @@ void ftFast() {
         ftFOV();
         ftFastLoot();
         ftDebugCamera();
+        ftLayerToggle();
     }
 }

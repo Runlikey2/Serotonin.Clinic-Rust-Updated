@@ -1239,8 +1239,8 @@ public:
 
 class RustCamera {
 public:
-    WRAP_PLACEMENT( float, ambientLightNight, 0xDC );
-    WRAP_PLACEMENT( float, ambientLightMultiplier, 0xE0 );
+    WRAP_PLACEMENT( float, ambientLightNight, Offsets::RustCamera::ambientLightNight );
+    WRAP_PLACEMENT( float, ambientLightMultiplier, Offsets::RustCamera::ambientLightMultiplier );
 };
 
 class MainCamera {
