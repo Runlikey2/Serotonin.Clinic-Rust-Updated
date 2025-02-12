@@ -456,7 +456,7 @@ void tRender() {
                 Aimbot( tTimer.GetDeltaTime() );
             }
 
-            if ( lContext.mEntities ) {
+            if ( lContext.mEntities && !( cvarBattleMode.mEnabled && cvarBattleMode.mActive ) ) {
                 Entities* entities = lContext.mEntities;
 
                 DrawEntities( entities->mResources, &cvarResourcesMaximumDistance );
@@ -516,6 +516,10 @@ void tRender() {
 
         DrawStringA( 10.f, 6.f, 16.f, SHADOW | UI_FONT, COL32( 255, 255, 255, 255 ), S( "serotonin" ) );
         DrawStringA( 61.f, 6.f, 16.f, SHADOW | UI_FONT, COL32( 194, 100, 255, 255 ), S( ".clinic" ) );
+
+        if ( cvarBattleMode.mEnabled && cvarBattleMode.mActive ) {
+            DrawStringA( 10.f, 24.f, 16.f, SHADOW | UI_FONT, COL32( 255, 0, 0, 255 ), S( "BATTLE MODE" ) );
+        }
 
         if ( input::GetKeyDown( cvarMenuKey ) ) {
             lContext.mMenuOpen = !lContext.mMenuOpen;

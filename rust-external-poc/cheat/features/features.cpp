@@ -361,6 +361,21 @@ void ftLookingAt() {
     }
 }
 
+void ftMovement() {
+    if ( !cvarInfiniteJump )
+        return;
+
+    PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
+    if ( !movement )
+        return;
+
+    float time = Time::get_time();
+
+    movement->groundTime = time + 0.2f;
+    movement->jumpTime = time - 1.f;
+    movement->landTime = time - 0.4f;
+}
+
 void ftReset() {
     cvarTOD.mDirty = false;
     cvarFOVModifier.mDirty = false;
@@ -388,5 +403,10 @@ void ftFast() {
         ftDebugCamera();
         ftLayerToggle();
         ftLookingAt();
+        ftMovement();
+
+        if ( cvarBattleMode.mEnabled && input::GetKeyDown( cvarBattleMode.mKey ) ) {
+            cvarBattleMode.mActive = !cvarBattleMode.mActive;
+        }
     }
 }

@@ -916,6 +916,39 @@ public:
     WRAP_PLACEMENT( float, _maxHealth, Offsets::BaseCombatEntity::_maxHealth );
 };
 
+class BaseMovement {
+public:
+    template <typename T>
+    class EncryptedValue {
+    public:
+        T Get() {
+
+        }
+
+        void Set( T value ) {
+            uint32_t* values = ( uint32_t* )&value;
+
+            constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
+
+            for ( uint32_t i = 0; i < iterations; i++ ) {
+                uint32_t a = values[ i ] ^ 0x189DCFC7;
+                values[ i ] = ( ( a << 12 ) | ( a >> 20 ) ) ^ 0xA058DB0ELL;
+            }
+
+            _value = value;
+        }
+
+        T _value;
+    };
+};  
+
+class PlayerWalkMovement : public BaseMovement {
+public:
+    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime );
+    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime );
+    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime );
+};
+
 class Phrase {
 public:
     WRAP_PLACEMENT( String*, english, Offsets::Translate_Phrase::english );
