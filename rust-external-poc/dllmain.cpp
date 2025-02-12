@@ -49,6 +49,7 @@ ClassLookup lClasses[] = {
     { &LoadingScreen::klass, nullptr, H( "LoadingScreen" ) },
     { &MixerSnapshotManager::klass, nullptr, H( "MixerSnapshotManager" ) },
     { &CraftingQueue::klass, nullptr, H( "CraftingQueue" ) },
+    { &FreeableLootContainer::klass, nullptr, H( "FreeableLootContainer" ) }
 };
 
 int lClassPopulateCount = 0;

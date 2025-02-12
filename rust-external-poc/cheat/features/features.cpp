@@ -348,6 +348,19 @@ void ftAutoResetCrafting() {
     }
 }
 
+void ftLookingAt() {
+    if ( cvarLootWithoutUntie.mEnabled && input::GetKeyDown( cvarLootWithoutUntie.mKey ) ) {
+        BaseEntity* lookingAtEntity = uLocalPlayer.mEntity->_lookingAtEntity;
+        if ( !lookingAtEntity )
+            return;
+
+        if ( lookingAtEntity->klass == FreeableLootContainer::klass ) {
+            remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC,
+                ( uint64_t )lookingAtEntity, remote_call::CreateString( S( L"RPC_OpenLoot" ) ) );
+        }
+    }
+}
+
 void ftReset() {
     cvarTOD.mDirty = false;
     cvarFOVModifier.mDirty = false;
@@ -374,5 +387,6 @@ void ftFast() {
         ftFastLoot();
         ftDebugCamera();
         ftLayerToggle();
+        ftLookingAt();
     }
 }

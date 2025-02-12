@@ -1486,3 +1486,8 @@ public:
     inline static Il2CppClass* klass;
     inline static StaticFields* static_fields;
 };
+
+class FreeableLootContainer {
+public:
+    inline static Il2CppClass* klass;
+};
