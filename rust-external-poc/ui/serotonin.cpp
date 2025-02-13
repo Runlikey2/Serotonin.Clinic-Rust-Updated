@@ -687,7 +687,13 @@ void Combo( float x, float y, const char* label, uint64_t chash, int* value, std
 	{
 		if ( Rect( x + 13.f, y + 20.f, 165.f, 23.f ).Contains(lCursorPosition) )
 		{
-			lActiveCombo = active ? 0 : hash;
+			if ( lActiveCombo == 0 ) {
+				lActiveCombo = hash;
+			}
+
+			else if ( active ) {
+				lActiveCombo = 0;
+			}
 		}
 
 		else if ( !Rect( x + 13.f, y + 43.f, 165.f, 23.f * options.size() ).Contains(lCursorPosition) && active )
@@ -733,7 +739,13 @@ void MultiCombo( float x, float y, const char* label, uint64_t chash, std::initi
 	{
 		if ( Rect( x + 13.f, y + 20.f, 165.f, 23.f ).Contains(lCursorPosition) )
 		{
-			lActiveCombo = active ? 0 : hash;
+			if ( lActiveCombo == 0 ) {
+				lActiveCombo = hash;
+			}
+
+			else if ( active ) {
+				lActiveCombo = 0;
+			}
 		}
 		
 		else if ( !Rect( x + 13.f, y + 43.f, 165.f, 23.f * ( float )options.size() ).Contains(lCursorPosition) && active )
@@ -981,11 +993,11 @@ void EventBus( EventType Event ) {
 	xPosition = lMenu.x;
 	yPosition = lMenu.y;
 
-	if ( Event == REPAINT )
-		DrawMenuBackground( ( float )xPosition, ( float )yPosition );
-
 	if ( !AcceptedDisclaimer )
 		DoWarning();
+
+	if ( Event == REPAINT )
+		DrawMenuBackground( ( float )xPosition, ( float )yPosition );
 
 	Tab( xPosition, yPosition + 50.f, S( "Combat" ), Tabs::Combat );
 	Tab( xPosition, yPosition + 85.f, S( "Visuals" ), Tabs::Visuals );
