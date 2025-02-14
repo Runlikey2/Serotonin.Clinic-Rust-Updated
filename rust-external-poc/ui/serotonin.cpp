@@ -983,9 +983,9 @@ void DrawRadar() {
 
 void DrawRadarBlip( Vector3 cameraPosition, Vector3 position, float cameraYaw, uint32_t color ) {
 	Vector3 delta = position - cameraPosition;
-	float yaw = ( -atan2f( delta.x, -delta.z ) ) - cameraYaw;
+	float yaw = ( -crt::atan2f( delta.x, -delta.z ) ) - cameraYaw;
 	float distance = delta.Length2D() / cvarRadar.mScale;
-	float sy = sinf( yaw ), cy = cosf( yaw );
+	float sy = crt::sinf( yaw ), cy = crt::cosf( yaw );
 	float x = sy * distance;
 	float y = cy * distance;
 
