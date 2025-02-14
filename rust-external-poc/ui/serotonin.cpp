@@ -429,9 +429,11 @@ void Toggle2( float x, float y, bool* value, const char* label, uint32_t color =
 	}
 }
 
+uint64_t lActiveCombo;
+
 void SliderInt( float x, float y, int& value, float min, float max, const char* label, const char* unit )
 {
-	if ( CurrentEventType == MOUSE_DRAG )
+	if ( CurrentEventType == MOUSE_DRAG && lActiveCombo == 0 )
 	{
 		if ( Rect( x - 1.f, y + 20.f, 168.f, 9.f ).Contains( lCursorPosition ) )
 		{
@@ -470,7 +472,7 @@ void SliderInt( float x, float y, int& value, float min, float max, const char* 
 
 void SliderFloat( float x, float y, float& value, float min, float max, const char* label, const char* fmt )
 {
-	if ( CurrentEventType == MOUSE_DRAG )
+	if ( CurrentEventType == MOUSE_DRAG && lActiveCombo == 0 )
 	{
 		if ( Rect( x - 1.f, y + 20.f, 168.f, 9.f ).Contains( lCursorPosition ) )
 		{
@@ -512,7 +514,7 @@ void SliderFloat( float x, float y, float& value, float min, float max, const ch
 
 void SliderInt2( float x, float y, int* value, float min, float max, const char* label, const char* unit )
 {
-	if ( CurrentEventType == MOUSE_DRAG )
+	if ( CurrentEventType == MOUSE_DRAG && lActiveCombo == 0 )
 	{
 		if ( Rect( x - 1.f, y + 20.f, 168.f, 9.f ).Contains( lCursorPosition ) )
 		{
@@ -676,8 +678,6 @@ void ColorPicker( float x, float y, uint32_t* color, bool alpha, const char* lab
 		clr->a = a & 0xFF;
 	}
 }
-
-uint64_t lActiveCombo;
 
 void Combo( float x, float y, const char* label, uint64_t chash, int* value, std::initializer_list<const char*> options ) {
 	uint64_t hash = chash ? chash : utility::Hash( label );
@@ -1191,6 +1191,7 @@ void EventBus( EventType Event ) {
 			TestTab( xPosition + 115, yPosition + 260, S( "Tool Cupboard" ), 5, TestTabIndex );
 			TestTab( xPosition + 115, yPosition + 295, S( "Backpack" ), 6, TestTabIndex );
 			TestTab( xPosition + 115, yPosition + 330, S( "Dropped Items" ), 7, TestTabIndex );
+			TestTab( xPosition + 115, yPosition + 365, S( "Raids" ), 8, TestTabIndex );
 
 			switch ( TestTabIndex )
 			{
@@ -1286,6 +1287,22 @@ void EventBus( EventType Event ) {
 
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarDroppedItemsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
+			case 8:
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Raids" ), true );
+				Toggle2( xPosition + 330.f, yPosition + 94, &cvarRaids.mEnabled, S( "Enabled" ) );
+				ColorPicker( xPosition + 480, yPosition + 94, &cvarRaids.mColor, false, S( "Raids Color" ) );
+				SliderInt2( xPosition + 332, yPosition + 171, &cvarRaids.mMaximumTime, 0.f, 1800.f, S( "Maximum Time" ), S( "s" ) );
+				SliderInt2( xPosition + 332, yPosition + 210, &cvarRaids.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
+
+				MultiCombo( xPosition + 320, yPosition + 115, S( "Explosives" ), 0, {
+					{ S( "Rocket" ), &cvarRaids.mRocket },
+					{ S( "Incendiary Rocket" ), &cvarRaids.mIncendiaryRocket },
+					{ S( "Explosive Ammo" ), &cvarRaids.mExplosiveAmmo },
+					{ S( "C4" ), &cvarRaids.mTimedExplosive },
+					{ S( "Satchel Charge" ), &cvarRaids.mSatchelCharge },
+					{ S( "HE Grenade" ), &cvarRaids.mHEGrenade },
+					{ S( "MLRS" ), &cvarRaids.mMLRSRocket }
+				} );
 			}
 			break;
 		case Test2:

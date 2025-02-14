@@ -261,7 +261,7 @@ void ftDebugCamera() {
            return;
        }
 
-       uintptr_t client = GameManager::static_fields->client;
+       GameManager* client = GameManager::static_fields->client;
        if ( !client )
            return;
 
@@ -283,7 +283,7 @@ void ftDebugCamera() {
 
        if ( !cameraMan ) {
            remote_call::Call( hGameAssembly + Offsets::GameManager::CreatePrefab,
-               client, remote_call::CreateString( S( L"assets/bundled/prefabs/system/debug/debug_camera.prefab" ) ), true );
+               ( uint64_t )client, remote_call::CreateString( S( L"assets/bundled/prefabs/system/debug/debug_camera.prefab" ) ), true );
 
            remote_call::Call( hGameAssembly + Offsets::BasePlayer::OnViewModeChanged, ( uint64_t )uLocalPlayer.mEntity );
        }

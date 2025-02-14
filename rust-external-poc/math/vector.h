@@ -87,6 +87,14 @@ inline bool operator!=( Vector2 lhs, Vector2 rhs ) {
 	return lhs.x != rhs.x || lhs.y != rhs.y;
 }
 
+class Vector2i {
+public:
+	int x, y;
+
+	Vector2i() : x( 0 ), y( 0 ) {};
+	Vector2i( int _x, int _y ) : x( _x ), y( _y ) {};
+};
+
 struct Vector3 {
 	float x, y, z;
 

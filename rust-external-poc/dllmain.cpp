@@ -31,6 +31,7 @@ ClassLookup lClasses[] = {
     { nullptr, &Server::static_fields, H( ConVar_Server_Static_ClassNameShort ) },
     { nullptr, &GameManager::static_fields, H( GameManager_Static_ClassNameShort ) },
     { nullptr, &CraftingQueue::static_fields, H( CraftingQueue_Static_ClassNameShort ) },
+    { nullptr, &World::static_fields, H( World_Static_ClassNameShort ) },
     { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
     { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
     { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },

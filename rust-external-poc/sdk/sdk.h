@@ -324,6 +324,10 @@ public:
             return ReadMemory<Vector3>( mTransformAccess.mHierarchyAddress + 0x90 );
         }
 
+        void set_localPositionFast( Vector3 value ) {
+            return WriteMemory<Vector3>( mTransformAccess.mHierarchyAddress + 0x90, value );
+        }
+
         Vector3 get_position() {
             return TransformInternal( this ).get_position();
         }
@@ -1471,12 +1475,36 @@ public:
     inline static uintptr_t static_fields;
 };
 
+class Poolable : public Component {
+public:
+
+};
+
+template <typename T>
+class Stack {
+public:
+    WRAP_PLACEMENT( Array<T>*, _array, 0x10 );
+};
+
+class PrefabPool {
+public:
+    WRAP_PLACEMENT( Stack<Poolable*>*, stack, Offsets::PrefabPool::stack );
+};
+
+class PrefabPoolCollection {
+public:
+    typedef Dictionary<uint32_t, PrefabPool*>* Type;
+    WRAP_PLACEMENT( Type, storage, Offsets::PrefabPoolCollection::storage );
+};
+
 class GameManager {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT( uintptr_t, client, Offsets::GameManager_Static::client );
+        WRAP_PLACEMENT( GameManager*, client, Offsets::GameManager_Static::client );
     };
+
+    WRAP_PLACEMENT( PrefabPoolCollection*, pool, Offsets::GameManager::pool );
 
     inline static StaticFields* static_fields;
 };
@@ -1535,4 +1563,59 @@ class DroppedItemContainer {
 public:
     WRAP_PLACEMENT( uint64_t, playerSteamID, Offsets::DroppedItemContainer::playerSteamID );
     WRAP_PLACEMENT( String*, _playerName, Offsets::DroppedItemContainer::_playerName );
+};
+
+class World {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( int, _size, Offsets::World_Static::_size );
+    };
+
+    inline static StaticFields* static_fields;
+};
+
+class MapHelper {
+public:
+    static Vector2i PositionToGrid( Vector3 position ) {
+        float num = 146.28572f;
+        float worldSize = ( float )World::static_fields->_size;
+        int num2 = ( int )crt::floorf( worldSize / num + 0.001f );
+        float num3 = worldSize / num2;
+        Vector2 vector = Vector2( ( float )( 0l - ( long )worldSize ) / 2.f, worldSize / 2.f );
+        Vector2 vector2 = Vector2( position.x - vector.x, vector.y - position.z );
+        int x = ( int )crt::floorf( vector2.x / num3 );
+        int y = ( int )crt::floorf( vector2.y / num3 );
+        return Vector2i( x, y );
+    }
+
+    static const char* GridToString( Vector2i grid, char* buffer, uint32_t size ) {
+        grid.x = max( grid.x, 0 );
+        int i = grid.x + 1;
+        int bufferIndex = 0;
+        while ( i > 0 ) {
+            i--;
+            if ( bufferIndex < size - 1 ) {
+                buffer[ bufferIndex++ ] = ( char )( 'A' + i % 26 );
+            }
+            i /= 26;
+        }
+        for ( int start = 0, end = bufferIndex - 1; start < end; ++start, --end ) {
+            char temp = buffer[ start ];
+            buffer[ start ] = buffer[ end ];
+            buffer[ end ] = temp;
+        }
+        if ( bufferIndex < size - 1 ) {
+            buffer[ bufferIndex++ ] = '\0';
+            crt::snprintf( buffer + bufferIndex - 1, size - bufferIndex + 1, S( "%d" ), grid.y );
+        }
+        else {
+            buffer[ size - 1 ] = '\0';
+        }
+        return buffer;
+    }
+
+    static const char* PositionToString( Vector3 position, char* buffer, uint32_t size ) {
+        return GridToString( PositionToGrid( position ), buffer, size );
+    }
 };

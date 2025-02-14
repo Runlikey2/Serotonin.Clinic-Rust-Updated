@@ -222,6 +222,45 @@ void DrawNamedEntities( ImVector<NEntity>& entities ) {
     }
 }
 
+static char* lEffectFormats[ _countof( uRaidEffects ) ] = { "Rocket x%hd", "Incendiary Rocket x%hd", 
+    "Explosive Ammo x%hd", "C4 x%hd", "Satchel Charge x%hd", "HE Grenade x%hd", "MLRS x%hd" };
+
+void DrawRaids() {
+    uint64_t currentTime = uTimer.GetElapsed();
+
+    for ( Raid& raid : uRaids ) {
+        if ( raid.mActiveTime == UINT64_MAX )
+            continue;
+
+        uint64_t duration = ( currentTime - raid.mActiveTime ) / 1000;
+        if ( duration > cvarRaids.mMaximumTime ) {
+            raid.mActiveTime = UINT64_MAX;
+            continue;
+        }
+
+        float distance = lContext.mCameraPosition.Distance( raid.mPosition );
+        if ( distance > cvarRaids.mMaximumDistance )
+            continue;
+
+        Vector2 screen;
+        if ( !WorldToScreen( &raid.mPosition, &screen ) )
+            continue;
+
+        float offset = 0.f;
+        DrawStringA( screen.x, screen.y, cvarFontSize, SHADOW | UI_FONT, cvarRaids.mColor, FormatStringA( S( "Raid [%s] [%dm]" ), raid.mLocation, ( int )distance ) );
+        offset += cvarFontSize - 2.f;
+
+        for ( int i = 0; i < _countof( uRaidEffects ); i++ ) {
+            if ( raid.mEffects[ i ] > 0 ) {
+                DrawStringA( screen.x, screen.y + offset, cvarFontSize, SHADOW | UI_FONT, cvarRaids.mColor, FormatStringA( lEffectFormats[ i ], raid.mEffects[ i ] ) );
+                offset += cvarFontSize - 2.f;
+            }
+        }
+
+        DrawStringA( screen.x, screen.y + offset, cvarFontSize, SHADOW | UI_FONT, cvarRaids.mColor, FormatStringA( S( "%ds" ), duration ) );
+    }
+}
+
 struct Bounds {
     float left, right, top, bottom;
 };
@@ -500,6 +539,10 @@ void tRender() {
                 DrawDroppedItems( entities->mDroppedItems );
                 DrawToolCupboards( entities->mToolCupboards );
                 DrawHackableCrates( entities->mHackableCrates );
+            }
+
+            if ( cvarRaids.mEnabled ) {
+                DrawRaids();
             }
 
             lContext.mTarget = nullptr;

@@ -85,6 +85,32 @@ struct EntityInfo {
         mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mFlags( flags ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
+inline uint32_t uRaidEffects[] = {
+    PREFAB( "assets/prefabs/weapons/rocketlauncher/effects/rocket_explosion.prefab" ),
+    PREFAB( "assets/prefabs/weapons/rocketlauncher/effects/rocket_explosion_incendiary.prefab" ),
+    PREFAB( "assets/bundled/prefabs/fx/impacts/additive/explosion.prefab" ),
+    PREFAB( "assets/prefabs/tools/c4/effects/c4_explosion.prefab" ),
+    PREFAB( "assets/prefabs/weapons/satchelcharge/effects/satchel-charge-explosion.prefab" ),
+    PREFAB( "assets/prefabs/ammo/40mmgrenade/effects/40mm_he_explosion.prefab" ),
+    PREFAB( "assets/content/vehicles/mlrs/effects/pfx_mlrs_rocket_explosion_ground.prefab" )
+};
+
+struct Raid {
+    Vector3 mPosition;
+    char mLocation[ 8 ];
+    uint64_t mActiveTime = UINT64_MAX;
+    uint16_t mEffects[ _countof( uRaidEffects ) ];
+
+    Raid() {};
+    Raid( Vector3 position, float time, int effect ) : mPosition( position ), mActiveTime( time ) {
+        memset( mEffects, 0, sizeof( mEffects ) );
+        MapHelper::PositionToString( position, mLocation, sizeof( mLocation ) );
+        mEffects[ effect ]++;
+    }
+};
+
+inline Raid uRaids[ 128 ];
+
 enum Bones {
     neck = 46,
     head = 47,

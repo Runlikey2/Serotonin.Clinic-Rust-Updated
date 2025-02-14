@@ -221,6 +221,23 @@ DEFINE_FEATURE( cvarRadar,
 	CvarF mScale = CvarF( H( "Radar Scale" ), 1.f );
 );
 
+DEFINE_FEATURE( cvarRaids,
+	Cvar mEnabled = Cvar( H( "Raids" ), true );
+	Cvar mRocket = Cvar( H( "Raids Rocket" ), true );
+	Cvar mIncendiaryRocket = Cvar( H( "Raids Incendiary Rocket" ), false );
+	Cvar mExplosiveAmmo = Cvar( H( "Raids Explosive Ammo" ), true );
+	Cvar mTimedExplosive = Cvar( H( "Raids Timed Explosive" ), true );
+	Cvar mSatchelCharge = Cvar( H( "Raids Satchel Charge" ), true );
+	Cvar mHEGrenade = Cvar( H( "Raids HE Grenade" ), true );
+	Cvar mMLRSRocket = Cvar( H( "Raids MLRS Rocket" ), true );
+	CvarI mMaximumTime = CvarI( H( "Raids Maximum Time" ), 300 );
+	CvarI mMaximumDistance = CvarI( H( "Raids Maximum Distance" ), 10000 );
+	CvarUI mColor = CvarUI( H( "Raids Color" ), COL32( 255, 0, 0, 255 ) );
+);
+
+inline bool* uExplosives[] = { &cvarRaids.mRocket, &cvarRaids.mIncendiaryRocket, &cvarRaids.mExplosiveAmmo, 
+	&cvarRaids.mTimedExplosive, &cvarRaids.mSatchelCharge, &cvarRaids.mHEGrenade, &cvarRaids.mMLRSRocket };
+
 inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 255, 255, 255 ) );
 inline Visual cvarWounded = WRAP_VISUAL( "Wounded", true, 500, COL32( 255, 0, 0, 255 ) );
 inline Visual cvarSleeper = WRAP_VISUAL( "Sleeper", false, 30, COL32( 255, 255, 255, 255 ) );

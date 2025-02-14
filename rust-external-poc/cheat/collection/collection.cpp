@@ -388,6 +388,116 @@ void CacheLocalPlayer( PlayerInfo* playerInfo ) {
     ftSlow();
 }
 
+void CacheRaids() {
+    GameManager* client = GameManager::static_fields->client;
+    if ( !client )
+        return;
+
+    PrefabPoolCollection* pool = client->pool;
+    if ( !pool )
+        return;
+
+    auto storage = pool->storage;
+    if ( !storage )
+        return;
+
+    auto [ count, buffer ] = storage->Get();
+    if ( !buffer || ( count > 65536 ) )
+        return;
+
+    auto entries = buffer->ReadAll( count );
+    if ( !entries )
+        return;
+
+    for ( int i = 0; i < count; i++ ) {
+        for ( int j = 0; j < _countof( uRaidEffects ); j++ ) {
+            if ( entries[ i ].key != uRaidEffects[ j ] )
+                continue;
+
+            if ( !*uExplosives[ j ] )
+                continue;
+
+            PrefabPool* prefabPool = entries[ i ].value;
+            if ( !prefabPool )
+                continue;
+
+            Stack<Poolable*>* stack = prefabPool->stack;
+            if ( !stack )
+                continue;
+
+            Array<Poolable*>* _array = stack->_array;
+            if ( !_array )
+                continue;
+
+            auto [_count, _buffer] = _array->Get();
+            if ( !_buffer || ( _count > 65536 ) )
+                return;
+
+            for ( int k = 0; k < _count; k++ ) {
+                Poolable* poolable = _buffer[ k ];
+                if ( !poolable )
+                    continue;
+
+                CachedTransform cachedTransform = poolable->get_cachedTransform();
+                if ( !cachedTransform.Valid() )
+                    continue;
+
+                Vector3 localPosition = cachedTransform.get_localPositionFast();
+                if ( localPosition.Empty() )
+                    continue;
+
+                bool present = false;
+                int useIndex = -1, topIndex = -1;
+
+                for ( int l = 0; l < _countof( uRaids ); l++ ) {
+                    Raid* raid = &uRaids[ l ];
+
+                    // Try to find an empty slot at the same time
+                    if ( raid->mActiveTime == UINT64_MAX ) {
+                        useIndex = l;
+                        continue;
+                    }
+
+                    if ( localPosition.DistanceSquared( raid->mPosition ) < _pow2f( 30.f ) ) {
+                        raid->mEffects[ j ]++;
+                        raid->mActiveTime = uTimer.GetElapsed();
+                        present = true;
+                        break;
+                    }
+
+                    topIndex = l;
+                }
+
+                if ( !present ) {
+                    // Use the empty slot we've already found
+                    if ( useIndex != -1 ) {
+                        uRaids[ useIndex ] = Raid( localPosition, uTimer.GetElapsed(), j );
+                    }
+
+                    // Try to find an empty slot starting at the top index we've cached
+                    else {
+                        for ( int m = topIndex; m < _countof( uRaids ); m++ ) {
+                            Raid* raid = &uRaids[ m ];
+                            if ( raid->mActiveTime == UINT64_MAX )
+                                continue;
+
+                            uRaids[ m ] = Raid( localPosition, uTimer.GetElapsed(), j );
+                            break;
+                        }
+                    }
+                }
+
+                // "Kill" the effect
+                cachedTransform.set_localPositionFast( Vector3() );
+            }
+
+            crt::free( _buffer );
+        }
+    }
+
+    crt::free( entries );
+}
+
 template <typename T>
 concept IsEntity = std::is_base_of_v<Entity, T>;
 
@@ -413,7 +523,7 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
 
 void tCollect() {
     uRunning[ 1 ] = true;
-    utility::Timer<TimeUnit::milliseconds> tEntities, tPlayers;
+    utility::Timer<TimeUnit::milliseconds> tEntities, tPlayers, tRaids;
 
     while ( uRunning[ 0 ] ) {
         LI_FN( Sleep ).cached()( 1 );
@@ -987,6 +1097,10 @@ void tCollect() {
             qUpdate.push( msg );
             qRender.push( msg );
             crt::free( players );
+        }
+
+        if ( tRaids.HasElapsed( 500 ) ) {
+            CacheRaids();
         }
     }
 
