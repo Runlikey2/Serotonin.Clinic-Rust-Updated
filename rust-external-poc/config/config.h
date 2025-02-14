@@ -215,16 +215,16 @@ DEFINE_FEATURE( cvarBattleMode,
 	bool mActive;
 );
 
+DEFINE_FEATURE( cvarRadar,
+	Cvar mEnabled = Cvar( H( "Radar" ), false );
+	CvarF mRadius = CvarF( H( "Radar Radius" ), 150.f );
+	CvarF mScale = CvarF( H( "Radar Scale" ), 1.f );
+);
+
 inline PlayerVisuals cvarPlayers = WRAP_PLAYER_VISUALS( "Players", COL32( 255, 255, 255, 255 ) );
-inline Cvar cvarPlayersDrawWounded = Cvar( H( "Players Draw Wounded" ), true );
-inline CvarUI cvarPlayersWoundedColor = CvarUI( H( "Players Wounded Color" ), COL32( 255, 0, 0, 255 ) );
-inline CvarI cvarPlayersWoundedMaximumDistance = CvarI( H( "Players Wounded Maximum Distance" ), 60 );
-inline Cvar cvarPlayersDrawSleepers = Cvar( H( "Players Draw Sleepers" ), false );
-inline CvarUI cvarPlayersSleepersColor = CvarUI( H( "Players Sleepers Color" ), COL32( 255, 255, 255, 255 ) );
-inline CvarI cvarPlayersSleepersMaximumDistance = CvarI( H( "Players Sleepers Maximum Distance" ), 30 );
-inline Cvar cvarPlayersDrawCorpses = Cvar( H( "Players Draw Corpses" ) );
-inline CvarUI cvarPlayersCorpsesColor = CvarUI( H( "Players Corpses Color" ), COL32( 255, 255, 255, 255 ) );
-inline CvarI cvarPlayersCorpsesMaximumDistance = CvarI( H( "Players Corpses Maximum Distance" ), 100 );
+inline Visual cvarWounded = WRAP_VISUAL( "Wounded", true, 500, COL32( 255, 0, 0, 255 ) );
+inline Visual cvarSleeper = WRAP_VISUAL( "Sleeper", false, 30, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarCorpse = WRAP_VISUAL( "Corpse", true, 100, COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersInventoryFlags = Cvar( H( "Players Inventory Flags" ), false );
 inline Cvar cvarPlayersInventoryFlagsC4 = Cvar( H( "Players Inventory Flags C4" ), false );
 inline Cvar cvarPlayersInventoryFlagsLauncher = Cvar( H( "Players Inventory Flags Launcher" ), false );
@@ -294,6 +294,7 @@ inline Visual cvarShark = WRAP_VISUAL( "Shark", false, 500, COL32( 255, 255, 255
 inline CvarI cvarAnimalsMaximumDistance = CvarI( H( "Animals Maximum Distance" ), 500 );
 
 inline Visual cvarToolCupboard = WRAP_VISUAL( "Tool Cupboard", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarBackpack = WRAP_VISUAL( "Backpack", false, 500, COL32( 255, 255, 255, 255 ) );
 
 inline Visual cvarRedBarrel = WRAP_VISUAL( "Red Barrel", false, 500, COL32( 26, 188, 156, 255 ) );
 inline Visual cvarBlueBarrel = WRAP_VISUAL( "Blue Barrel", false, 500, COL32( 46, 204, 113, 255 ) );

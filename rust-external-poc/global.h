@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+inline bool uMenuOpen = true;
+
 inline bool uRunning[ 3 ];
 inline char uRunLock;
 

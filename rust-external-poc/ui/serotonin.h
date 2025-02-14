@@ -60,3 +60,5 @@ enum TestSubTabs {
 
 void DrawMenu( Rect rect );
 void DrawBelt( void* player_ );
+void DrawRadar();
+void DrawRadarBlip( Vector3 cameraPosition, Vector3 position, float cameraYaw, uint32_t color );

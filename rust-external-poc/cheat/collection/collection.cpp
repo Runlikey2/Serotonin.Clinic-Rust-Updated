@@ -137,6 +137,40 @@ void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
     entities.emplace_back( -1, cachedTransform, position, parented, days, hours, minutes );
 }
 
+void CacheCorpse( ImVector<NEntity>& entities, EntityInfo* info ) {
+    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
+        return;
+
+    LootableCorpse* lootableCorpse = ( LootableCorpse* )info->mEntity;
+    if ( !lootableCorpse )
+        return;
+
+    bool parented = info->mParentEntity != nullptr;
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    entities.emplace_back( EntityRegistry::PLAYER_CORPSE, cachedTransform, position, parented, lootableCorpse->_playerName );
+}
+
+void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
+    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
+    if ( !cachedTransform.Valid() )
+        return;
+
+    DroppedItemContainer* droppedItemContainer = ( DroppedItemContainer* )info->mEntity;
+    if ( !droppedItemContainer )
+        return;
+
+    bool parented = info->mParentEntity != nullptr;
+    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    if ( position.Empty() )
+        return;
+
+    entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, cachedTransform, position, parented, droppedItemContainer->_playerName );
+}
+
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
     Model* model = playerInfo->mModel;
     if ( !model )
@@ -667,6 +701,7 @@ void tCollect() {
                     }
 
                     case PREFAB( "assets/prefabs/deployable/tool cupboard/cupboard.tool.deployed.prefab" ):
+                    case PREFAB( "assets/prefabs/deployable/tool cupboard/retro/cupboard.tool.retro.deployed.prefab" ):
                     case PREFAB( "assets/prefabs/deployable/tool cupboard/shockbyte/cupboard.tool.shockbyte.deployed.prefab" ): {
                         CacheToolCupboard( msg->mToolCupboards, &entityInfo );
                         break;
@@ -832,6 +867,17 @@ void tCollect() {
                         CacheIEntity( msg->mDroppedItems, &entityInfo );
                         break;
                     }
+
+                    case PREFAB( "assets/prefabs/player/player_corpse.prefab" ):
+                    case PREFAB( "assets/prefabs/player/player_corpse_new.prefab" ): {
+                        CacheCorpse( msg->mNamedEntities, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/prefabs/misc/item drop/item_drop_backpack.prefab" ): {
+                        CacheBackpack( msg->mNamedEntities, &entityInfo );
+                        break;
+                    }
                 }
             }
 
@@ -852,6 +898,7 @@ void tCollect() {
             UpdateEntityPositions( entities->mSupplyDrops );
             UpdateEntityPositions( entities->mTraps, false );
             UpdateEntityPositions( entities->mDroppedItems );
+            UpdateEntityPositions( entities->mNamedEntities );
         }
 
         if ( tPlayers.HasElapsed( 250 ) ) {

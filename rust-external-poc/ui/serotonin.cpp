@@ -872,6 +872,7 @@ struct Draggable {
 
 Draggable lMenu = { Rect( 300.f, 300.f, 525.f, 40.f ), 300.f, 300.f };
 Draggable lBelt = { Rect( 100.f, 100.f, 200.f, 154.f ), 100.f, 100.f };
+Draggable lRadar = { Rect( 300.f, 300.f, 150.f, 150.f ), 300.f, 300.f };
 
 void HandleDragging( Draggable* draggable ) {
 	if ( CurrentEventType == MOUSE_DOWN ) {
@@ -965,6 +966,36 @@ void DrawBelt( void* player_ ) {
 	}
 }
 
+void DrawRadar() {
+	lRadar.location.x = lRadar.x - cvarRadar.mRadius;
+	lRadar.location.y = lRadar.y - cvarRadar.mRadius;
+	lRadar.location.w = cvarRadar.mRadius * 2.f;
+	lRadar.location.h = cvarRadar.mRadius * 2.f;
+	float x = lRadar.x;
+	float y = lRadar.y;
+
+	DrawFilledCircle( x, y, cvarRadar.mRadius, SAFE_OSD_MAKE_COLOR( 0, 0, 0, 128 ) );
+	DrawFilledCircle( x, y, 4.f, SAFE_OSD_MAKE_COLOR( 150, 150, 150, 255 ) );
+
+	DrawCircle( x, y, cvarRadar.mRadius * 0.33f, 1.f, SAFE_OSD_MAKE_COLOR( 150, 150, 150, 128 ) );
+	DrawCircle( x, y, cvarRadar.mRadius * 0.66f, 1.f, SAFE_OSD_MAKE_COLOR( 150, 150, 150, 128 ) );
+}
+
+void DrawRadarBlip( Vector3 cameraPosition, Vector3 position, float cameraYaw, uint32_t color ) {
+	Vector3 delta = position - cameraPosition;
+	float yaw = ( -atan2f( delta.x, -delta.z ) ) - cameraYaw;
+	float distance = delta.Length2D() / cvarRadar.mScale;
+	float sy = sinf( yaw ), cy = cosf( yaw );
+	float x = sy * distance;
+	float y = cy * distance;
+
+	float lengthSqr = ( x * x + y * y );
+	if ( lengthSqr > _pow2f( cvarRadar.mRadius ) )
+		return;
+
+	DrawFilledCircle( lRadar.location.x + cvarRadar.mRadius - x, lRadar.location.y + cvarRadar.mRadius + y, 4.f, color );
+}
+
 void SaveConfig() {
 	config::Save( S( "Config.ini" ) );
 }
@@ -989,6 +1020,7 @@ void EventBus( EventType Event ) {
 
 	HandleDragging( &lMenu );
 	HandleDragging( &lBelt );
+	HandleDragging( &lRadar );
 
 	xPosition = lMenu.x;
 	yPosition = lMenu.y;
@@ -1104,26 +1136,20 @@ void EventBus( EventType Event ) {
 			Groupbox( xPosition + 320, yPosition + 55, 190, 294, S( "Options" ) );
 			Toggle2( xPosition + 330, yPosition + 94, &cvarPlayers.mBelt, S( "Belt" ) );
 			SliderInt2( xPosition + 332, yPosition + 115, &cvarPlayers.mBeltFOV, 0.f, 500.f, S( "Belt FOV" ), S( "px" ) );
-			Toggle2( xPosition + 330, yPosition + 158, &cvarPlayersDrawWounded, S( "Wounded" ) );
-			ColorPicker( xPosition + 480, yPosition + 158, &cvarPlayersWoundedColor, false, S( "Player Wounded Color" ) );
-			SliderInt2( xPosition + 332, yPosition + 179, &cvarPlayersWoundedMaximumDistance, 0.f, 500.f, S( "Wounded Distance" ), S( "m" ) );
-			Toggle2( xPosition + 330, yPosition + 222, &cvarPlayersDrawSleepers, S( "Sleepers" ) );
-			ColorPicker( xPosition + 480, yPosition + 222, &cvarPlayersSleepersColor, false, S( "Player Sleeper Color" ) );
-			SliderInt2( xPosition + 332, yPosition + 243, &cvarPlayersSleepersMaximumDistance, 0.f, 500.f, S( "Sleeper Distance" ), S( "m" ) );
-			Toggle2( xPosition + 330, yPosition + 286, &cvarPlayersDrawCorpses, S( "Corpses" ) );
-			ColorPicker( xPosition + 480, yPosition + 286, &cvarPlayersCorpsesColor, false, S( "Player Corpse Color" ) );
-			SliderInt2( xPosition + 332, yPosition + 307, &cvarPlayersCorpsesMaximumDistance, 0.f, 500.f, S( "Corpse Distance" ), S( "m" ) );
+			Toggle2( xPosition + 330, yPosition + 158, &cvarWounded.mEnabled, S( "Wounded" ) );
+			ColorPicker( xPosition + 480, yPosition + 158, &cvarWounded.mColor, false, S( "Player Wounded Color" ) );
+			SliderInt2( xPosition + 332, yPosition + 179, &cvarWounded.mMaximumDistance, 0.f, 500.f, S( "Wounded Distance" ), S( "m" ) );
+			Toggle2( xPosition + 330, yPosition + 222, &cvarSleeper.mEnabled, S( "Sleepers" ) );
+			ColorPicker( xPosition + 480, yPosition + 222, &cvarSleeper.mColor, false, S( "Player Sleeper Color" ) );
+			SliderInt2( xPosition + 332, yPosition + 243, &cvarSleeper.mMaximumDistance, 0.f, 500.f, S( "Sleeper Distance" ), S( "m" ) );
+			Toggle2( xPosition + 330, yPosition + 286, &cvarCorpse.mEnabled, S( "Corpses" ) );
+			ColorPicker( xPosition + 480, yPosition + 286, &cvarCorpse.mColor, false, S( "Player Corpse Color" ) );
+			SliderInt2( xPosition + 332, yPosition + 307, &cvarCorpse.mMaximumDistance, 0.f, 500.f, S( "Corpse Distance" ), S( "m" ) );
 			
 			Groupbox( xPosition + 320, yPosition + 363, 190, 112, S( "Friends" ) );
 			Toggle2( xPosition + 330, yPosition + 402, &cvarPlayersDrawFriends, S( "Draw Friends" ) );
 			ColorPicker( xPosition + 480, yPosition + 402, &cvarPlayersFriendColor, false, S( "Friend Color" ) );
 			Keybind( xPosition + 330, yPosition + 424, S( "Add Friend" ), &cvarPlayersAddFriendKey, true );
-
-			/*MultiCombo( xPosition + 320, yPosition + 94, S( "Draw States" ), 0, {
-				{ S( "Wounded" ), &cvarPlayersDrawWounded },
-				{ S( "Sleeper" ), &cvarPlayersDrawSleepers }
-			} );*/
-
 			break;
 		case Visuals2:
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "ESP" ) );
@@ -1138,9 +1164,12 @@ void EventBus( EventType Event ) {
 			ColorPicker( xPosition + 276, yPosition + 230, &cvarScientists.mDistanceColor, false, S( "Scientist Distance Color" ) );
 			Toggle2( xPosition + 126, yPosition + 250, &cvarScientists.mHeldItem, S( "Held Item" ) );
 			ColorPicker( xPosition + 276, yPosition + 250, &cvarScientists.mHeldItemColor, false, S( "Scientist Held Item Color" ) );
-			Toggle2( xPosition + 126, yPosition + 270, &cvarScientists.mBelt, S( "Draw Belt" ) );
 			Combo( xPosition + 116, yPosition + 134, S("Box Type"), 800, &cvarScientists.mBoxType, { S( "Normal" ), S( "Corner" ) } );
-			SliderInt2( xPosition + 128, yPosition + 291, &cvarScientists.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+			SliderInt2( xPosition + 128, yPosition + 271, &cvarScientists.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+
+			Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Options" ) );
+			Toggle2( xPosition + 330, yPosition + 94, &cvarScientists.mBelt, S( "Belt" ) );
+			SliderInt2( xPosition + 332, yPosition + 115, &cvarScientists.mBeltFOV, 0.f, 500.f, S( "Belt FOV" ), S( "px" ) );
 			break;
 		}
 		break;
@@ -1233,10 +1262,9 @@ void EventBus( EventType Event ) {
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarToolCupboard.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 6:
-				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Backpack" ) );
-				/*Toggle2(xPosition + 330, yPosition + 94, &BackpackESP, S("Enabled"));
-				PlayerBackpackColorPicker.DoColorPicker( xPosition + 480, yPosition + 94, &BackpackColor, S( "Backpack Color" ) );
-				SliderInt2( xPosition + 332, yPosition + 115, &BackpackMaxDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );*/
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Backpack" ), true );
+				VISUAL_OPTIONS2( "Backpack", cvarBackpack );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarBackpack.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 7:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Dropped Items" ), true );
@@ -1508,11 +1536,11 @@ void EventBus( EventType Event ) {
 			break;
 		case Misc3:
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "Radar" ) );
-			//Toggle2( xPosition + 126, yPosition + 94, &Radar, S( "Enabled" ) );
-			//SliderInt2( xPosition + 128, yPosition + 115, &RadarRadius, 0.f, 1000.f, S( "Radius" ), S( "px" ) );
-			//SliderInt2( xPosition + 128, yPosition + 154, &RadarScale, 0.f, 100.f, S( "Scale" ), S( "" ) );
+			Toggle2( xPosition + 126, yPosition + 94, &cvarRadar.mEnabled, S( "Enabled" ) );
+			SliderFloat( xPosition + 128, yPosition + 115, cvarRadar.mRadius.mValue, 0.f, 400.f, S( "Radius" ), S( "%.0fpx" ) );
+			SliderFloat( xPosition + 128, yPosition + 154, cvarRadar.mScale.mValue, 0.f, 5.f, S( "Scale" ), S( "%.2f" ) );
 
-			//Groupbox( xPosition + 320, yPosition + 55, 190, 294, S( "Options" ) );
+			Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Options" ) );
 			//Toggle2( xPosition + 330, yPosition + 94, &RadarDrawWounded, S( "Draw Wounded" ) );
 			//RadarWoundedColorPicker.DoColorPicker( xPosition + 480, yPosition + 94, &RadarWoundedColor, S( "Radar Wounded Color" ) );
 			//Toggle2( xPosition + 330, yPosition + 114, &RadarDrawSleeper, S( "Draw Sleeper" ) );
@@ -1521,12 +1549,6 @@ void EventBus( EventType Event ) {
 			//PlayerSafezoneColorPicker.DoColorPicker( xPosition + 480, yPosition + 134, &RadarSafeZoneColor, S( "Radar Safezone Color" ) );
 			break;
 		case Misc4:
-			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "Custom Crosshair" ) );
-			//Toggle2( xPosition + 126, yPosition + 94, &CustomCrosshair, S( "Enabled" ) );
-			//CustomCrosshairColorPicker.DoColorPicker( xPosition + 276, yPosition + 94, &CustomCrosshairColor, S( "Custom Crosshair Color" ) );
-			//SliderInt2( xPosition + 128, yPosition + 115, &CustomCrosshairSize, 0.f, 20.f, S( "Size" ), S( "px" ) );
-			//SliderInt2( xPosition + 128, yPosition + 154, &CustomCrosshairGap, 0.f, 20.f, S( "Gap" ), S( "px" ) );
-			//SliderInt2( xPosition + 128, yPosition + 193, &CustomCrosshairThickness, 0.f, 20.f, S( "Thickness" ), S( "px" ) );
 			break;
 		}
 		break;

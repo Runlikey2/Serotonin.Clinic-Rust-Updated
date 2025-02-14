@@ -205,6 +205,14 @@ struct Vector3 {
 		return Vector3( lhs.y * rhs.z - lhs.z * rhs.y, lhs.z * rhs.x - lhs.x * rhs.z, lhs.x * rhs.y - lhs.y * rhs.x );
 	}
 
+	float Length2D() const {
+		return crt::sqrtf( this->x * this->x + this->z * this->z );
+	}
+
+	static float Length2D( Vector3 value ) {
+		return crt::sqrtf( value.x * value.x + value.z * value.z );
+	}
+
 	float Length() const {
 		return crt::sqrtf( this->x * this->x + this->y * this->y + this->z * this->z );
 	}

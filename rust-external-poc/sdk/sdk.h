@@ -78,11 +78,11 @@ class String {
     uint8_t _[ 0x10 ];
 public:
     int _stringLength;
-    wchar_t _firstChar[ 256 + 1 ];
+    wchar_t _firstChar[ 128 + 1 ];
 
     String() {}
     String( const wchar_t* st ) {
-        _stringLength = min( crt::wcslen( st ), 256 );
+        _stringLength = min( crt::wcslen( st ), 128 );
         crt::wcscpy( _firstChar, st );
         _firstChar[ _stringLength ] = L'\0';
     }
@@ -1523,4 +1523,16 @@ public:
 class FreeableLootContainer {
 public:
     inline static Il2CppClass* klass;
+};
+
+class LootableCorpse {
+public:
+    WRAP_PLACEMENT( uint64_t, playerSteamID, Offsets::LootableCorpse::playerSteamID );
+    WRAP_PLACEMENT( String*, _playerName, Offsets::LootableCorpse::_playerName );
+};
+
+class DroppedItemContainer {
+public:
+    WRAP_PLACEMENT( uint64_t, playerSteamID, Offsets::DroppedItemContainer::playerSteamID );
+    WRAP_PLACEMENT( String*, _playerName, Offsets::DroppedItemContainer::_playerName );
 };

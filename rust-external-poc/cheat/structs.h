@@ -37,6 +37,21 @@ struct IEntity : Entity {
     };
 };
 
+struct NEntity : Entity {
+    String mName;
+
+    NEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, String* name ) : 
+        Entity( id, cachedTransform, position, parented ) {
+        if ( name ) {
+            name->Copy( &mName );
+        }
+
+        else {
+            mName._stringLength = -1;
+        }
+    };
+};
+
 struct HackableCrate : Entity {
     bool mHacked;
     bool mHacking;
@@ -134,13 +149,14 @@ struct Player {
     BeltItem mBeltItems[ 6 ];
     uintptr_t mCachedTransforms[ 18 ];
     Vector3 mBonePositions[ 18 ];
+    bool mDestroyed;
 
     Player() {
         memset( this, 0, sizeof( Player ) );
         mActiveItem = -1;
     }
 
-    void UpdateBonePositions() {
+    void UpdateBonePositions( bool initial ) {
         TransformData transformData;
         int maximum = 0, indices[ 18 ];
         for ( int i = 0; i < _countof( mBonePositions ); i++ ) {
@@ -160,12 +176,29 @@ struct Player {
 
         if ( batch.LoadBuffers( maximum ) ) {
             for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
+                if ( j == 0 && !initial ) {
+                    Vector3 position = batch.get_positionLoaded( indices[ j ] );
+                    if ( position.Empty() || ( position.DistanceSquared( mBonePositions[ j ] ) > _pow2f( 250.f ) ) ) {
+                        mDestroyed = true;
+                        break;
+                    }
+
+                    else {
+                        mBonePositions[ j ] = position;
+                    }
+                    
+                    continue;
+                }
+
                 mBonePositions[ j ] = batch.get_positionLoaded( indices[ j ] );
             }
         }
     }
 
     void Update( bool force = false ) {
+        if ( mDestroyed )
+            return;
+
         auto [ lifestate, playerFlags ] =
             ReadMemory<int, int>(
                 mEntity, {
@@ -179,7 +212,7 @@ struct Player {
         if ( ( mLifestate != LifeState::Alive || mPlayerFlags & PlayerFlags::Sleeping ) && !force )
             return;
 
-        UpdateBonePositions();
+        UpdateBonePositions( force );
     }
 };
 
@@ -224,6 +257,7 @@ struct Entities : Message {
     ImVector<Entity> mSupplyDrops;
     ImVector<HEntity> mTraps;
     ImVector<IEntity> mDroppedItems;
+    ImVector<NEntity> mNamedEntities;
 
     Entities() {
         mType = MessageType::Entities;

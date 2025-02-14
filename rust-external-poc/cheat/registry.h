@@ -108,6 +108,9 @@ public:
 	static inline int AIRDROP;
 	static inline int WOODEN_CRATE;
 
+	static inline int PLAYER_CORPSE;
+	static inline int PLAYER_BACKPACK;
+
 	static inline int PLAYER;
 	static inline int SCIENTIST;
 	static inline int TUNNEL_DWELLER;
@@ -199,6 +202,9 @@ public:
 		FOOD_CRATE = Register( S( "Food Crate" ), &cvarFoodCrate );
 		AIRDROP = Register( S( "Airdrop" ), nullptr );
 		WOODEN_CRATE = Register( S( "Wooden Crate" ), &cvarBasicCrate );
+
+		PLAYER_CORPSE = Register( S( "Corpse" ), &cvarCorpse );
+		PLAYER_BACKPACK = Register( S( "Backpack" ), &cvarBackpack );
 
 		PLAYER = Register( S( "Player" ), nullptr );
 		SCIENTIST = Register( S( "Scientist" ), nullptr );

@@ -13,11 +13,11 @@ struct RenderContext {
     Players* mPlayers;
     Rect mRect;
     Vector2 mCenter;
-    bool mMenuOpen = true;
 
     Matrix4x4 mViewMatrix;
     Vector3 mCameraPosition;
     Vector3 mCameraForward;
+    float mCameraYaw;
 
     uint8_t mFormatBuffer[ 0x1000 ];
 
@@ -68,6 +68,8 @@ bool ShouldDraw() {
         ReadMemory<Vector3, Matrix4x4>( cachedPtr, { 0x454, 0x30C } );
 
     lContext.mCameraPosition = cameraPosition;
+    lContext.mCameraForward = Vector3( viewMatrix._13, viewMatrix._23, viewMatrix._33 );
+    lContext.mCameraYaw = crt::atan2f( lContext.mCameraForward.x, lContext.mCameraForward.z );
     lContext.mViewMatrix = viewMatrix;
     return true;
 }
@@ -206,6 +208,20 @@ void DrawToolCupboards( ImVector<ToolCupboard>& entities ) {
     }
 }
 
+void DrawNamedEntities( ImVector<NEntity>& entities ) {
+    for ( NEntity& entity : entities ) {
+        EntityListing* listing = rEntities.Get( entity.mID );
+        if ( !listing )
+            continue;
+
+        Visual* visual = listing->mVisual;
+        if ( !visual )
+            continue;
+
+        DrawVisual( &entity, visual, listing->mName, entity.mName._stringLength > 0 ? entity.mName._firstChar : nullptr );
+    }
+}
+
 struct Bounds {
     float left, right, top, bottom;
 };
@@ -261,8 +277,8 @@ bool GetBounds( Bounds* bounds, Vector2* screen, bool* success, int count, float
 #define PLAYER_COLOR( color ) \
     ( ( player.mID == EntityRegistry::PLAYER ) ? \
         ( friendly ? cvarPlayersFriendColor : \
-            ( wounded ? cvarPlayersWoundedColor : \
-                ( sleeping ? cvarPlayersSleepersColor : color ) ) ) \
+            ( wounded ? cvarWounded.mColor : \
+                ( sleeping ? cvarSleeper.mColor : color ) ) ) \
         : color )
 
 void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
@@ -270,25 +286,28 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
         return;
 
     for ( Player& player : players ) {
+        if ( player.mDestroyed )
+            continue;
+
         if ( player.mLifestate != LifeState::Alive )
             continue;
 
         bool wounded = player.mPlayerFlags & PlayerFlags::Wounded;
-        if ( wounded && !cvarPlayersDrawWounded )
+        if ( wounded && !cvarWounded.mEnabled )
             continue;
 
         bool sleeping = player.mPlayerFlags & PlayerFlags::Sleeping;
-        if ( sleeping && !cvarPlayersDrawSleepers )
+        if ( sleeping && !cvarSleeper.mEnabled )
             continue;
 
         float maximumDistance = visuals->mMaximumDistance;
         if ( player.mID == EntityRegistry::PLAYER ) {
             if ( wounded ) {
-                maximumDistance = cvarPlayersWoundedMaximumDistance;
+                maximumDistance = cvarWounded.mMaximumDistance;
             }
 
             else if ( sleeping ) {
-                maximumDistance = cvarPlayersSleepersMaximumDistance;
+                maximumDistance = cvarSleeper.mMaximumDistance;
             }
         }
 
@@ -303,6 +322,10 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
 
         if ( friendly && !cvarPlayersDrawFriends )
             continue;
+
+        if ( cvarRadar.mEnabled && player.mID == EntityRegistry::PLAYER ) {
+            DrawRadarBlip( lContext.mCameraPosition, player.mBonePositions[ 0 ], lContext.mCameraYaw, PLAYER_COLOR( visuals->mBoxColor ) );
+        }
 
         Vector2 screen[ _countof( player.mBonePositions ) ];
         bool success[ _countof( player.mBonePositions ) ];
@@ -456,6 +479,10 @@ void tRender() {
                 Aimbot( tTimer.GetDeltaTime() );
             }
 
+            if ( cvarRadar.mEnabled ) {
+                DrawRadar();
+            }
+
             if ( lContext.mEntities && !( cvarBattleMode.mEnabled && cvarBattleMode.mActive ) ) {
                 Entities* entities = lContext.mEntities;
 
@@ -468,10 +495,11 @@ void tRender() {
                 DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
                 DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
                 DrawEntities( entities->mTraps );
-                DrawHackableCrates( entities->mHackableCrates );
                 DrawEntities( entities->mSupplyDrops );
+                DrawNamedEntities( entities->mNamedEntities );
                 DrawDroppedItems( entities->mDroppedItems );
                 DrawToolCupboards( entities->mToolCupboards );
+                DrawHackableCrates( entities->mHackableCrates );
             }
 
             lContext.mTarget = nullptr;
@@ -484,10 +512,8 @@ void tRender() {
                 DrawPlayers( players->mScientists, &cvarScientists );
             }
 
-            if ( cvarAimbot.mEnabled ) {
-                if ( cvarAimbot.mDrawFOV ) {
-                    DrawCircle( lContext.mCenter.x, lContext.mCenter.y, cvarAimbot.mFOV, 1.f, cvarAimbot.mFOVColor );
-                }
+            if ( cvarAimbot.mEnabled && cvarAimbot.mDrawFOV ) {
+                DrawCircle( lContext.mCenter.x, lContext.mCenter.y, cvarAimbot.mFOV, 1.f, cvarAimbot.mFOVColor );
             }
 
             if ( lContext.mTarget ) {
@@ -522,12 +548,12 @@ void tRender() {
             DrawStringA( 10.f, 24.f, 16.f, SHADOW | UI_FONT, COL32( 255, 0, 0, 255 ), S( "BATTLE MODE" ) );
         }
 
-        if ( input::GetKeyDown( cvarMenuKey ) ) {
-            lContext.mMenuOpen = !lContext.mMenuOpen;
+        if ( input::GetKeyDown( cvarMenuKey, true ) ) {
+            uMenuOpen = !uMenuOpen;
         }
 
-        if ( lContext.mMenuOpen ) {
-            DrawMenu();
+        if ( uMenuOpen ) {
+            DrawMenu( lContext.mRect );
         }
 
         EndFrame();

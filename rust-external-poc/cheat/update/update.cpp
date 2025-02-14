@@ -2,6 +2,7 @@
 #include "update.h"
 #include "../features/features.h"
 #include "../../input/input.h"
+#include "../../interaction/crocus/sdk/Watch.h"
 
 struct UpdateContext {
     Players* mPlayers;
@@ -17,6 +18,12 @@ void tUpdate() {
 
 #ifdef CROCUS
         fWaitForWatchStats( StatType::CountFailure, 100 );
+
+        uint64_t _;
+        if ( CORE_SDK_FAIL( Watch_GetProcess( &_ ) ) ) {
+            uRunning[ 0 ] = false;
+            break;
+        }
 #endif
 
         Players* msg = nullptr;
