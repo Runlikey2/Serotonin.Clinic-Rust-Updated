@@ -7,6 +7,9 @@
 #include "cheat/collection/collection.h"
 #include "cheat/update/update.h"
 
+bool lPopulatedClasses;
+int lPopulateClassesTries;
+
 struct ClassLookup {
     Il2CppClass** mValue;
     void* mStaticFields;
@@ -53,8 +56,6 @@ ClassLookup lClasses[] = {
     { &FreeableLootContainer::klass, nullptr, H( "FreeableLootContainer" ) }
 };
 
-int lClassPopulateCount = 0;
-
 ParentLookup lParentedClasses[] = {
     { &MainCamera::klass, nullptr, &SingletonComponent<RustCamera>::static_fields, 2 },
     { &CameraMan::klass, nullptr, &SingletonComponent<CameraMan>::static_fields, 1 },
@@ -63,10 +64,8 @@ ParentLookup lParentedClasses[] = {
     { &CraftingQueue::klass, nullptr, &SingletonComponent<CraftingQueue>::static_fields, 1 } 
 };
 
-int lParentedClassPopulateCount = 0;
-
 bool PopulateClasses() {
-    uintptr_t sTypeInfoDefinitionTableAddress = Relative32( 
+    static uintptr_t sTypeInfoDefinitionTableAddress = Relative32( 
         FindPatternImageRemote( hGameAssembly, S( "\x48\xF7\xE1\x48\x8B\xCA\x48\xC1\xE9\x04\xBA\x08\x00\x00\x00" ) ) + 21, 3 );
 
     if ( !sTypeInfoDefinitionTableAddress ) 
@@ -94,12 +93,12 @@ bool PopulateClasses() {
         ReadMemory( namespaze, buffer[ 1 ], sizeof( buffer[ 1 ] ) - 1 );
 
         uint64_t nameHash = utility::Hash( buffer[ 0 ] );
-        uint64_t namespazeHash = utility::Hash( buffer[ 1 ] );
+        uint64_t namespaceHash = utility::Hash( buffer[ 1 ] );
 
         for ( int j = 0; j < _countof( lClasses ); j++ ) {
             ClassLookup* lookup = &lClasses[ j ];
  
-            if ( nameHash == lookup->mNameHash && namespazeHash == lookup->mNamespaceHash ) {
+            if ( nameHash == lookup->mNameHash && namespaceHash == lookup->mNamespaceHash ) {
                 if ( lookup->mValue ) {
                     *lookup->mValue = klass;
                 }
@@ -108,24 +107,22 @@ bool PopulateClasses() {
                     *( ( uintptr_t* )lookup->mStaticFields ) = klass->static_fields;
                 }
 
-                lClassPopulateCount++;
                 continue;
             }
         }
     }
 
-    if ( lClassPopulateCount != _countof( lClasses ) ) {
+    for ( int k = 0; k < _countof( lClasses ); k++ ) {
+        ClassLookup* lookup = &lClasses[ k ];
+
+        if ( ( lookup->mStaticFields && !*( uintptr_t* )lookup->mStaticFields ) || ( lookup->mValue && !*lookup->mValue ) ) {
 #ifdef DEBUG
-        for ( int k = 0; k < _countof( lClasses ); k++ ) {
-            ClassLookup* lookup = &lClasses[ k ];
-
-            if ( ( lookup->mStaticFields && !*( uintptr_t* )lookup->mStaticFields ) || ( lookup->mValue && !*lookup->mValue ) ) {
-                LOG( "Failed to resolve index %d\n", k );
-            }
-        }
+            LOG( "Failed to resolve index %d\n", k );
+            continue;
+#else
+            return false;
 #endif
-
-        return false;
+        }
     }
 
     for ( int l = 0; l < _countof( lParentedClasses ); l++ ) {
@@ -148,12 +145,18 @@ bool PopulateClasses() {
             if ( lookup->mStaticFields ) {
                 *( ( uintptr_t* )lookup->mStaticFields ) = klass->static_fields;
             }
-
-            lParentedClassPopulateCount++;
         }
     }
 
-    return lParentedClassPopulateCount == _countof( lParentedClasses );
+    for ( int n = 0; n < _countof( lParentedClasses ); n++ ) {
+        ParentLookup* lookup = &lParentedClasses[ n ];
+
+        if ( ( lookup->mStaticFields && !*( uintptr_t* )lookup->mStaticFields ) || ( lookup->mValue && !*lookup->mValue ) ) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 int main() {
@@ -178,7 +181,14 @@ int main() {
     if ( !hUnityPlayer ) 
         return 5;
 
-    if ( !PopulateClasses() ) 
+    while ( !lPopulatedClasses && lPopulateClassesTries++ < 120 ) {
+        if ( lPopulatedClasses = PopulateClasses() )
+            break;
+
+        Sleep( 1000 );
+    }
+
+    if ( !lPopulatedClasses )
         return 6;
 
     uRunning[ 0 ] = true;
@@ -257,7 +267,14 @@ void MainThread() {
     if ( !hUnityPlayer )
         return;
 
-    if ( !PopulateClasses() )
+    while ( !lPopulatedClasses && lPopulateClassesTries++ < 120 ) {
+        if ( lPopulatedClasses = PopulateClasses() )
+            break;
+
+        Sleep( 1000 );
+    }
+
+    if ( !lPopulatedClasses )
         return;
 
     uRunning[ 0 ] = true;

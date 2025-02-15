@@ -384,6 +384,11 @@ void ftReset() {
     cvarDebugCamera.mRestore = false;
     cvarDebugCamera.mRestoreFrameCount = 0;
     cvarDebugCamera.mLoadingSnapshot = 0;
+
+    // Probably put this elsewhere
+    for ( Raid& raid : uRaids ) {
+        raid.mActiveTime = -1;
+    }
 }
 
 void ftSlow() {
