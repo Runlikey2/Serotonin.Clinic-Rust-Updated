@@ -996,6 +996,52 @@ void DrawRadarBlip( Vector3 cameraPosition, Vector3 position, float cameraYaw, u
 	DrawFilledCircle( lRadar.location.x + cvarRadar.mRadius - x, lRadar.location.y + cvarRadar.mRadius + y, 4.f, color );
 }
 
+void DrawCrosshair( float x, float y, float S, float G, int T, float oS )
+{
+	float tmp = oS;
+	oS = crt::ceilf( oS );
+
+	int Rcl = 0;
+	int Dlt = 0;
+
+	Color_ clr = *( Color_* )&cvarCrosshair.mColor.mValue;
+	uint32_t black = SAFE_OSD_MAKE_COLOR( 0, 0, 0, clr.a );
+
+	if ( cvarCrosshair.mOutline ) 
+	{
+		if ( oS > 0 )
+		{
+			DrawFilledRect( { x - G - S - oS + Rcl + Dlt, y - T / 2, oS - Dlt, ( float )T }, black );
+			DrawFilledRect( { x - G - S - oS + Rcl + Dlt, y - oS - T / 2, S + oS - Dlt, oS }, black );
+			DrawFilledRect( { x + G - oS - Rcl + T % 2, y - T / 2, oS - Dlt, ( float )T }, black );
+			DrawFilledRect( { x + G - oS - Rcl + T % 2, y - oS - T / 2, S + oS - Dlt, oS }, black );
+			DrawFilledRect( { x - oS - T / 2, y - G - S + Rcl + Dlt, oS, S - Dlt }, black );
+			DrawFilledRect( { x - oS - T / 2, y - G - S - oS + Rcl + Dlt, T + oS, oS - Dlt }, black );
+			DrawFilledRect( { x - oS - T / 2, y + G - Rcl + T % 2, oS, S - Dlt }, black );
+			DrawFilledRect( { x - oS - T / 2, y + G - oS - Rcl + T % 2, T + oS, oS - Dlt }, black );
+		}
+
+		if ( ( int )tmp / 1 == tmp )
+		{
+			DrawFilledRect( { x - G - S - oS + Rcl + Dlt, y + T - T / 2, S + oS - Dlt, oS }, black );
+			DrawFilledRect( { x - G + Rcl + Dlt, y - oS - T / 2, oS - Dlt, T + 2 * oS }, black );
+			DrawFilledRect( { x + G - oS - Rcl + T % 2, y + T - T / 2, S + oS - Dlt, oS }, black );
+			DrawFilledRect( { x + G + S - Rcl + T % 2, y - oS - T / 2, oS - Dlt, T + 2 * oS }, black );
+			DrawFilledRect( { x - oS - T / 2, y - G + Rcl + Dlt, T + oS, oS - Dlt }, black );
+			DrawFilledRect( { x + T - T / 2, y - G - S - oS + Rcl + Dlt, oS, S + 2 * oS - Dlt }, black );
+			DrawFilledRect( { x - oS - T / 2, y + G + S - Rcl + T % 2, T + oS, oS - Dlt }, black );
+			DrawFilledRect( { x + T - T / 2, y + G - oS - Rcl + T % 2, oS, S + 2 * oS - Dlt }, black );
+		}
+	}
+
+	uint32_t color = cvarCrosshair.mColor;
+
+	DrawFilledRect( { x + Rcl + Dlt - G - S, y - T / 2, S - Dlt, ( float )T }, color );
+	DrawFilledRect( { x - Rcl + G + T % 2, y - T / 2,  S - Dlt, ( float )T }, color );
+	DrawFilledRect( { x - T / 2, y + Rcl + Dlt - G - S,  ( float )T, S - Dlt }, color );
+	DrawFilledRect( { x - T / 2, y - Rcl + G + T % 2, ( float )T,  S - Dlt }, color );
+}
+
 void SaveConfig() {
 	config::Save( S( "Config.ini" ) );
 }
@@ -1566,6 +1612,13 @@ void EventBus( EventType Event ) {
 			//PlayerSafezoneColorPicker.DoColorPicker( xPosition + 480, yPosition + 134, &RadarSafeZoneColor, S( "Radar Safezone Color" ) );
 			break;
 		case Misc4:
+			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "Crosshair" ) );
+			Toggle2( xPosition + 126, yPosition + 94, &cvarCrosshair.mEnabled, S( "Enabled" ) );
+			ColorPicker( xPosition + 276, yPosition + 94, &cvarCrosshair.mColor, true, S( "Crosshair Color" ) );
+			Toggle2( xPosition + 126, yPosition + 114, &cvarCrosshair.mOutline, S( "Outlined" ) );
+			SliderInt2( xPosition + 128, yPosition + 135, &cvarCrosshair.mSize, 0.f, 20.f, S( "Size" ), S( "px" ) );
+			SliderInt2( xPosition + 128, yPosition + 174, &cvarCrosshair.mGap, 0.f, 20.f, S( "Gap" ), S( "px" ) );
+			SliderInt2( xPosition + 128, yPosition + 213, &cvarCrosshair.mThickness, 0.f, 20.f, S( "Thickness" ), S( "px" ) );
 			break;
 		}
 		break;

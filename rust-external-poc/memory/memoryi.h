@@ -9,6 +9,10 @@ inline bool ReadMemory( uintptr_t address, void* buffer, size_t size ) {
     return fReadMemory( address, buffer, size );
 }
 
+inline void WriteMemory( uintptr_t address, void* buffer, size_t size ) {
+    fWriteMemory( address, buffer, size );
+}
+
 template <typename T>
 inline void WriteMemory( uintptr_t address, T value ) {
     fWriteMemory( address, &value, sizeof( value ) );

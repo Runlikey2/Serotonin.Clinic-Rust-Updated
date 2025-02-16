@@ -235,6 +235,15 @@ DEFINE_FEATURE( cvarRaids,
 	CvarUI mColor = CvarUI( H( "Raids Color" ), COL32( 255, 0, 0, 255 ) );
 );
 
+DEFINE_FEATURE( cvarCrosshair,
+	Cvar mEnabled = Cvar( H( "Crosshair" ), false );
+	Cvar mOutline = Cvar( H( "Crosshair Outlined" ), true );
+	CvarI mSize = CvarI( H( "Crosshair Size" ), 10 );
+	CvarI mThickness = CvarI( H( "Crosshair Thickness" ), 1 );
+	CvarI mGap = CvarI( H( "Crosshair Gap" ), 4 );
+	CvarUI mColor = CvarUI( H( "Crosshair Color" ), COL32( 255, 255, 255, 255 ) );
+);
+
 inline bool* uExplosives[] = { &cvarRaids.mRocket, &cvarRaids.mIncendiaryRocket, &cvarRaids.mExplosiveAmmo, 
 	&cvarRaids.mTimedExplosive, &cvarRaids.mSatchelCharge, &cvarRaids.mHEGrenade, &cvarRaids.mMLRSRocket };
 

@@ -584,6 +584,10 @@ void tRender() {
             }
         }
 
+        if ( cvarCrosshair.mEnabled ) {
+            DrawCrosshair( lContext.mCenter.x, lContext.mCenter.y, cvarCrosshair.mSize, cvarCrosshair.mGap, cvarCrosshair.mThickness, 1.f );
+        }
+
         DrawStringA( 10.f, 6.f, 16.f, SHADOW | UI_FONT, COL32( 255, 255, 255, 255 ), S( "serotonin" ) );
         DrawStringA( 61.f, 6.f, 16.f, SHADOW | UI_FONT, COL32( 194, 100, 255, 255 ), S( ".clinic" ) );
 
