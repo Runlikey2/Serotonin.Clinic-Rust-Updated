@@ -212,12 +212,12 @@ DEFINE_FEATURE( cvarBattleMode,
 	Cvar mEnabled = Cvar( H( "Battle Mode" ), false );
 	CvarI mKey = CvarI( H( "Battle Mode Key" ), 'B' );
 	Cvar mWorld = Cvar( H( "Battle Mode World" ), true );
-	Cvar mAnimals = Cvar( H( "Battle Mode Animals" ), true );
-	Cvar mDroppedItems = Cvar( H( "Battle Mode Dropped Items" ), true );
-	Cvar mRaids = Cvar( H( "Battle Mode Raids" ), true );
+	Cvar mAnimals = Cvar( H( "Battle Mode Animals" ), false );
+	Cvar mDroppedItems = Cvar( H( "Battle Mode Dropped Items" ), false );
+	Cvar mRaids = Cvar( H( "Battle Mode Raids" ), false );
 	Cvar mLoot = Cvar( H( "Battle Mode Loot" ), true );
-	Cvar mVehicles = Cvar( H( "Battle Mode Vehicles" ), true );
-	Cvar mTraps = Cvar( H( "Battle Mode Traps" ), true );
+	Cvar mVehicles = Cvar( H( "Battle Mode Vehicles" ), false );
+	Cvar mTraps = Cvar( H( "Battle Mode Traps" ), false );
 
 	bool mActive;
 );
