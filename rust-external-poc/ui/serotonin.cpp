@@ -1417,7 +1417,6 @@ void EventBus( EventType Event ) {
 			TestTab( xPosition + 115, yPosition + 295, S( "Rhib" ), 6, TestTabIndex3 );
 			TestTab( xPosition + 115, yPosition + 330, S( "Submarine" ), 7, TestTabIndex3 );
 			TestTab( xPosition + 115, yPosition + 365, S( "Hot Air Balloon" ), 8, TestTabIndex3 );
-			TestTab( xPosition + 115, yPosition + 400, S( "Train" ), 9, TestTabIndex3 );
 
 			switch ( TestTabIndex3 )
 			{
@@ -1537,18 +1536,28 @@ void EventBus( EventType Event ) {
 			Toggle2( xPosition + 126, yPosition + 191, &cvarBattleMode.mEnabled, S( "Battle Mode" ) );
 			Keybind( xPosition + 126, yPosition + 191, S( "Battle Mode Key" ), &cvarBattleMode.mKey, false );
 
-			Toggle2( xPosition + 126, yPosition + 211, &cvarFastLoot, S( "Fast Loot" ) );
+			Toggle2( xPosition + 126, yPosition + 268, &cvarFastLoot, S( "Fast Loot" ) );
 
-			Toggle2( xPosition + 126, yPosition + 233, &cvarLootWithoutUntie.mEnabled, S( "Loot Without Untie" ) );
-			Keybind( xPosition + 156, yPosition + 233, S( "Loot Without Untie Key" ), &cvarLootWithoutUntie.mKey, false, 40.f );
+			Toggle2( xPosition + 126, yPosition + 288, &cvarLootWithoutUntie.mEnabled, S( "Loot Without Untie" ) );
+			Keybind( xPosition + 156, yPosition + 288, S( "Loot Without Untie Key" ), &cvarLootWithoutUntie.mKey, false, 40.f );
 
-			Toggle2( xPosition + 126, yPosition + 253, &cvarInfiniteJump, S( "Infinite Jump" ) );
-			Toggle2( xPosition + 126, yPosition + 273, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
+			Toggle2( xPosition + 126, yPosition + 308, &cvarInfiniteJump, S( "Infinite Jump" ) );
+			Toggle2( xPosition + 126, yPosition + 328, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
 
-			MultiCombo( xPosition + 116.f, yPosition + 294, S( "Items" ), 0, {
+			MultiCombo( xPosition + 116.f, yPosition + 349, S( "Items" ), 0, {
 				{ S( "Tool Cupboard" ), &cvarAutoResetCrafting.mToolCupboard },
 				{ S( "Metal Double Door" ), &cvarAutoResetCrafting.mMetalDoubleDoor },
 				{ S( "Stone Barricade" ), &cvarAutoResetCrafting.mStoneBarricade },
+			} );
+
+			MultiCombo( xPosition + 116.f, yPosition + 212, S( "Categories" ), 0, {
+				{ S( "World" ), &cvarBattleMode.mWorld },
+				{ S( "Animals" ), &cvarBattleMode.mAnimals },
+				{ S( "Dropped Items" ), &cvarBattleMode.mDroppedItems },
+				{ S( "Raids" ), &cvarBattleMode.mRaids },
+				{ S( "Loot" ), &cvarBattleMode.mLoot },
+				{ S( "Vehicles" ), &cvarBattleMode.mVehicles },
+				{ S( "Traps" ), &cvarBattleMode.mTraps }
 			} );
 
 			MultiCombo( xPosition + 116.f, yPosition + 135, S( "Layers" ), 0, {

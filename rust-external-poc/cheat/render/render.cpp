@@ -522,26 +522,43 @@ void tRender() {
                 DrawRadar();
             }
 
-            if ( lContext.mEntities && !( cvarBattleMode.mEnabled && cvarBattleMode.mActive ) ) {
+            if ( lContext.mEntities ) {
                 Entities* entities = lContext.mEntities;
 
-                DrawEntities( entities->mResources, &cvarResourcesMaximumDistance );
-                DrawEntities( entities->mCollectables, &cvarCollectablesMaximumDistance );
-                DrawEntities( entities->mBerries, &cvarBerriesMaximumDistance );
-                DrawEntities( entities->mVehicles );
-                DrawEntities( entities->mAnimals, &cvarAnimalsMaximumDistance );
-                DrawEntities( entities->mDeployables, &cvarDeployablesMaximumDistance );
-                DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
-                DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
-                DrawEntities( entities->mTraps );
-                DrawEntities( entities->mSupplyDrops );
-                DrawNamedEntities( entities->mNamedEntities );
-                DrawDroppedItems( entities->mDroppedItems );
-                DrawToolCupboards( entities->mToolCupboards );
-                DrawHackableCrates( entities->mHackableCrates );
+                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mWorld ) ) {
+                    DrawEntities( entities->mResources, &cvarResourcesMaximumDistance );
+                    DrawEntities( entities->mCollectables, &cvarCollectablesMaximumDistance );
+                    DrawEntities( entities->mBerries, &cvarBerriesMaximumDistance );
+                    DrawEntities( entities->mDeployables, &cvarDeployablesMaximumDistance );
+                    DrawToolCupboards( entities->mToolCupboards );
+                    DrawNamedEntities( entities->mNamedEntities );
+                }
+
+                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mAnimals ) ) {
+                    DrawEntities( entities->mAnimals, &cvarAnimalsMaximumDistance );
+                }
+
+                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mDroppedItems ) ) {
+                    DrawDroppedItems( entities->mDroppedItems );
+                }
+                
+                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mLoot ) ) {
+                    DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
+                    DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
+                    DrawEntities( entities->mSupplyDrops );
+                    DrawHackableCrates( entities->mHackableCrates );
+                }
+
+                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mVehicles ) ) {
+                    DrawEntities( entities->mVehicles );
+                }
+
+                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mTraps ) ) {
+                    DrawEntities( entities->mTraps );
+                }
             }
 
-            if ( cvarRaids.mEnabled ) {
+            if ( cvarRaids.mEnabled && !( cvarBattleMode.mEnabled && cvarBattleMode.mRaids ) ) {
                 DrawRaids();
             }
 
