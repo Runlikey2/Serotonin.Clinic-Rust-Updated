@@ -524,8 +524,9 @@ void tRender() {
 
             if ( lContext.mEntities ) {
                 Entities* entities = lContext.mEntities;
+                bool battle = cvarBattleMode.mEnabled && cvarBattleMode.mActive;
 
-                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mWorld ) ) {
+                if ( !( battle && cvarBattleMode.mWorld ) ) {
                     DrawEntities( entities->mResources, &cvarResourcesMaximumDistance );
                     DrawEntities( entities->mCollectables, &cvarCollectablesMaximumDistance );
                     DrawEntities( entities->mBerries, &cvarBerriesMaximumDistance );
@@ -534,31 +535,31 @@ void tRender() {
                     DrawNamedEntities( entities->mNamedEntities );
                 }
 
-                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mAnimals ) ) {
+                if ( !( battle && cvarBattleMode.mAnimals ) ) {
                     DrawEntities( entities->mAnimals, &cvarAnimalsMaximumDistance );
                 }
 
-                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mDroppedItems ) ) {
+                if ( !( battle && cvarBattleMode.mDroppedItems ) ) {
                     DrawDroppedItems( entities->mDroppedItems );
                 }
                 
-                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mLoot ) ) {
+                if ( !( battle && cvarBattleMode.mLoot ) ) {
                     DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
                     DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
                     DrawEntities( entities->mSupplyDrops );
                     DrawHackableCrates( entities->mHackableCrates );
                 }
 
-                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mVehicles ) ) {
+                if ( !( battle && cvarBattleMode.mVehicles ) ) {
                     DrawEntities( entities->mVehicles );
                 }
 
-                if ( !( cvarBattleMode.mEnabled && cvarBattleMode.mTraps ) ) {
+                if ( !( battle && cvarBattleMode.mTraps ) ) {
                     DrawEntities( entities->mTraps );
                 }
             }
 
-            if ( cvarRaids.mEnabled && !( cvarBattleMode.mEnabled && cvarBattleMode.mRaids ) ) {
+            if ( cvarRaids.mEnabled && !( ( cvarBattleMode.mEnabled && cvarBattleMode.mActive ) && cvarBattleMode.mRaids ) ) {
                 DrawRaids();
             }
 
