@@ -248,6 +248,7 @@ void Cleanup() {
 
     Watch_SetProcess( 0 );
 }
+a
 
 void MainThread() {
     crt::init();
