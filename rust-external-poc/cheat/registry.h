@@ -159,9 +159,9 @@ public:
 		SHOTGUN_TRAP = Register( S( "Shotgun Trap" ), &cvarShotgunTrap );
 		FLAME_TURRET = Register( S( "Flame Turret" ), &cvarFlameTurret );
 		LAND_MINE = Register( S( "Land Mine" ), &cvarLandMine );
-		BEAR_TRAP = Register( S( "Bear Trap" ), &cvarBearTrap );
-		SAM_SITE = Register( S( "SAM Site" ), &cvarSAMSite );
-		AUTO_TURRET = Register( S( "Auto Turret" ), &cvarAutoTurret );
+		BEAR_TRAP = Register( S( "Bear Trap" ), &cvarBearTrap, DrawBearTrap );
+		SAM_SITE = Register( S( "SAM Site" ), &cvarSAMSite, DrawSAMSite );
+		AUTO_TURRET = Register( S( "Auto Turret" ), &cvarAutoTurret, DrawAutoTurret );
 
 		VENDING_MACHINE = Register( S( "Vending Machine" ), &cvarVendingMachine );
 		T1_WORKBENCH = Register( S( "Tier 1 Workbench" ), &cvarWB1);

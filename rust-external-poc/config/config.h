@@ -327,6 +327,7 @@ inline Visual cvarShark = WRAP_VISUAL( "Shark", false, 500, COL32( 255, 255, 255
 inline CvarI cvarAnimalsMaximumDistance = CvarI( H( "Animals Maximum Distance" ), 500 );
 
 inline Visual cvarToolCupboard = WRAP_VISUAL( "Tool Cupboard", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Cvar cvarToolCupboardUpkeep = Cvar( H( "Tool Cupboard Upkeep" ), true );
 inline Visual cvarBackpack = WRAP_VISUAL( "Backpack", false, 500, COL32( 255, 255, 255, 255 ) );
 
 inline Visual cvarRedBarrel = WRAP_VISUAL( "Red Barrel", false, 500, COL32( 26, 188, 156, 255 ) );
@@ -358,9 +359,12 @@ inline Visual cvarSupplyDrop = WRAP_VISUAL( "Supply Drop", false, 500, COL32( 25
 inline Visual cvarShotgunTrap = WRAP_VISUAL( "Shotgun Trap", false, 500, COL32( 26, 188, 156, 255 ) );
 inline Visual cvarFlameTurret = WRAP_VISUAL( "Flame Turret", false, 500, COL32( 46, 204, 113, 255 ) );
 inline Visual cvarAutoTurret = WRAP_VISUAL( "Auto Turret", false, 500, COL32( 241, 196, 15, 255 ) );
+inline Cvar cvarAutoTurretIgnoreOffline = Cvar( H( "Auto Turret Ignore Offline" ), true );
 inline Visual cvarSAMSite = WRAP_VISUAL( "SAM Site", false, 500, COL32( 231, 76, 60, 255 ) );
+inline Cvar cvarSAMSiteIgnoreOffline = Cvar( H( "SAM Site Ignore Offline" ), true );
 inline Visual cvarLandMine = WRAP_VISUAL( "Land Mine", false, 500, COL32( 142, 68, 173, 255 ) );
 inline Visual cvarBearTrap = WRAP_VISUAL( "Bear Trap", false, 500, COL32( 155, 89, 182, 255 ) );
+inline Cvar cvarBearTrapIgnoreUnarmed = Cvar( H( "Bear Trap Ignored Unarmed" ), true );
 inline CvarI cvarTrapsMaximumDistance = CvarI( H( "Traps Maximum Distance" ), 500 );
 
 inline Visual cvarDroppedWeapon = WRAP_VISUAL( "Dropped Weapon", false, 500, COL32( 26, 188, 156, 255 ) );

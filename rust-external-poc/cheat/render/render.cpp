@@ -139,6 +139,15 @@ public:
     }
 };
 
+void DrawEntity( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    VisualBuilder( *position )
+        .SetVerticalSpacing( cvarFontSize - 2.f )
+        .SetFontSize( cvarFontSize )
+        .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+        .StringA( listing->mName, visual->mColor )
+        .StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
+}
+
 template <typename T>
 void DrawEntities( ImVector<T>& entities, int* maximumDistance = nullptr ) {
     for ( Entity& entity : entities ) {
@@ -169,12 +178,7 @@ void DrawEntities( ImVector<T>& entities, int* maximumDistance = nullptr ) {
         }
 
         else {
-            VisualBuilder( screen )
-                .SetVerticalSpacing( cvarFontSize - 2.f )
-                .SetFontSize( cvarFontSize )
-                .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
-                .StringA( listing->mName, visual->mColor )
-                .StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
+            DrawEntity( &entity, listing, visual, &screen, distance );
         }
     }
 }
@@ -257,13 +261,17 @@ void DrawHackableLockedCrate( Entity* entity, EntityListing* listing, Visual* vi
 
 void DrawBuildingPrivlidge( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
     ToolCupboard* tc = ( ToolCupboard* )entity;
-    VisualBuilder( *position )
-        .SetVerticalSpacing( cvarFontSize - 2.f )
+    VisualBuilder builder( *position );
+
+    builder.SetVerticalSpacing( cvarFontSize - 2.f )
         .SetFontSize( cvarFontSize )
         .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
-        .StringA( listing->mName, visual->mColor )
-        .StringA( FormatStringA( S( "%02i:%02i:%02i" ), tc->mDays, tc->mHours, tc->mMinutes ), visual->mColor )
-        .StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
+        .StringA( listing->mName, visual->mColor );
+
+    if ( cvarToolCupboardUpkeep )
+        builder.StringA( FormatStringA( S( "%02i:%02i:%02i" ), tc->mDays, tc->mHours, tc->mMinutes ), visual->mColor );
+
+    builder.StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
 }
 
 void DrawNamedEntity( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
@@ -279,6 +287,27 @@ void DrawNamedEntity( Entity* entity, EntityListing* listing, Visual* visual, Ve
         builder.StringW( _entity->mName._firstChar, visual->mColor );
 
     builder.StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
+}
+
+void DrawAutoTurret( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    if ( cvarAutoTurretIgnoreOffline && !( entity->mFlags & Flags::On ) )
+        return;
+
+    DrawEntity( entity, listing, visual, position, distance );
+}
+
+void DrawSAMSite( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    if ( cvarSAMSiteIgnoreOffline && !( entity->mFlags & Flags::Reserved8 ) )
+        return;
+
+    DrawEntity( entity, listing, visual, position, distance );
+}
+
+void DrawBearTrap( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    if ( cvarBearTrapIgnoreUnarmed && !( entity->mFlags & Flags::On ) )
+        return;
+
+    DrawEntity( entity, listing, visual, position, distance );
 }
 
 static char* lEffectFormats[ _countof( uRaidEffects ) ] = { "Rocket x%hd", "Incendiary Rocket x%hd", 

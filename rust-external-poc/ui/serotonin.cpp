@@ -1058,6 +1058,11 @@ void LoadConfig() {
 	ColorPicker( xStart + 160.f, yStart + 39.f + yOffset, &Visual.mColor, false, buffer ); \
 	yOffset += 20.f; }
 
+#define TOGGLE( Name, Bool ) { \
+	Toggle2( xStart + 10.f, yStart + 39.f + yOffset, &Bool, S( Name ) ); \
+	yOffset += 20.f; } \
+
+
 void EventBus( EventType Event ) {
 	CurrentEventType = Event;
 
@@ -1303,6 +1308,7 @@ void EventBus( EventType Event ) {
 			case 5:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Tool Cupboard" ), true );
 				VISUAL_OPTIONS2( "Tool Cupboard", cvarToolCupboard );
+				TOGGLE( "Upkeep", cvarToolCupboardUpkeep );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarToolCupboard.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 6:
@@ -1492,11 +1498,13 @@ void EventBus( EventType Event ) {
 			case 2:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Auto Turret" ), true );
 				VISUAL_OPTIONS2( "Auto Turret", cvarAutoTurret );
+				TOGGLE( "Ignore Offline", cvarAutoTurretIgnoreOffline );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarAutoTurret.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 3:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "SAM Site" ), true );
 				VISUAL_OPTIONS2( "SAM Site", cvarSAMSite );
+				TOGGLE( "Ignore Offline", cvarSAMSiteIgnoreOffline );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSAMSite.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 4:
@@ -1507,6 +1515,7 @@ void EventBus( EventType Event ) {
 			case 5:
 				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Bear Trap" ), true );
 				VISUAL_OPTIONS2( "Bear Trap", cvarBearTrap );
+				TOGGLE( "Ignore Unarmed", cvarBearTrapIgnoreUnarmed );
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarBearTrap.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}
