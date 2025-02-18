@@ -882,6 +882,41 @@ public:
     }
 };
 
+enum Flags : int{
+    Placeholder = 1,
+    On = 2,
+    OnFire = 4,
+    Open = 8,
+    Locked = 16,
+    Debugging = 32,
+    Disabled = 64,
+    Reserved1 = 128,
+    Reserved2 = 256,
+    Reserved3 = 512,
+    Reserved4 = 1024,
+    Reserved5 = 2048,
+    Broken = 4096,
+    Busy = 8192,
+    Reserved6 = 16384,
+    Reserved7 = 32768,
+    Reserved8 = 65536,
+    Reserved9 = 131072,
+    Reserved10 = 262144,
+    Reserved11 = 524288,
+    InUse = 1048576,
+    Reserved12 = 2097152,
+    Reserved13 = 4194304,
+    Unused23 = 8388608,
+    Protected = 16777216,
+    Transferring = 33554432,
+    Reserved14 = 67108864,
+    Reserved15 = 134217728,
+    Reserved16 = 268435456,
+    Reserved17 = 536870912,
+    Reserved18 = 1073741824,
+    Reserved19 = -2147483648
+};
+
 class BaseEntity : public BaseNetworkable {
 public:
     WRAP_PLACEMENT( Model*, model, Offsets::BaseEntity::model );

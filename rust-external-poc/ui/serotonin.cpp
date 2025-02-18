@@ -1,15 +1,12 @@
 #include "../pch.h"
-
-#include "../config/config.h"
-
-#include "../include/xorstr.h"
 #include "serotonin.h"
-#include <windows.h>
+#include "../config/config.h"
 #include "../interaction/crocus/sdk/CoreSDK.h"
 #include "../interaction/crocus/sdk/SafeOSD.h"
 #include "../global.h"
 #include "../math/vector.h"
 #include "../cheat/structs.h"
+#include "../cheat/registry.h"
 
 extern CoreSDK_KeyStates lKeyStates;
 extern CoreSDK_KeyStates lPreviousKeyStates;
@@ -945,7 +942,7 @@ void DrawBelt( void* player_ ) {
 
 	player->mID == EntityRegistry::PLAYER ?
 		DrawStringW( x + 8.f, y + 7.f, 16.f, UI_FONT, COL32( 128, 128, 128, 255 ), FormatStringW( S( L"%ws's Belt" ), player->mName._firstChar ) ) :
-		DrawStringA( x + 8.f, y + 7.f, 16.f, UI_FONT, COL32( 128, 128, 128, 255 ), FormatStringA( S( "%s's Belt" ), rEntities.Get( player->mID )->mName ) );
+		DrawStringA( x + 8.f, y + 7.f, 16.f, UI_FONT, COL32( 128, 128, 128, 255 ), FormatStringA( S( "%s's Belt" ), uEntities.Get( player->mID )->mName ) );
 
 	for ( int i = 0; i < 6; i++ ) {
 		BeltItem* item = &player->mBeltItems[ i ];
@@ -1387,7 +1384,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Underwater Crate", cvarUnderwaterCrate );
 				VISUAL_OPTIONS( "Military Crate", cvarMilitaryCrate );
 				VISUAL_OPTIONS( "Elite Crate", cvarEliteCrate );
-				VISUAL_OPTIONS( "Bradley Crate", cvarBradley );
+				VISUAL_OPTIONS( "Bradley Crate", cvarBradleyCrate );
 				VISUAL_OPTIONS( "Heli Crate", cvarHeliCrate );
 
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarCratesMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );

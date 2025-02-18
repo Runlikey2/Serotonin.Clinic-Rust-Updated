@@ -3,6 +3,7 @@
 #include "../features/features.h"
 #include "../../input/input.h"
 #include "../../interaction/crocus/sdk/Watch.h"
+#include "../../config/config.h"
 
 struct UpdateContext {
     Players* mPlayers;

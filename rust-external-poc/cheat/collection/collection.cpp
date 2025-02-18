@@ -1,8 +1,6 @@
 #include "../../pch.h"
-
 #include "collection.h"
-#include "../structs.h"
-#include "../../sdk/sdk.h"
+#include "../registry.h"
 #include "../render/render.h"
 #include "../update/update.h"
 #include "../features/features.h"
@@ -25,7 +23,7 @@ void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( id, cachedTransform, position, parented );
+    entities.emplace_back( id, info->mFlags, cachedTransform, position, parented );
 }
 
 void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
@@ -38,7 +36,7 @@ void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( id, cachedTransform, position, parented, info->mLifestate, info->mHealth );
+    entities.emplace_back( id, info->mFlags, cachedTransform, position, parented, info->mLifestate, info->mHealth );
 }
 
 void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
@@ -79,7 +77,7 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, cachedTransform, position, parented, english, amount, category );
+    entities.emplace_back( -1, _info->mFlags, cachedTransform, position, parented, english, amount, category );
 }
 
 void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
@@ -111,7 +109,7 @@ void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, cachedTransform, position, parented, hacked, hacking, timerText );
+    entities.emplace_back( EntityRegistry::HACKABLE_CRATE, info->mFlags, cachedTransform, position, parented, hacked, hacking, timerText );
 }
 
 void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
@@ -134,7 +132,7 @@ void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
     int hours = cachedProtectedMinutes / 60;
     int minutes = cachedProtectedMinutes % 60;
 
-    entities.emplace_back( -1, cachedTransform, position, parented, days, hours, minutes );
+    entities.emplace_back( EntityRegistry::TOOL_CUPBOARD, info->mFlags, cachedTransform, position, parented, days, hours, minutes );
 }
 
 void CacheCorpse( ImVector<NEntity>& entities, EntityInfo* info ) {
@@ -151,7 +149,7 @@ void CacheCorpse( ImVector<NEntity>& entities, EntityInfo* info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( EntityRegistry::PLAYER_CORPSE, cachedTransform, position, parented, lootableCorpse->_playerName );
+    entities.emplace_back( EntityRegistry::PLAYER_CORPSE, info->mFlags, cachedTransform, position, parented, lootableCorpse->_playerName );
 }
 
 void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
@@ -168,7 +166,7 @@ void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, cachedTransform, position, parented, droppedItemContainer->_playerName );
+    entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, info->mFlags, cachedTransform, position, parented, droppedItemContainer->_playerName );
 }
 
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {

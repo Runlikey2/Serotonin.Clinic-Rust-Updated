@@ -7,6 +7,7 @@
 #include "../../config/config.h"
 #include "../../interaction/crocus/sdk/SafeOSD.h"
 #include "../remote_call/remote_call.h"
+#include "../registry.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -99,13 +100,52 @@ const wchar_t* FormatStringW( wchar_t* format, ... ) {
     return ( const wchar_t* )lContext.mFormatBuffer;
 }
 
+class VisualBuilder {
+private:
+    Vector2 mPosition;
+    float mVerticalSpacing;
+    float mVerticalOffset;
+    float mFontSize;
+    uint16_t mFlags;
+
+public:
+    VisualBuilder( Vector2 position ) : mPosition( position ), mVerticalOffset( 0.f ) {};
+
+    VisualBuilder& SetVerticalSpacing( float verticalSpacing ) {
+        mVerticalSpacing = verticalSpacing;
+        return *this;
+    }
+
+    VisualBuilder& SetFontSize( float fontSize ) {
+        mFontSize = fontSize;
+        return *this;
+    };
+
+    VisualBuilder& SetFlags( int flags ) {
+        mFlags = flags;
+        return *this;
+    }
+
+    VisualBuilder& StringA( const char* text, uint32_t color ) {
+        DrawStringA( mPosition.x, mPosition.y + mVerticalOffset, mFontSize, mFlags, color, text );
+        mVerticalOffset += mVerticalSpacing;
+        return *this;
+    }
+
+    VisualBuilder& StringW( const wchar_t* text, uint32_t color ) {
+        DrawStringW( mPosition.x, mPosition.y + mVerticalOffset, mFontSize, mFlags, color, text );
+        mVerticalOffset += mVerticalSpacing;
+        return *this;
+    }
+};
+
 template <typename T>
 void DrawEntities( ImVector<T>& entities, int* maximumDistance = nullptr ) {
     for ( Entity& entity : entities ) {
         if ( entity.mDestroyed )
             continue;
 
-        EntityListing* listing = rEntities.Get( entity.mID );
+        EntityListing* listing = uEntities.Get( entity.mID );
         if ( !listing )
             continue;
 
@@ -124,8 +164,18 @@ void DrawEntities( ImVector<T>& entities, int* maximumDistance = nullptr ) {
         if ( !WorldToScreen( &entity.mPosition, &screen ) )
             continue;
 
-        DrawStringA( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, listing->mName );
-        DrawStringA( screen.x, screen.y + cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )distance ) );
+        if ( listing->mRenderCallback ) {
+            listing->mRenderCallback( &entity, listing, visual, &screen, distance );
+        }
+
+        else {
+            VisualBuilder( screen )
+                .SetVerticalSpacing( cvarFontSize - 2.f )
+                .SetFontSize( cvarFontSize )
+                .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+                .StringA( listing->mName, visual->mColor )
+                .StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
+        }
     }
 }
 
@@ -161,65 +211,74 @@ void DrawDroppedItems( ImVector<IEntity>& entities ) {
         if ( !WorldToScreen( &entity.mPosition, &screen ) )
             continue;
 
-        entity.mAmount > 1
-            ? DrawStringW( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, FormatStringW( S( L"%ws (%dx)" ), entity.mName._firstChar, entity.mAmount ) )
-            : DrawStringW( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, FormatStringW( S( L"%ws" ), entity.mName._firstChar ) );
-
-        DrawStringA( screen.x, screen.y + cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )distance ) );
+        VisualBuilder( screen )
+            .SetVerticalSpacing( cvarFontSize - 2.f )
+            .SetFontSize( cvarFontSize )
+            .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+            .StringW(
+                entity.mAmount > 1 ? 
+                    FormatStringW( S( L"%ws (%dx)" ), entity.mName._firstChar, entity.mAmount ) : 
+                    FormatStringW( S( L"%ws" ), entity.mName._firstChar ),
+                visual->mColor )
+            .StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
     }
 }
 
-void DrawVisual( Entity* entity, Visual* visual, const char* name, const wchar_t* context ) {
-    if ( entity->mDestroyed )
-        return;
+void DrawLockedByEntCrate( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    VisualBuilder builder( *position );
 
-    if ( !visual->mEnabled )
-        return;
+    builder.SetVerticalSpacing( cvarFontSize - 2.f )
+        .SetFontSize( cvarFontSize )
+        .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+        .StringA( listing->mName, visual->mColor );
 
-    float distance = lContext.mCameraPosition.Distance( entity->mPosition );
-    if ( distance > visual->mMaximumDistance )
-        return;
+    if ( entity->mFlags & Flags::OnFire )
+        builder.StringA( S( "On Fire" ), visual->mColor );
 
-    Vector2 screen;
-    if ( !WorldToScreen( &entity->mPosition, &screen ) )
-        return;
-
-    float offset = 0.f;
-    DrawStringA( screen.x, screen.y, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, visual->mColor, name ? name : rEntities.Get( entity->mID )->mName );
-    offset += cvarFontSize - 2.f;
-
-    if ( context ) {
-        DrawStringW( screen.x, screen.y + offset, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), context );
-        offset += cvarFontSize - 2.f;
-    }
-
-    DrawStringA( screen.x, screen.y + offset, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, COL32( 255, 255, 255, 255 ), FormatStringA( S( "%dm" ), ( int )distance ) );
+    builder.StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
 }
 
-void DrawHackableCrates( ImVector<HackableCrate>& entities ) {
-    for ( HackableCrate& entity : entities ) {
-        DrawVisual( &entity, &cvarHackableCrate, S( "Hackable Crate" ), entity.mHacking ? entity.mText._firstChar : ( entity.mHacked ? S( L"Hacked" ) : nullptr ) );
-    }
+void DrawHackableLockedCrate( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    HackableCrate* crate = ( HackableCrate* )entity;
+    VisualBuilder builder( *position );
+
+    builder.SetVerticalSpacing( cvarFontSize - 2.f )
+        .SetFontSize( cvarFontSize )
+        .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+        .StringA( listing->mName, visual->mColor );
+
+    if ( crate->mHacking )
+        builder.StringW( crate->mText._firstChar, visual->mColor );
+    else if ( crate->mHacked )
+        builder.StringA( S( "Hacked" ), visual->mColor );
+
+    builder.StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
 }
 
-void DrawToolCupboards( ImVector<ToolCupboard>& entities ) {
-    for ( ToolCupboard& entity : entities ) {
-        DrawVisual( &entity, &cvarToolCupboard, S( "Tool Cupboard" ), FormatStringW( S( L"%02i:%02i:%02i" ), entity.mDays, entity.mHours, entity.mMinutes ) );
-    }
+void DrawBuildingPrivlidge( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    ToolCupboard* tc = ( ToolCupboard* )entity;
+    VisualBuilder( *position )
+        .SetVerticalSpacing( cvarFontSize - 2.f )
+        .SetFontSize( cvarFontSize )
+        .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+        .StringA( listing->mName, visual->mColor )
+        .StringA( FormatStringA( S( "%02i:%02i:%02i" ), tc->mDays, tc->mHours, tc->mMinutes ), visual->mColor )
+        .StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
 }
 
-void DrawNamedEntities( ImVector<NEntity>& entities ) {
-    for ( NEntity& entity : entities ) {
-        EntityListing* listing = rEntities.Get( entity.mID );
-        if ( !listing )
-            continue;
+void DrawNamedEntity( Entity* entity, EntityListing* listing, Visual* visual, Vector2* position, float distance ) {
+    NEntity* _entity = ( NEntity* )entity;
+    VisualBuilder builder( *position );
 
-        Visual* visual = listing->mVisual;
-        if ( !visual )
-            continue;
+    builder.SetVerticalSpacing( cvarFontSize - 2.f )
+        .SetFontSize( cvarFontSize )
+        .SetFlags( SHADOW | ALIGN_CENTER | UI_FONT )
+        .StringA( listing->mName, visual->mColor );
 
-        DrawVisual( &entity, visual, listing->mName, entity.mName._stringLength > 0 ? entity.mName._firstChar : nullptr );
-    }
+    if ( _entity->mName._stringLength > 0 )
+        builder.StringW( _entity->mName._firstChar, visual->mColor );
+
+    builder.StringA( FormatStringA( S( "%dm" ), ( int )distance ), COL32( 255, 255, 255, 255 ) );
 }
 
 static char* lEffectFormats[ _countof( uRaidEffects ) ] = { "Rocket x%hd", "Incendiary Rocket x%hd", 
@@ -418,7 +477,7 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
 
             player.mID == EntityRegistry::PLAYER
                 ? DrawStringW( bounds.left + half, bounds.top - cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, color, player.mName._firstChar )
-                : DrawStringA( bounds.left + half, bounds.top - cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, color, rEntities.Get( player.mID )->mName );
+                : DrawStringA( bounds.left + half, bounds.top - cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, color, uEntities.Get( player.mID )->mName );
         }
 
         if ( player.mID == EntityRegistry::PLAYER && cvarPlayersTeamID && player.mTeamID ) {
@@ -531,8 +590,8 @@ void tRender() {
                     DrawEntities( entities->mCollectables, &cvarCollectablesMaximumDistance );
                     DrawEntities( entities->mBerries, &cvarBerriesMaximumDistance );
                     DrawEntities( entities->mDeployables, &cvarDeployablesMaximumDistance );
-                    DrawToolCupboards( entities->mToolCupboards );
-                    DrawNamedEntities( entities->mNamedEntities );
+                    DrawEntities( entities->mToolCupboards );
+                    DrawEntities( entities->mNamedEntities );
                 }
 
                 if ( !( battle && cvarBattleMode.mAnimals ) ) {
@@ -547,7 +606,7 @@ void tRender() {
                     DrawEntities( entities->mBarrels, &cvarBarrelsMaximumDistance );
                     DrawEntities( entities->mCrates, &cvarCratesMaximumDistance );
                     DrawEntities( entities->mSupplyDrops );
-                    DrawHackableCrates( entities->mHackableCrates );
+                    DrawEntities( entities->mHackableCrates );
                 }
 
                 if ( !( battle && cvarBattleMode.mVehicles ) ) {

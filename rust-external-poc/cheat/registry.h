@@ -1,22 +1,9 @@
 #pragma once
 
-#include "../pch.h"
-#include "../config/config.h"
+#include "structs.h"
+#include "render/render.h"
 
 #define ENTITY_REGISTRY_COUNT 128
-
-struct EntityListing {
-	char mName[ 32 ];
-	Visual* mVisual;
-
-	EntityListing() {};
-	EntityListing( const char* name, Visual* visual ) {
-		int length = crt::strlen( name );
-		memcpy( mName, name, length );
-		mName[ length ] = '\0';
-		mVisual = visual;
-	}
-};
 
 class EntityRegistry {
 private:
@@ -78,6 +65,8 @@ public:
 	static inline int SLEEPING_BAG;
 	static inline int BED;
 
+	static inline int TOOL_CUPBOARD;
+
 	static inline int SHOTGUN_TRAP;
 	static inline int FLAME_TURRET;
 	static inline int LAND_MINE;
@@ -107,6 +96,7 @@ public:
 	static inline int FOOD_CRATE;
 	static inline int AIRDROP;
 	static inline int WOODEN_CRATE;
+	static inline int HACKABLE_CRATE;
 
 	static inline int PLAYER_CORPSE;
 	static inline int PLAYER_BACKPACK;
@@ -180,9 +170,11 @@ public:
 		SLEEPING_BAG = Register( S( "Sleeping Bag" ), &cvarSleepingBag );
 		BED = Register( S( "Bed" ), &cvarBed );
 
+		TOOL_CUPBOARD = Register( S( "Tool Cupboard" ), &cvarToolCupboard, DrawBuildingPrivlidge );
+
 		SUPPLY_DROP = Register( S( "Supply Drop" ), &cvarSupplyDrop );
-		HELI_CRATE = Register( S( "Heli Crate" ), &cvarHeliCrate );
-		BRADLEY_CRATE = Register( S( "Bradley Crate" ), &cvarBradleyCrate );
+		HELI_CRATE = Register( S( "Heli Crate" ), &cvarHeliCrate, DrawLockedByEntCrate );
+		BRADLEY_CRATE = Register( S( "Bradley Crate" ), &cvarBradleyCrate, DrawLockedByEntCrate );
 		CRATE = Register( S( "Crate" ), &cvarNormalCrate );
 		UNDERWATER_CRATE = Register( S( "Crate" ), &cvarUnderwaterCrate );
 		MILITARY_CRATE = Register( S( "Military Crate" ), &cvarMilitaryCrate );
@@ -202,9 +194,10 @@ public:
 		FOOD_CRATE = Register( S( "Food Crate" ), &cvarFoodCrate );
 		AIRDROP = Register( S( "Airdrop" ), nullptr );
 		WOODEN_CRATE = Register( S( "Wooden Crate" ), &cvarBasicCrate );
+		HACKABLE_CRATE = Register( S( "Hackable Crate" ), &cvarHackableCrate, DrawHackableLockedCrate );
 
-		PLAYER_CORPSE = Register( S( "Corpse" ), &cvarCorpse );
-		PLAYER_BACKPACK = Register( S( "Backpack" ), &cvarBackpack );
+		PLAYER_CORPSE = Register( S( "Corpse" ), &cvarCorpse, DrawNamedEntity );
+		PLAYER_BACKPACK = Register( S( "Backpack" ), &cvarBackpack, DrawNamedEntity );
 
 		PLAYER = Register( S( "Player" ), nullptr );
 		SCIENTIST = Register( S( "Scientist" ), nullptr );
@@ -218,8 +211,10 @@ public:
 		return &mEntities[ id ];
 	}
 
-	int Register( const char* name, Visual* visual ) {
-		mEntities[ mIndex++ ] = EntityListing( name, visual );
+	int Register( const char* name, Visual* visual, void( *callback )( Entity*, EntityListing*, Visual*, Vector2*, float ) = nullptr ) {
+		mEntities[ mIndex++ ] = EntityListing( name, visual, callback );
 		return mIndex - 1;
 	}
 };
+
+inline EntityRegistry uEntities;

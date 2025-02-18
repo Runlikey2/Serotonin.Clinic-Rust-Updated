@@ -1,29 +1,28 @@
 #pragma once
 
-#include "../include/spsc-queue.h"
-#include "../common.h"
 #include "../sdk/sdk.h"
+#include "../config/config.h"
 #include "prefab_id.h"
-#include "registry.h"
 
 struct Entity {
-    int mID;
+    uint8_t mID;
+    int mFlags;
     CachedTransform mCachedTransform;
     Vector3 mPosition;
     Vector3 mPreviousPosition;
     bool mParented;
     bool mDestroyed;
 
-    Entity( int id, CachedTransform cachedTransform, Vector3 position, bool parented ) :
-        mID( id ), mCachedTransform( cachedTransform ), mPosition( position ), mPreviousPosition( position ), mParented( parented ), mDestroyed( false ) {};
+    Entity( int id, int flags, const CachedTransform& cachedTransform, Vector3 position, bool parented ) :
+        mID( id ), mFlags( flags ), mCachedTransform( cachedTransform ), mPosition( position ), mPreviousPosition( position ), mParented( parented ), mDestroyed( false ) {};
 };
 
 struct HEntity : Entity {
     int mLifestate;
     float mHealth;
 
-    HEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, int lifestate, float health ) :
-        Entity( id, cachedTransform, position, parented ), mLifestate( lifestate ), mHealth( health ) {};
+    HEntity( int id, int flags, const CachedTransform& cachedTransform, Vector3 position, bool parented, int lifestate, float health ) :
+        Entity( id, flags, cachedTransform, position, parented ), mLifestate( lifestate ), mHealth( health ) {};
 };
 
 struct IEntity : Entity {
@@ -31,8 +30,8 @@ struct IEntity : Entity {
     int mAmount;
     int mCategory;
 
-    IEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, String* name, int amount, int category ) :
-        Entity( id, cachedTransform, position, parented ), mAmount( amount ), mCategory( category ) {
+    IEntity( int id, int flags, const CachedTransform& cachedTransform, Vector3 position, bool parented, String* name, int amount, int category ) :
+        Entity( id, flags, cachedTransform, position, parented ), mAmount( amount ), mCategory( category ) {
         name->Copy( &mName );
     };
 };
@@ -40,8 +39,8 @@ struct IEntity : Entity {
 struct NEntity : Entity {
     String mName;
 
-    NEntity( int id, CachedTransform cachedTransform, Vector3 position, bool parented, String* name ) : 
-        Entity( id, cachedTransform, position, parented ) {
+    NEntity( int id, int flags, const CachedTransform& cachedTransform, Vector3 position, bool parented, String* name ) :
+        Entity( id, flags, cachedTransform, position, parented ) {
         if ( name ) {
             name->Copy( &mName );
         }
@@ -57,8 +56,8 @@ struct HackableCrate : Entity {
     bool mHacking;
     String mText;
 
-    HackableCrate( int id, CachedTransform cachedTransform, Vector3 position, bool parented, bool hacked, bool hacking, String* text ) :
-        Entity( id, cachedTransform, position, parented ), mHacked( hacked ), mHacking( hacking ) {
+    HackableCrate( int id, int flags, CachedTransform cachedTransform, Vector3 position, bool parented, bool hacked, bool hacking, String* text ) :
+        Entity( id, flags, cachedTransform, position, parented ), mHacked( hacked ), mHacking( hacking ) {
         if ( hacking )
             text->Copy( &mText );
     };
@@ -69,8 +68,8 @@ struct ToolCupboard : Entity {
     int mHours;
     int mMinutes;
 
-    ToolCupboard( int id, CachedTransform cachedTransform, Vector3 position, bool parented, int days, int hours, int minutes ) :
-        Entity( id, cachedTransform, position, parented ), mDays( days ), mHours( hours ), mMinutes( minutes ) {};
+    ToolCupboard( int id, int flags, CachedTransform cachedTransform, Vector3 position, bool parented, int days, int hours, int minutes ) :
+        Entity( id, flags, cachedTransform, position, parented ), mDays( days ), mHours( hours ), mMinutes( minutes ) {};
 };
 
 struct EntityInfo {
@@ -83,6 +82,21 @@ struct EntityInfo {
 
     EntityInfo( BaseNetworkable* entity, uintptr_t cachedPtr, BaseEntity* parentEntity, int flags, int lifestate, float health ) :
         mEntity( entity ), mCachedPtr( cachedPtr ), mParentEntity( parentEntity ), mFlags( flags ), mLifestate( lifestate ), mHealth( health ) {};
+};
+
+struct EntityListing {
+    char mName[ 32 ];
+    Visual* mVisual;
+    void( *mRenderCallback )( Entity*, EntityListing*, Visual*, Vector2*, float );
+
+    EntityListing() {};
+    EntityListing( const char* name, Visual* visual, void( *callback )( Entity*, EntityListing*, Visual*, Vector2*, float ) ) {
+        int length = crt::strlen( name );
+        memcpy( mName, name, length );
+        mName[ length ] = '\0';
+        mVisual = visual;
+        mRenderCallback = callback;
+    }
 };
 
 inline uint32_t uRaidEffects[] = {
@@ -698,7 +712,6 @@ inline WeaponAmmoData* GetWeaponAmmoData( WeaponData* weaponData, int itemid ) {
 }
 
 inline utility::Timer<TimeUnit::milliseconds> uTimer;
-inline EntityRegistry rEntities;
 
 struct LocalPlayer {
     uint64_t mTime;
