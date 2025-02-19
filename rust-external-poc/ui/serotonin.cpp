@@ -108,7 +108,7 @@ static const char* const KeyNames[] = {
 	Z( "Unbound" ),
 	Z( "Left Mouse" ),
 	Z( "Right Mouse" ),
-	Z( "CANCE" ),
+	Z( "CANCEL" ),
 	Z( "Middle Mouse" ),
 	Z( "Mouse 4" ),
 	Z( "Mouse 5" ),
@@ -122,7 +122,7 @@ static const char* const KeyNames[] = {
 	Z( "Unknown" ),
 	Z( "Unknown" ),
 	Z( "SHIFT" ),
-	Z( "CONTRO" ),
+	Z( "CONTROL" ),
 	Z( "MENU" ),
 	Z( "PAUSE" ),
 	Z( "CAPITA" ),
@@ -181,7 +181,7 @@ static const char* const KeyNames[] = {
 	Z( "I" ),
 	Z( "J" ),
 	Z( "K" ),
-	Z( "" ),
+	Z( "L" ),
 	Z( "M" ),
 	Z( "N" ),
 	Z( "O" ),
@@ -215,7 +215,7 @@ static const char* const KeyNames[] = {
 	Z( "ADD" ),
 	Z( "SEPARATOR" ),
 	Z( "SUBTRACT" ),
-	Z( "DECIMA" ),
+	Z( "DECIMAL" ),
 	Z( "DIVIDE" ),
 	Z( "F1" ),
 	Z( "F2" ),
@@ -250,12 +250,12 @@ static const char* const KeyNames[] = {
 	Z( "Unknown" ),
 	Z( "Unknown" ),
 	Z( "NUMLOCK" ),
-	Z( "SCROL" ),
-	Z( "OEM_NEC_EQUA" ),
+	Z( "SCROLL" ),
+	Z( "OEM_NEC_EQUAL" ),
 	Z( "OEM_FJ_MASSHOU" ),
 	Z( "OEM_FJ_TOUROKU" ),
-	Z( "OEM_FJ_LOYA" ),
-	Z( "OEM_FJ_ROYA" ),
+	Z( "OEM_FJ_LOYAL" ),
+	Z( "OEM_FJ_ROYAL" ),
 	Z( "Unknown" ),
 	Z( "Unknown" ),
 	Z( "Unknown" ),
@@ -267,8 +267,8 @@ static const char* const KeyNames[] = {
 	Z( "Unknown" ),
 	Z( "LSHIFT" ),
 	Z( "RSHIFT" ),
-	Z( "LCONTRO" ),
-	Z( "RCONTRO" ),
+	Z( "LCONTROL" ),
+	Z( "RCONTROL" ),
 	Z( "LMENU" ),
 	Z( "RMENU" )
 };
@@ -1195,9 +1195,10 @@ void EventBus( EventType Event ) {
 			SliderInt2( xPosition + 332, yPosition + 307, &cvarCorpse.mMaximumDistance, 0.f, 500.f, S( "Corpse Distance" ), S( "m" ) );
 			
 			Groupbox( xPosition + 320, yPosition + 363, 190, 112, S( "Friends" ) );
-			Toggle2( xPosition + 330, yPosition + 402, &cvarPlayersDrawFriends, S( "Draw Friends" ) );
+			Toggle2( xPosition + 330, yPosition + 402, &cvarPlayersDrawFriends, S( "Enabled" ) );
 			ColorPicker( xPosition + 480, yPosition + 402, &cvarPlayersFriendColor, false, S( "Friend Color" ) );
-			Keybind( xPosition + 330, yPosition + 424, S( "Add Friend" ), &cvarPlayersAddFriendKey, true );
+			Toggle2( xPosition + 330, yPosition + 422, &cvarPlayersFriendTeam, S( "Friend Team" ) );
+			Keybind( xPosition + 330, yPosition + 444, S( "Add Friend" ), &cvarPlayersAddFriendKey, true );
 			break;
 		case Visuals2:
 			Groupbox( xPosition + 116, yPosition + 55, 190, 420, S( "ESP" ) );

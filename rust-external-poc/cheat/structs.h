@@ -719,6 +719,7 @@ inline utility::Timer<TimeUnit::milliseconds> uTimer;
 struct LocalPlayer {
     uint64_t mTime;
     BasePlayer* mEntity;
+    uint64_t mTeamID;
     PlayerInput* mInput;
     PlayerEyes* mEyes;
     PlayerInventory* mInventory;
@@ -739,6 +740,7 @@ struct LocalPlayer {
         memset( this, 0, sizeof( LocalPlayer ) );
         mTime = uTimer.GetElapsed();
         mEntity = playerInfo->mEntity;
+        mTeamID = playerInfo->mCurrentTeam;
         mInput = playerInfo->mInput;
         mEyes = playerInfo->mEyes->Get( true );
         mInventory = playerInfo->mInventory;

@@ -448,7 +448,8 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
 
         bool friendly = false;
         if ( player.mID == EntityRegistry::PLAYER ) {
-            friendly = lContext.mFriends.find( player.mUserID ) != lContext.mFriends.end();
+            friendly = ( cvarPlayersFriendTeam && uLocalPlayer.mTeamID && ( uLocalPlayer.mTeamID == player.mTeamID ) ) || 
+                lContext.mFriends.find( player.mUserID ) != lContext.mFriends.end();
         }
 
         if ( friendly && !cvarPlayersDrawFriends )
@@ -544,7 +545,8 @@ void Aimbot( double deltaTime ) {
         if ( !cvarAimbot.mTargetPlayers )
             return;
 
-        if ( lContext.mFriends.contains( lContext.mTarget->mUserID ) )
+        if ( ( cvarPlayersFriendTeam && uLocalPlayer.mTeamID && ( uLocalPlayer.mTeamID == lContext.mTarget->mTeamID ) ) || 
+            lContext.mFriends.contains( lContext.mTarget->mUserID ) )
             return;
     }
 

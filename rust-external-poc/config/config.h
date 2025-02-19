@@ -276,6 +276,7 @@ inline CvarUI cvarPlayersInventoryFlagsColor = CvarUI( H( "Players Inventory Fla
 inline Cvar cvarPlayersTeamID = Cvar( H( "Players Team ID" ), true );
 inline CvarUI cvarPlayersTeamIDColor = CvarUI( H( "Players Team ID Color" ), COL32( 255, 255, 255, 255 ) );
 inline Cvar cvarPlayersDrawFriends = Cvar( H( "Players Draw Friends" ), true );
+inline Cvar cvarPlayersFriendTeam = Cvar( H( "Players Friend Team" ), true );
 inline CvarI cvarPlayersAddFriendKey = CvarI( H( "Players Add Friend Key" ), VK_F5 );
 inline CvarUI cvarPlayersFriendColor = CvarUI( H( "Players Friend Color" ), COL32( 100, 255, 100, 255 ) );
 
