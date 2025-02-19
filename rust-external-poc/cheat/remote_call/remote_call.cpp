@@ -7,8 +7,8 @@ struct RemoteCall {
 	Action mB;
 };
 
-static utility::FIFOQueue<RemoteCall, 32> lQueue;
-static int lAllocationOffsets[] = { 0x500, 0x700 };
+static utility::FIFOQueue<RemoteCall, 64> lQueue;
+static int lAllocationOffsets[] = { 0x500, 0x700, 0x900, 0xB00 };
 static char lLock;
 static bool lRestore;
 
@@ -53,7 +53,7 @@ void remote_call::Call( uintptr_t function, uint64_t rcx, uint64_t rdx, uint64_t
 	}
 }
 
-uintptr_t remote_call::CreateString( const wchar_t* string ) {
-	WriteMemory<String>( Server::static_fields + lAllocationOffsets[ 1 ], String( string ) );
-	return Server::static_fields + lAllocationOffsets[ 1 ];
+uintptr_t remote_call::CreateString( const wchar_t* string, int index ) {
+	WriteMemory<String>( Server::static_fields + lAllocationOffsets[ index ], String( string ) );
+	return Server::static_fields + lAllocationOffsets[ index ];
 }

@@ -1035,25 +1035,28 @@ void tCollect() {
                 if ( !player )
                     continue;
 
-                auto [ klass, model, lifestate, health, currentTeam, activeItem, playerFlags, userID, inventory, displayName ] =
-                    ReadMemory<Il2CppClass*, Model*, int, float, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
-                        BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
+                auto [ klass, model, lifestate, health, input, movement, currentTeam, clActiveItem, playerFlags, eyes, userID, inventory, _displayName ] =
+                    ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, BaseMovement*, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
+                        BasePlayer::HiddenValue<PlayerEyes*>*, BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
                             player, {
                                 0,
                                 Offsets::BaseEntity::model,
                                 Offsets::BaseCombatEntity::lifestate,
                                 Offsets::BaseCombatEntity::_health,
+                                Offsets::BasePlayer::input,
+                                Offsets::BasePlayer::movement,
                                 Offsets::BasePlayer::currentTeam,
                                 Offsets::BasePlayer::clActiveItem,
                                 Offsets::BasePlayer::playerFlags,
+                                Offsets::BasePlayer::eyes,
                                 Offsets::BasePlayer::userID,
                                 Offsets::BasePlayer::inventory,
                                 Offsets::BasePlayer::_displayName
                             }, lContext.mCacheBuffer 
                         );
 
-                PlayerInfo playerInfo( player, model, lifestate, playerFlags, health, currentTeam,
-                    activeItem.Get(), userID.Get(), inventory->Get( true ), displayName );
+                PlayerInfo playerInfo( player, model, lifestate, playerFlags, eyes, health, input, movement, currentTeam,
+                    clActiveItem.Get(), userID.Get(), inventory->Get( true ), _displayName );
                 
                 if ( i == 0 ) {
                     CacheLocalPlayer( &playerInfo );

@@ -1020,11 +1020,17 @@ public:
     WRAP_PLACEMENT( List<Item*>*, itemList, Offsets::ItemContainer::itemList );
 };
 
+class PlayerLoot {
+public:
+    WRAP_PLACEMENT( List<ItemContainer*>*, containers, Offsets::PlayerLoot::containers );
+};
+
 class PlayerInventory {
 public:
     WRAP_PLACEMENT( ItemContainer*, containerMain, Offsets::PlayerInventory::containerMain );
     WRAP_PLACEMENT( ItemContainer*, containerBelt, Offsets::PlayerInventory::containerBelt );
     WRAP_PLACEMENT( ItemContainer*, containerWear, Offsets::PlayerInventory::containerWear );
+    WRAP_PLACEMENT( PlayerLoot*, loot, Offsets::PlayerInventory::loot );
 };
 
 class InputState {

@@ -516,12 +516,19 @@ namespace Offsets {
 		constexpr const static size_t FindItemsByItemID = 0x22d3510;
 	}
 
+	namespace PlayerLoot {
+
+		// Offsets
+		constexpr const static size_t containers = 0x38;
+	}
+
 	namespace PlayerInventory {
 
 		// Offsets
 		constexpr const static size_t containerMain = 0x30;
 		constexpr const static size_t containerBelt = 0x60;
 		constexpr const static size_t containerWear = 0x78;
+		constexpr const static size_t loot = 0x48;
 
 		// Functions
 		constexpr const static size_t Initialize = 0x49d21d0;
@@ -616,6 +623,7 @@ namespace Offsets {
 		constexpr const static size_t _lookingAtEntity = 0x598;
 
 		// Functions
+		constexpr const static size_t Menu_AssistPlayer = 0x32620d0;
 		constexpr const static size_t OnViewModeChanged = 0x33686a0;
 		constexpr const static size_t ChatMessage = 0x32cc740;
 		constexpr const static size_t IsOnGround = 0x32319f0;

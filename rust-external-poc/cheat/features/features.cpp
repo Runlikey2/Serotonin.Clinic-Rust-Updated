@@ -349,15 +349,67 @@ void ftAutoResetCrafting() {
 }
 
 void ftLookingAt() {
-    if ( cvarLootWithoutUntie.mEnabled && input::GetKeyDown( cvarLootWithoutUntie.mKey ) ) {
-        BaseEntity* lookingAtEntity = uLocalPlayer.mEntity->_lookingAtEntity;
-        if ( !lookingAtEntity )
-            return;
+    BaseEntity* lookingAtEntity = uLocalPlayer.mEntity->_lookingAtEntity;
+    if ( !lookingAtEntity )
+        return;
 
+    if ( cvarLootWithoutUntie.mEnabled && input::GetKeyDown( cvarLootWithoutUntie.mKey ) ) {
         if ( lookingAtEntity->klass == FreeableLootContainer::klass ) {
             remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC,
-                ( uint64_t )lookingAtEntity, remote_call::CreateString( S( L"RPC_OpenLoot" ) ) );
+                ( uint64_t )lookingAtEntity, remote_call::CreateString( S( L"RPC_OpenLoot" ), 2 ) );
         }
+    }
+
+    if ( cvarInstantRevive.mEnabled && input::GetKeyDown( cvarInstantRevive.mKey ) ) {
+        if ( lookingAtEntity->klass == BasePlayer::klass && lookingAtEntity != uLocalPlayer.mEntity ) {
+            remote_call::Call( hGameAssembly + Offsets::BasePlayer::Menu_AssistPlayer,
+                ( uint64_t )lookingAtEntity );
+        }
+    }
+}
+
+void ftAutoDropBox() {
+    if ( cvarAutoDropBox.mEnabled && input::GetKeyDown( cvarAutoDropBox.mKey ) ) {
+        PlayerInventory* inventory = uLocalPlayer.mInventory;
+        if ( !inventory )
+            return;
+
+        PlayerLoot* loot = inventory->loot;
+        if ( !loot )
+            return;
+
+        List<ItemContainer*>* containers = loot->containers;
+        if ( !containers )
+            return;
+
+        auto [ count, buffer ] = containers->Get();
+        if ( !buffer || ( count <= 0 || count > 65536 ) )
+            return;
+
+        ItemContainer* itemContainer = buffer->Get( 0 );
+        if ( !itemContainer )
+            return;
+
+        List<Item*>* itemList = itemContainer->itemList;
+        if ( !itemList )
+            return;
+
+        auto [ _count, _buffer ] = itemList->Get();
+        if ( !_buffer || ( _count <= 0 || _count > 65536 ) )
+            return;
+
+        Item** items = _buffer->ReadAll( _count );
+        uintptr_t drop = remote_call::CreateString( S( L"drop" ), 3 );
+
+        for ( int i = 0; i < _count; i++ ) {
+            Item* item = items[ i ];
+            if ( !item )
+                continue;
+
+            remote_call::Call( hGameAssembly + Offsets::LocalPlayer::ItemCommand, item->uid, drop );
+        }
+
+        crt::free( items );
     }
 }
 
@@ -409,6 +461,7 @@ void ftFast() {
         ftLayerToggle();
         ftLookingAt();
         ftMovement();
+        ftAutoDropBox();
 
         if ( cvarBattleMode.mEnabled && input::GetKeyDown( cvarBattleMode.mKey ) ) {
             cvarBattleMode.mActive = !cvarBattleMode.mActive;

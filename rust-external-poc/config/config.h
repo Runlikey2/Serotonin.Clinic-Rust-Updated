@@ -208,6 +208,16 @@ DEFINE_FEATURE( cvarLootWithoutUntie,
 	CvarI mKey = CvarI( H( "Loot Without Untie Key" ), 'M' );
 );
 
+DEFINE_FEATURE( cvarInstantRevive,
+	Cvar mEnabled = Cvar( H( "Instant Revive" ), false );
+	CvarI mKey = CvarI( H( "Instant Revive Key" ), 'O' );
+);
+
+DEFINE_FEATURE( cvarAutoDropBox,
+	Cvar mEnabled = Cvar( H( "Auto Drop Box" ), false );
+	CvarI mKey = CvarI( H( "Auto Drop Box Key" ), 'P' );
+);
+
 DEFINE_FEATURE( cvarBattleMode,
 	Cvar mEnabled = Cvar( H( "Battle Mode" ), false );
 	CvarI mKey = CvarI( H( "Battle Mode Key" ), 'B' );

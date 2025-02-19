@@ -261,17 +261,20 @@ struct PlayerInfo {
     Model* mModel;
     int mLifestate;
     int mPlayerFlags;
+    BasePlayer::HiddenValue<PlayerEyes*>* mEyes;
     float mHealth;
+    PlayerInput* mInput;
+    BaseMovement* mMovement;
     uint64_t mCurrentTeam;
     uint64_t mActiveItem;
     uint64_t mUserID;
     PlayerInventory* mInventory;
     String* mDisplayName;
 
-    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, float health, uint64_t currentTeam,
-        uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName ) :
-        mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mHealth( health ), mCurrentTeam( currentTeam ),
-        mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
+    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, BasePlayer::HiddenValue<PlayerEyes*>* eyes, float health, PlayerInput* input,
+        BaseMovement* movement, uint64_t currentTeam, uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName )
+        : mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mEyes( eyes ), mHealth( health ), mInput( input ), 
+        mMovement( movement ), mCurrentTeam( currentTeam ), mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
 };
 
 enum class MessageType : uint8_t {
@@ -718,6 +721,7 @@ struct LocalPlayer {
     BasePlayer* mEntity;
     PlayerInput* mInput;
     PlayerEyes* mEyes;
+    PlayerInventory* mInventory;
     BaseMovement* mMovement;
     BaseProjectile* mBaseProjectile;
     Il2CppClass* mBaseProjectileClass;
@@ -730,15 +734,14 @@ struct LocalPlayer {
     float mRecoilScale;
     float mSpreadScale[ 2 ];
 
-    // This is horrible, ctor shouldn't have any reads in it
     LocalPlayer() {};
     LocalPlayer( PlayerInfo* playerInfo ) {
         memset( this, 0, sizeof( LocalPlayer ) );
         mTime = uTimer.GetElapsed();
         mEntity = playerInfo->mEntity;
-        mInput = mEntity->input;
-        mEyes = mEntity->eyes;
-        mMovement = mEntity->movement;
+        mInput = playerInfo->mInput;
+        mEyes = playerInfo->mEyes->Get( true );
+        mMovement = playerInfo->mMovement;
     }
 
     bool Valid() {

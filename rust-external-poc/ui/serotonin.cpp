@@ -1547,10 +1547,17 @@ void EventBus( EventType Event ) {
 			Toggle2( xPosition + 126, yPosition + 288, &cvarLootWithoutUntie.mEnabled, S( "Loot Without Untie" ) );
 			Keybind( xPosition + 156, yPosition + 288, S( "Loot Without Untie Key" ), &cvarLootWithoutUntie.mKey, false, 40.f );
 
-			Toggle2( xPosition + 126, yPosition + 308, &cvarInfiniteJump, S( "Infinite Jump" ) );
-			Toggle2( xPosition + 126, yPosition + 328, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
+			Toggle2( xPosition + 126, yPosition + 308, &cvarInstantRevive.mEnabled, S( "Instant Revive" ) );
+			Keybind( xPosition + 156, yPosition + 308, S( "Instant Revive Key" ), &cvarInstantRevive.mKey, false, 40.f );
 
-			MultiCombo( xPosition + 116.f, yPosition + 349, S( "Items" ), 0, {
+			Toggle2( xPosition + 126, yPosition + 328, &cvarInfiniteJump, S( "Infinite Jump" ) );
+
+			Toggle2( xPosition + 126, yPosition + 348, &cvarAutoDropBox.mEnabled, S( "Auto Drop Box" ) );
+			Keybind( xPosition + 156, yPosition + 348, S( "Auto Drop Box Key" ), &cvarAutoDropBox.mKey, false, 40.f );
+
+			Toggle2( xPosition + 126, yPosition + 368, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
+
+			MultiCombo( xPosition + 116.f, yPosition + 389, S( "Items" ), 0, {
 				{ S( "Tool Cupboard" ), &cvarAutoResetCrafting.mToolCupboard },
 				{ S( "Metal Double Door" ), &cvarAutoResetCrafting.mMetalDoubleDoor },
 				{ S( "Stone Barricade" ), &cvarAutoResetCrafting.mStoneBarricade },
