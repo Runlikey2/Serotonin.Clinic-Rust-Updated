@@ -7,6 +7,7 @@
 #include "../common.h"
 #include "../memory/memoryi.h"
 #include "../il2cpp/il2cpp.h"
+#include "../include/hexrays.h"
 
 #define ixstringify( x ) #x
 #define xstringify( x ) ixstringify( x )
@@ -691,8 +692,8 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( ( values[ i ] ^ 0x4C69CEAF ) + 1555675504 ) << 19 ) |
-                    ( ( ( values[ i ] ^ 0x4C69CEAFu ) + 1555675504 ) >> 13 ) ) - 696500984;
+                values[ i ] = ( ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) - 1126811075 ) << 12 ) |
+                    ( ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) - 1126811075 ) >> 20 );
             }
 
             return value;
@@ -970,8 +971,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                uint32_t a = values[ i ] ^ 0x189DCFC7;
-                values[ i ] = ( ( a << 12 ) | ( a >> 20 ) ) ^ 0xA058DB0ELL;
+                values[ i ] = ( ( ( values[ i ] << 14 ) | ( values[ i ] >> 18 ) ) - 2064195989 ) ^ 0x545686CCLL;
             }
 
             _value = value;
@@ -1092,11 +1092,11 @@ public:
             uint32_t* values = ( uint32_t* )&value;
 
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
-            constexpr std::array<uint32_t, 2> keys = std::is_same_v<float, T> ? std::array<uint32_t, 2>{ 239005697, 0x5497D813 } : std::array<uint32_t, 2>{ 239005709, 0x5497D81F };
+            constexpr std::array<uint32_t, 1> keys = std::is_same_v<float, T> ? std::array<uint32_t, 1>{ 544242421 } : std::array<uint32_t, 1>{ 544242425 };
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                uint32_t a = ( ( ( values[ i ] - keys[ 0 ] ) << 26 ) | ( ( unsigned int )( values[ i ] - keys[ 0 ] ) >> 6 ) ) ^ keys[ 1 ];
-                values[ i ] = ( a << 18 ) | ( a >> 14 );
+                uint64_t a = 8LL * ( ( ( values[ i ] >> 13 ) | ( values[ i ] << 19 ) ) - keys[ 0 ] );
+                values[ i ] = ( a | HIDWORD( a ) ) + 467524058;
             }
 
             return value;
@@ -1371,7 +1371,7 @@ public:
 			constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
 			for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] ^ 0xDF71996D ) << 24 ) | ( ( values[ i ] ^ 0xDF71996D ) >> 8 ) ) + 1579618500;
+                values[ i ] = ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) - 1870856525 ) ^ 0x98BD5C72LL;
 			}
 
 			_value = value;

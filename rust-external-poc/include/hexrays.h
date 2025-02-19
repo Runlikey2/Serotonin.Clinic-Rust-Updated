@@ -386,9 +386,4 @@ int8 __CFADD__( T x, U y ) {
 
 #define _UNKNOWN char
 
-#ifdef _MSC_VER
-#define snprintf _snprintf
-#define vsnprintf _vsnprintf
-#endif
-
 #endif // HEXRAYS_DEFS_H
