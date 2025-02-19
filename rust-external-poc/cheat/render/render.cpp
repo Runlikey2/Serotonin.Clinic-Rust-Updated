@@ -20,7 +20,7 @@ struct RenderContext {
     Vector3 mCameraForward;
     float mCameraYaw;
 
-    uint8_t mFormatBuffer[ 0x1000 ];
+    uint8_t mCacheBuffer[ 0x1000 ];
 
     utility::FIFOQueue<Players*, 32> mFree;
     ImVector<uint64_t> mFriends;
@@ -65,13 +65,17 @@ bool ShouldDraw() {
     if ( !cachedPtr )
         return false;
 
-    auto [ cameraPosition, viewMatrix ] =
-        ReadMemory<Vector3, Matrix4x4>( cachedPtr, { 0x454, 0x30C } );
+    auto [ viewMatrix, cameraPosition ] =
+        ReadMemory<Matrix4x4, Vector3>(
+            cachedPtr, { 
+                0x30C, 
+                0x454 
+            }, lContext.mCacheBuffer );
 
+    lContext.mViewMatrix = viewMatrix;
     lContext.mCameraPosition = cameraPosition;
     lContext.mCameraForward = Vector3( viewMatrix._13, viewMatrix._23, viewMatrix._33 );
     lContext.mCameraYaw = crt::atan2f( lContext.mCameraForward.x, lContext.mCameraForward.z );
-    lContext.mViewMatrix = viewMatrix;
     return true;
 }
 
@@ -87,17 +91,17 @@ int lBoneConnections[][ 2 ] = {
 const char* FormatStringA( char* format, ... ) {
     va_list val;
     va_start( val, format );
-    npf_vsnprintf( ( char* )lContext.mFormatBuffer, sizeof( lContext.mFormatBuffer ), format, val );
+    npf_vsnprintf( ( char* )lContext.mCacheBuffer, sizeof( lContext.mCacheBuffer ), format, val );
     va_end( val );
-    return ( const char* )lContext.mFormatBuffer;
+    return ( const char* )lContext.mCacheBuffer;
 }
 
 const wchar_t* FormatStringW( wchar_t* format, ... ) {
     va_list val;
     va_start( val, format );
-    wvsprintfW( ( wchar_t* )lContext.mFormatBuffer, format, val );
+    wvsprintfW( ( wchar_t* )lContext.mCacheBuffer, format, val );
     va_end( val );
-    return ( const wchar_t* )lContext.mFormatBuffer;
+    return ( const wchar_t* )lContext.mCacheBuffer;
 }
 
 class VisualBuilder {
