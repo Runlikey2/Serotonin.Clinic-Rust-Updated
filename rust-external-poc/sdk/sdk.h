@@ -1222,7 +1222,25 @@ public:
     WRAP_PLACEMENT( RecoilProperties*, newRecoilOverride, Offsets::RecoilProperties::newRecoilOverride );
 };
 
-class BaseProjectile : public BaseEntity {
+class PunchEntry {
+public:
+    WRAP_PLACEMENT( Vector3, amount, Offsets::PunchEntry::amount );
+    WRAP_PLACEMENT( float, duration, Offsets::PunchEntry::duration );
+    WRAP_PLACEMENT( float, startTime, Offsets::PunchEntry::startTime );
+    WRAP_PLACEMENT( Vector3, amountAdded, Offsets::PunchEntry::amountAdded );
+};
+
+class HeldEntity : public BaseEntity {
+public:
+    WRAP_PLACEMENT( List<PunchEntry*>*, _punches, Offsets::HeldEntity::_punches );
+};
+
+class AttackEntity : public HeldEntity {
+public:
+
+};
+
+class BaseProjectile : public AttackEntity {
 public:
     class Magazine {
     public:

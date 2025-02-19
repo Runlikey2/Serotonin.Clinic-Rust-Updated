@@ -102,8 +102,9 @@ DEFINE_FEATURE( cvarAimbot,
 	Cvar mDrawFOV = Cvar( H( "Aimbot Draw FOV" ), true );
 	CvarI mFOV = CvarI( H( "Aimbot FOV" ), 60 );
 	CvarUI mFOVColor = CvarUI( H( "Aimbot FOV Color" ), COL32( 255, 255, 255, 128 ) );
+	CvarF mRecoil = CvarF( H( "Aimbot Recoil" ), 1.f );
 	CvarF mSmoothing = CvarF( H( "Aimbot Smoothing" ), 0.25f );
-	CvarF mSnap = CvarF( H( "Aimbot Snap" ), 0.1f );
+	CvarF mSnap = CvarF( H( "Aimbot Snap" ), 0.f );
 	Cvar mTargetHead = Cvar( H( "Aimbot Target Head" ), true );
 	Cvar mTargetNeck = Cvar( H( "Aimbot Target Neck" ), true );
 	Cvar mTargetUpperSpine = Cvar( H( "Aimbot Target Upper Spine" ), true );

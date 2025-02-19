@@ -166,20 +166,16 @@ int main() {
     if ( !processID ) 
         return 1;
 
-    hWindow = ( uintptr_t )FindWindowA( S( "UnityWndClass" ), S( "Rust" ) );
-    if ( hWindow == ( uintptr_t )-1 )
-        return 2;
-
     if ( !crocus::Initialize( processID ) )
-        return 3;
+        return 2;
 
     hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
     if ( !hGameAssembly ) 
-        return 4;
+        return 3;
 
     hUnityPlayer = crocus::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
     if ( !hUnityPlayer ) 
-        return 5;
+        return 4;
 
     while ( !lPopulatedClasses && lPopulateClassesTries++ < 120 ) {
         if ( lPopulatedClasses = PopulateClasses() )
@@ -189,7 +185,7 @@ int main() {
     }
 
     if ( !lPopulatedClasses )
-        return 6;
+        return 5;
 
     uRunning[ 0 ] = true;
 

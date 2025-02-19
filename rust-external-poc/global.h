@@ -3,13 +3,14 @@
 #include <cstdint>
 
 inline bool uMenuOpen = true;
+inline bool uCursorVisible;
+inline bool uWindowFocused;
 
 inline bool uRunning[ 3 ];
 inline char uRunLock;
 
 inline uintptr_t hGameAssembly;
 inline uintptr_t hUnityPlayer;
-inline uintptr_t hWindow;
 
 enum class StatType : uint8_t {
 	Count,

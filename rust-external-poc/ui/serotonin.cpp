@@ -1096,16 +1096,17 @@ void EventBus( EventType Event ) {
 			Groupbox( xPosition + 116.f, yPosition + 55.f, 190.f, 420.f, S( "Aimbot" ) );
 			Toggle2( xPosition + 126.f, yPosition + 94.f, &cvarAimbot.mEnabled, S( "Enabled" ) );
 			Keybind( xPosition + 126.f, yPosition + 94.f, S( "Aimbot Key" ), &cvarAimbot.mKey.mValue );
-
-			//AimbotKeybind.DoKeybind( xPosition + 126.f, yPosition + 94.f, S( "Aimbot Key" ) );
 			Toggle2( xPosition + 126.f, yPosition + 170.f, &cvarAimbot.mDrawFOV, S( "Draw FOV" ) );
 			ColorPicker( xPosition + 276.f, yPosition + 170.f, &cvarAimbot.mFOVColor, true, S( "Aimbot FOV Color" ) );
-			SliderInt2( xPosition + 128.f, yPosition + 190.f, &cvarAimbot.mFOV, 0.f, 1600.f, S( "Field Of View" ), S( "px" ) );;
-			SliderFloat( xPosition + 128.f, yPosition + 230.f, cvarAimbot.mSmoothing.mValue, 0.f, 1.f, S( "Smoothing" ), S( "%.2f" ) );
-			SliderFloat( xPosition + 128.f, yPosition + 270.f, cvarAimbot.mSnap.mValue, 0.f, 5.f, S( "Snap" ), S( "%.2f" ) );
-			//TargetBonesComboBox.DoMultiSelectComboBox( xPosition + 116.f, yPosition + 290.f, S( "Target Bones" ) );
+			SliderInt2( xPosition + 128.f, yPosition + 190.f, &cvarAimbot.mFOV, 0.f, 1600.f, S( "Field Of View" ), S( "px" ) );
 
-			MultiCombo( xPosition + 116.f, yPosition + 310.f, S( "Target Bones" ), 0, {
+			if ( cvarAimbot.mType == 0 ) {
+				SliderFloat( xPosition + 128.f, yPosition + 230.f, cvarAimbot.mRecoil.mValue, 0.f, 1.f, S( "Recoil" ), S( "%.2f" ) );
+				SliderFloat( xPosition + 128.f, yPosition + 270.f, cvarAimbot.mSmoothing.mValue, 0.f, 1.f, S( "Smoothing" ), S( "%.2f" ) );
+				SliderFloat( xPosition + 128.f, yPosition + 310.f, cvarAimbot.mSnap.mValue, 0.f, 1.f, S( "Snap" ), S( "%.2f" ) );
+			}
+
+			MultiCombo( xPosition + 116.f, cvarAimbot.mType == 0 ? yPosition + 350.f : yPosition + 230.f, S( "Target Bones" ), 0, {
 				{ S( "Head" ), &cvarAimbot.mTargetHead },
 				{ S( "Neck" ), &cvarAimbot.mTargetNeck },
 				{ S( "Upper Spine" ), &cvarAimbot.mTargetUpperSpine },
