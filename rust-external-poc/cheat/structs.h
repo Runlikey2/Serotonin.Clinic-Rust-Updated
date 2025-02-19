@@ -741,6 +741,7 @@ struct LocalPlayer {
         mEntity = playerInfo->mEntity;
         mInput = playerInfo->mInput;
         mEyes = playerInfo->mEyes->Get( true );
+        mInventory = playerInfo->mInventory;
         mMovement = playerInfo->mMovement;
     }
 
