@@ -254,10 +254,10 @@ public:
 
 class Il2CppClass {
 public:
-    WRAP_PLACEMENT( uintptr_t, name, 0x10 );
-    WRAP_PLACEMENT( uintptr_t, namespaze, 0x18 );
-    WRAP_PLACEMENT( Il2CppClass*, parent, 0x58 );
-    WRAP_PLACEMENT( uintptr_t, static_fields, 0xB8 );
+    WRAP_PLACEMENT( uintptr_t, name, Offsets::Il2CppClass::name );
+    WRAP_PLACEMENT( uintptr_t, namespaze, Offsets::Il2CppClass::namespaze );
+    WRAP_PLACEMENT( Il2CppClass*, parent, Offsets::Il2CppClass::parent );
+    WRAP_PLACEMENT( uintptr_t, static_fields, Offsets::Il2CppClass::static_fields );
 };
 
 class Object;
@@ -598,7 +598,7 @@ typedef TransformInternal::TransformData TransformData;
 
 class Object {
 public:
-    WRAP_PLACEMENT( Il2CppClass*, klass, 0x0 );
+    WRAP_PLACEMENT( Il2CppClass*, klass, Offsets::Il2CppObject::klass );
     WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
 
     template <typename T>
@@ -710,12 +710,12 @@ public:
     class HiddenValue {
     private:
         uint8_t _[ 0x18 ];
+        EncryptedValue<uint32_t> gchandle;
+
     public:
         T Get() {
             return ( T )il2cpp_gchandle_get_target( gchandle.Get() );
         }
-
-        EncryptedValue<uint32_t> gchandle;
     };
 
     class EntityRealm {
@@ -761,17 +761,17 @@ struct TransformSnapshot {
 template <typename T>
 class Interpolator {
 private:
-    static inline uint8_t mCacheBuffer[ 0x4000 ];
+    static inline uint8_t sCacheBuffer[ 0x4000 ];
 
 public:
+    WRAP_PLACEMENT( List<T>*, list, Offsets::Interpolator::list );
+    WRAP_PLACEMENT( T, last, Offsets::Interpolator::last );
+
     struct Segment {
         T tick;
         T prev;
         T next;
     };
-
-    WRAP_PLACEMENT( List<T>*, list, Offsets::Interpolator::list );
-    WRAP_PLACEMENT( T, last, Offsets::Interpolator::last );
 
     Segment Query( float time, float interpolation, float extrapolation, float smoothing ) {
         Segment segment;
@@ -785,7 +785,7 @@ public:
             return segment;
         }
 
-        T* list = buffer->ReadAll( count, mCacheBuffer );
+        T* list = buffer->ReadAll( count, sCacheBuffer );
         if ( !list )
             return segment;
 
@@ -1113,6 +1113,8 @@ public:
     class HiddenValue {
     private:
         uint8_t _[ 0x18 ];
+        EncryptedValue<uint32_t> gchandle;
+
     public:
         T Get( bool remote = false ) {
             if ( remote ) {
@@ -1122,8 +1124,6 @@ public:
 
             return ( T )il2cpp_gchandle_get_target( gchandle.Get() );
         }
-
-        EncryptedValue<uint32_t> gchandle;
     };
 
     class StaticFields {

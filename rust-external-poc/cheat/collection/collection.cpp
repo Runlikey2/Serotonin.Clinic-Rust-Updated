@@ -427,7 +427,7 @@ void CacheRaids() {
             if ( !_array )
                 continue;
 
-            auto [_count, _buffer] = _array->Get();
+            auto [ _count, _buffer ] = _array->Get();
             if ( !_buffer || ( _count > 65536 ) )
                 return;
 
@@ -1039,7 +1039,7 @@ void tCollect() {
                     ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, BaseMovement*, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
                         BasePlayer::HiddenValue<PlayerEyes*>*, BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
                             player, {
-                                0,
+                                Offsets::Il2CppObject::klass,
                                 Offsets::BaseEntity::model,
                                 Offsets::BaseCombatEntity::lifestate,
                                 Offsets::BaseCombatEntity::_health,
