@@ -292,8 +292,20 @@ class Item;
 class ItemDefinition;
 class ItemContainer;
 
+struct TransformData {
+    uintptr_t mLocalTransforms;
+    uintptr_t mParentIndices;
+
+    bool Valid() {
+        return mLocalTransforms && mParentIndices;
+    }
+};
+
 namespace Unity {
     namespace Offsets {
+        constexpr const static size_t g_PlayerIsFocused = 0x1C00980;
+        constexpr const static size_t g_TimeManager = 0x1CA3978;
+
         namespace GameObject {
             constexpr const static size_t m_ScriptingObject = 0x28;
             constexpr const static size_t m_Component = 0x30;
@@ -321,6 +333,11 @@ namespace Unity {
             constexpr const static size_t m_WorldToClipMatrix = 0x30C;
             constexpr const static size_t m_CullingMask = 0x43C;
             constexpr const static size_t m_LastPosition = 0x454;
+        }
+
+        namespace TimeManager {
+            constexpr const static size_t m_RealTime = 0x70;
+            constexpr const static size_t m_ActiveTime = 0x90;
         }
     }
 
@@ -406,20 +423,24 @@ namespace Unity {
             return nullptr;
         }
 
-        Il2CppObject* GetComponent( int index ) {
+        Component* GetInternalComponent( int index ) {
             dynamic_array<ComponentPair> components = m_Component;
             if ( !components.m_data || ( components.m_size < 1 || components.m_size > 65536 ) )
                 return nullptr;
 
             if ( index < components.m_size ) {
-                Component* component = components.Get( index ).second;
-
-                if ( component ) {
-                    return component->GetScriptingObject();
-                }
+                return components.Get( index ).second;
             }
 
             return nullptr;
+        }
+
+        Il2CppObject* GetComponent( int index ) {
+            Component* component = GetInternalComponent( index );
+            if ( !component )
+                return nullptr;
+
+            return component->GetScriptingObject();
         }
   
         void GetName( char* buffer, size_t size ) {
@@ -428,32 +449,54 @@ namespace Unity {
     };
 
     class TransformHierarchy {
-    private:
-        static inline uint8_t sCacheBuffer[ 0x1000 ];
-
     public:
-        std::tuple<uintptr_t, uintptr_t, Vector3> Get() {
+        WRAP_PLACEMENT( uintptr_t, m_LocalTransforms, Offsets::TransformHierarchy::m_LocalTransforms );
+        WRAP_PLACEMENT( uintptr_t, m_ParentIndices, Offsets::TransformHierarchy::m_ParentIndices );
+        WRAP_PLACEMENT( Vector3, m_LocalPosition, Offsets::TransformHierarchy::m_LocalPosition );
+
+        std::tuple<TransformData, Vector3> Get() {
+            uint8_t buffer[ 0x100 ];
             auto [ localTransforms, parentIndices, localPosition ] =
                 ReadMemory<uintptr_t, uintptr_t, Vector3>(
                     _this, {
                         Offsets::TransformHierarchy::m_LocalTransforms,
                         Offsets::TransformHierarchy::m_ParentIndices,
                         Offsets::TransformHierarchy::m_LocalPosition,
-                    }, sCacheBuffer );
+                    }, buffer );
 
-            return { localTransforms, parentIndices, localPosition };
+            return { TransformData { localTransforms, parentIndices }, localPosition };
+        }
+
+        TransformData GetTransformData() {
+            uint8_t buffer[ 0x100 ];
+            auto [ localTransforms, parentIndices ] =
+                ReadMemory<uintptr_t, uintptr_t>(
+                    _this, {
+                        Offsets::TransformHierarchy::m_LocalTransforms,
+                        Offsets::TransformHierarchy::m_ParentIndices,
+                    }, buffer );
+
+            return { TransformData { localTransforms, parentIndices } };
         }
     };
 
     struct TransformAccess {
         TransformHierarchy* m_Hierarchy;
         int m_Index;
+
+        bool Valid() {
+            return m_Hierarchy && ( m_Index > -1 && m_Index < 65536 );
+        }
     };
 
     class Transform : public Component {
     public:
         WRAP_PLACEMENT( TransformAccess, m_TransformAccess, Offsets::Transform::m_TransformAccess );
         WRAP_PLACEMENT( dynamic_array<Transform*>, m_Children, Offsets::Transform::m_Children );
+
+        TransformAccess GetTransformAccess() {
+            return m_TransformAccess;
+        }
 
         int GetChildCount() {
             return m_Children.m_size;
@@ -484,49 +527,38 @@ private:
 public:
     static float get_realtimeSinceStartup() {
         if ( !sTimeManager ) {
-            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + 0x1CA3978 );
+            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + Unity::Offsets::g_TimeManager );
         }
 
-        return ( float )ReadMemory<double>( sTimeManager + 0x70 );
+        return ( float )ReadMemory<double>( sTimeManager + Unity::Offsets::TimeManager::m_RealTime );
     }
 
     static float get_time() {
         if ( !sTimeManager ) {
-            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + 0x1CA3978 );
+            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + Unity::Offsets::g_TimeManager );
         }
 
-        return ( float )ReadMemory<double>( sTimeManager + 0x90 );
+        return ( float )ReadMemory<double>( sTimeManager + Unity::Offsets::TimeManager::m_ActiveTime );
     }
 }; 
 
 class TransformInternal {
 public:
-    class TransformAccess {
-    public:
-        uintptr_t mHierarchyAddress; 
-        int mIndex;               
-    };
-
-    struct TransformData {
-        uintptr_t mLocalTransforms;
-        uintptr_t mParentIndices;
-    };
-
     struct CachedTransform {
-        uintptr_t mInternalTransform;
-        TransformAccess mTransformAccess;
+        Unity::Transform* mTransform;
+        Unity::TransformAccess mTransformAccess;
         TransformData mTransformData;
 
         Vector3 get_localPositionFast() {
-            return ReadMemory<Vector3>( mTransformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalPosition );
+            return mTransformAccess.m_Hierarchy->m_LocalPosition;
         }
 
         void set_localPositionFast( Vector3 value ) {
-            return WriteMemory<Vector3>( mTransformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalPosition, value );
+            mTransformAccess.m_Hierarchy->m_LocalPosition = value;
         }
 
-        Vector3 get_position() {
-            return TransformInternal( this ).get_position();
+        Vector3 get_position( bool checkCurrent = true ) {
+            return TransformInternal( this ).get_position( checkCurrent );
         }
 
         Vector3 get_forward() {
@@ -534,7 +566,7 @@ public:
         }
 
         bool Valid() {
-            return mInternalTransform != 0;
+            return mTransform != nullptr;
         }
     };
 
@@ -591,38 +623,47 @@ public:
 
     bool mCached;
     bool mLoaded;
-    uintptr_t mTransform;
     ThreadInfo* mThreadSpecific;
-    TransformAccess mTransformAccess;
+    Unity::Transform* mTransform;
+    Unity::TransformAccess mTransformAccess;
     TransformData mTransformData;
 
     bool Valid() {
-        return mTransform && mTransformAccess.mHierarchyAddress &&
-            ( mTransformAccess.mIndex >= 0 && mTransformAccess.mIndex < 65536 ) && 
-            mTransformData.mLocalTransforms && mTransformData.mParentIndices;
+        return mTransform && mTransformAccess.Valid() && mTransformData.Valid();
     }
 
     void UpdateTrsXBuffer() {
         mThreadSpecific->mtrsBuffer.UpdateBuffer( 
-            mTransformData.mLocalTransforms, ( mTransformAccess.mIndex * 2 ) + sizeof( trsX ) );
+            mTransformData.mLocalTransforms, ( mTransformAccess.m_Index * 2 ) + sizeof( trsX ) );
     }
 
     void UpdateParentIndicesBuffer() {
         mThreadSpecific->mParentIndicesBuffer.UpdateBuffer(
-            mTransformData.mParentIndices, ( mTransformAccess.mIndex * 2 ) + sizeof( int ) );
+            mTransformData.mParentIndices, ( mTransformAccess.m_Index * 2 ) + sizeof( int ) );
     }
 
-    bool UpdateBuffers() {
-        if ( mCached ) {
-            TransformAccess transformAccess = ReadMemory<TransformAccess>( mTransform + Unity::Offsets::Transform::m_TransformAccess );
-            if ( mTransformAccess.mIndex != transformAccess.mIndex ) {
+    bool UpdateBuffers( bool checkCurrent = true ) {
+        // If we have a cached transform, make sure it's still current
+        if ( mCached && checkCurrent ) {
+            Unity::TransformAccess transformAccess = mTransform->GetTransformAccess();
+            if ( !transformAccess.Valid() )
+                return false;
+
+            if ( mTransformAccess.m_Index != transformAccess.m_Index ) {
+                // Check if transform is still valid
+                Unity::TransformHierarchy* hierarchy = transformAccess.m_Hierarchy;
+                if ( !hierarchy )
+                    return false;
+                
+                // Check if transform data is still valid
+                TransformData transformData = hierarchy->GetTransformData();
+                if ( !transformData.Valid() )
+                    return false;
+
                 mTransformAccess = transformAccess;
-                mTransformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalTransforms );
+                mTransformData = transformData;
             }
         }
-
-        if ( mTransformAccess.mIndex < 0 || mTransformAccess.mIndex > 65536 ) 
-            return false;
 
         UpdateTrsXBuffer();
         UpdateParentIndicesBuffer();
@@ -630,24 +671,21 @@ public:
         return true;
     }
 
-    bool LoadBuffers( int maximum ) {
-        if ( maximum > 65536 ) 
-            return false;
-
-        mTransformAccess.mIndex = maximum;
+    void LoadBuffers( int maximum ) {
+        mTransformAccess.m_Index = maximum;
 
         UpdateTrsXBuffer();
         UpdateParentIndicesBuffer();
-
-        return true;
     }
 
-    TransformInternal( Unity::Transform* transform ) : mCached( false ), mLoaded( false ), mTransform( ( uintptr_t )transform ), mThreadSpecific( sTls.Get() ) {
-        mTransformAccess = ReadMemory<TransformAccess>( mTransform + Unity::Offsets::Transform::m_TransformAccess );
-        mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalTransforms );
+    TransformInternal( Unity::Transform* transform ) : mCached( false ), mLoaded( false ), mTransform( transform ), mThreadSpecific( sTls.Get() ) {
+        mTransformAccess = transform->GetTransformAccess();
+        if ( mTransformAccess.m_Hierarchy ) {
+            mTransformData = mTransformAccess.m_Hierarchy->GetTransformData();
+        }
     }
 
-    TransformInternal( CachedTransform* cached ) : mCached( true ), mLoaded( false ), mTransform( cached->mInternalTransform ),
+    TransformInternal( CachedTransform* cached ) : mCached( true ), mLoaded( false ), mTransform( cached->mTransform ),
         mThreadSpecific( sTls.Get() ), mTransformAccess( cached->mTransformAccess ), mTransformData( cached->mTransformData ) {};
 
     TransformInternal( TransformData transformData ) : mCached( true ), mLoaded( true), 
@@ -655,25 +693,25 @@ public:
 
     Vector3 get_localPosition() {
         return ReadMemory<trsX>( 
-            mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).t;
+            mTransformData.mLocalTransforms + mTransformAccess.m_Index * sizeof( trsX ) ).t;
     }
 
     Vector3 get_localScale() {
         return ReadMemory<trsX>(
-            mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).s;
+            mTransformData.mLocalTransforms + mTransformAccess.m_Index * sizeof( trsX ) ).s;
     }
 
     Vector4 get_localRotation() {
         return ReadMemory<trsX>( 
-            mTransformData.mLocalTransforms + mTransformAccess.mIndex * sizeof( trsX ) ).q;
+            mTransformData.mLocalTransforms + mTransformAccess.m_Index * sizeof( trsX ) ).q;
     }
 
-    Vector3 get_position() {
-        if ( !mLoaded && !UpdateBuffers() ) 
+    Vector3 get_position( bool checkCurrent = true ) {
+        if ( !mLoaded && !UpdateBuffers( checkCurrent ) ) 
             return Vector3();
 
-        Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
-        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
+        Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.m_Index ].t;
+        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.m_Index ];
 
         int iterations = 0;
         while ( index >= 0 && iterations++ < 256 ) {
@@ -690,7 +728,7 @@ public:
     }
 
     Vector3 get_positionLoaded( int index ) {
-        mTransformAccess.mIndex = index;
+        mTransformAccess.m_Index = index;
         return get_position();
     }
 
@@ -698,8 +736,8 @@ public:
         if ( !mLoaded && !UpdateBuffers() ) 
             return Vector4();
 
-        Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
-        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
+        Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.m_Index ].q;
+        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.m_Index ];
 
         int iterations = 0;
         while ( index >= 0 && iterations++ < 256 ) {
@@ -741,7 +779,7 @@ public:
             return Vector3();
 
         Vector3 worldPosition = localPoint;
-        int index = mTransformAccess.mIndex;
+        int index = mTransformAccess.m_Index;
 
         int iterations = 0;
         while ( index >= 0 && iterations++ < 256 ) {
@@ -761,12 +799,12 @@ public:
         if ( !mLoaded && !UpdateBuffers() )
             return Vector3();
 
-        Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].t;
-        Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].q;
+        Vector3 worldPosition = mThreadSpecific->mtrsBuffer[ mTransformAccess.m_Index ].t;
+        Vector4 worldRotation = mThreadSpecific->mtrsBuffer[ mTransformAccess.m_Index ].q;
 
-        Vector3 localScale = mThreadSpecific->mtrsBuffer[ mTransformAccess.mIndex ].s;
+        Vector3 localScale = mThreadSpecific->mtrsBuffer[ mTransformAccess.m_Index ].s;
 
-        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.mIndex ];
+        int index = mThreadSpecific->mParentIndicesBuffer[ mTransformAccess.m_Index ];
 
         int iterations = 0;
         while ( index >= 0 && iterations++ < 256 ) {
@@ -789,8 +827,6 @@ public:
 };
 
 typedef TransformInternal::CachedTransform CachedTransform;
-typedef TransformInternal::TransformAccess TransformAccess;
-typedef TransformInternal::TransformData TransformData;
 
 template <typename T = uintptr_t>
 class Object : public Il2CppObject {
@@ -805,70 +841,12 @@ public:
 
 class Component : public Object<Unity::Component*> {
 public:
-    GameObject* get_gameObject() {
-        Unity::Component* component = this->m_CachedPtr;
-        if ( !component )
-            return nullptr;
 
-        Unity::GameObject* gameObject = component->GetGameObject();
-        if ( !gameObject )
-            return nullptr;
-
-        return ( GameObject* )gameObject->GetScriptingObject();
-    }
-
-    Transform* get_transform() {
-        Unity::Component* component = this->m_CachedPtr;
-        if ( !component )
-            return nullptr;
-
-        Unity::GameObject* gameObject = component->GetGameObject();
-        if ( !gameObject )
-            return nullptr;
-
-        return ( Transform* )gameObject->GetComponent( 0 );
-    }
-
-    CachedTransform get_cachedTransform( uintptr_t cachedPtr = 0 ) {
-        CachedTransform cachedTransform {};
-        cachedTransform.mInternalTransform = ReadChain<uintptr_t>( cachedPtr ? cachedPtr : ( uintptr_t )m_CachedPtr, 0x30, 0x30, 0x8 );
-        if ( !cachedTransform.mInternalTransform )
-            return cachedTransform;
-
-        cachedTransform.mTransformAccess = ReadMemory<TransformAccess>( cachedTransform.mInternalTransform + 0x38 );
-        if ( !cachedTransform.mTransformAccess.mHierarchyAddress )
-            return cachedTransform;
-
-        cachedTransform.mTransformData = ReadMemory<TransformData>( cachedTransform.mTransformAccess.mHierarchyAddress + 0x18 );
-        return cachedTransform;
-    }
 };
 
 class Transform : public Object<Unity::Transform*> {
 public:
-    Vector3 get_eulerAngles() {
-        Unity::Transform* transform = this->m_CachedPtr;
-        if ( !transform )
-            return Vector3();
 
-        TransformInternal transformInternal = TransformInternal( transform );
-        if ( !transformInternal.Valid() )
-            return Vector3();
-
-        return transformInternal.get_rotation().EulerAngles();
-    }
-
-    Vector3 InverseTransformDirection( Vector3 direction ) {
-        Unity::Transform* transform = this->m_CachedPtr;
-        if ( !transform )
-            return Vector3();
-
-        TransformInternal transformInternal = TransformInternal( transform );
-        if ( !transformInternal.Valid() )
-            return Vector3();
-
-        return transformInternal.InverseTransformDirection( direction );
-    }
 };
 
 class BaseNetworkable : public Component {

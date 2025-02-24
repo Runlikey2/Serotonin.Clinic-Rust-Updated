@@ -13,35 +13,66 @@ struct CollectionContext {
 
 static CollectionContext lContext;
 
+struct TransformInfo {
+    CachedTransform cachedTransform;
+    Vector3 localPosition;
+};
+
+bool GetTransformInfo( BaseNetworkable* entity, TransformInfo& transformInfo ) {
+    Unity::Component* component = entity->m_CachedPtr;
+    if ( !component )
+        return false;
+
+    Unity::GameObject* gameObject = component->GetGameObject();
+    if ( !gameObject )
+        return false;
+
+    Unity::Transform* transform = ( Unity::Transform* )gameObject->GetInternalComponent( 0 );
+    if ( !transform )
+        return false;
+
+    Unity::TransformAccess transformAccess = transform->GetTransformAccess();
+    if ( !transformAccess.Valid() )
+        return false;
+
+    auto [ transformData, localPosition ] = transformAccess.m_Hierarchy->Get();
+    if ( !transformData.Valid() )
+        return false;
+
+    transformInfo = { CachedTransform { transform, transformAccess, transformData }, localPosition };
+
+    return true;
+}
+
 void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
-    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( info->mEntity, transformInfo ) )
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( id, info->mFlags, cachedTransform, position, parented );
+    entities.emplace_back( id, info->mFlags, transformInfo.cachedTransform, position, parented );
 }
 
 void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
-    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( info->mEntity, transformInfo ) )
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( id, info->mFlags, cachedTransform, position, parented, info->mLifestate, info->mHealth );
+    entities.emplace_back( id, info->mFlags, transformInfo.cachedTransform, position, parented, info->mLifestate, info->mHealth );
 }
 
 void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
-    CachedTransform cachedTransform = _info->mEntity->get_cachedTransform( _info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( _info->mEntity, transformInfo ) )
         return;
 
     Item* item = ( ( WorldItem* )_info->mEntity )->item;
@@ -73,16 +104,16 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
         return;
 
     bool parented = _info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, _info->mFlags, cachedTransform, position, parented, english, amount, category );
+    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, english, amount, category );
 }
 
 void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
-    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( info->mEntity, transformInfo ) )
         return;
 
     HackableLockedCrate* hackableCrate = ( HackableLockedCrate* )info->mEntity;
@@ -105,16 +136,16 @@ void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
     }
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( EntityRegistry::HACKABLE_CRATE, info->mFlags, cachedTransform, position, parented, hacked, hacking, timerText );
+    entities.emplace_back( EntityRegistry::HACKABLE_CRATE, info->mFlags, transformInfo.cachedTransform, position, parented, hacked, hacking, timerText );
 }
 
 void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
-    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( info->mEntity, transformInfo ) )
         return;
 
     BuildingPrivlidge* buildingPrivlidge = ( BuildingPrivlidge* )info->mEntity;
@@ -122,7 +153,7 @@ void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
@@ -132,12 +163,12 @@ void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
     int hours = cachedProtectedMinutes / 60;
     int minutes = cachedProtectedMinutes % 60;
 
-    entities.emplace_back( EntityRegistry::TOOL_CUPBOARD, info->mFlags, cachedTransform, position, parented, days, hours, minutes );
+    entities.emplace_back( EntityRegistry::TOOL_CUPBOARD, info->mFlags, transformInfo.cachedTransform, position, parented, days, hours, minutes );
 }
 
 void CacheCorpse( ImVector<NEntity>& entities, EntityInfo* info ) {
-    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( info->mEntity, transformInfo ) )
         return;
 
     LootableCorpse* lootableCorpse = ( LootableCorpse* )info->mEntity;
@@ -145,16 +176,16 @@ void CacheCorpse( ImVector<NEntity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( EntityRegistry::PLAYER_CORPSE, info->mFlags, cachedTransform, position, parented, lootableCorpse->_playerName );
+    entities.emplace_back( EntityRegistry::PLAYER_CORPSE, info->mFlags, transformInfo.cachedTransform, position, parented, lootableCorpse->_playerName );
 }
 
 void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
-    CachedTransform cachedTransform = info->mEntity->get_cachedTransform( info->mCachedPtr );
-    if ( !cachedTransform.Valid() )
+    TransformInfo transformInfo;
+    if ( !GetTransformInfo( info->mEntity, transformInfo ) )
         return;
 
     DroppedItemContainer* droppedItemContainer = ( DroppedItemContainer* )info->mEntity;
@@ -162,11 +193,11 @@ void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? cachedTransform.get_position() : cachedTransform.get_localPositionFast();
+    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, info->mFlags, cachedTransform, position, parented, droppedItemContainer->_playerName );
+    entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, info->mFlags, transformInfo.cachedTransform, position, parented, droppedItemContainer->_playerName );
 }
 
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
@@ -187,7 +218,7 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
         if ( !transform )
             continue;
 
-        player.mCachedTransforms[ i ] = ( uintptr_t )transform->m_CachedPtr;
+        player.mBoneTransforms[ i ] = transform->m_CachedPtr;
     }
 
     player.Update( true );
@@ -436,11 +467,27 @@ void CacheRaids() {
                 if ( !poolable )
                     continue;
 
-                CachedTransform cachedTransform = poolable->get_cachedTransform();
-                if ( !cachedTransform.Valid() )
+                Unity::Component* component = poolable->m_CachedPtr;
+                if ( !component )
                     continue;
 
-                Vector3 localPosition = cachedTransform.get_localPositionFast();
+                Unity::GameObject* gameObject = component->GetGameObject();
+                if ( !gameObject )
+                    continue;
+
+                Unity::Transform* transform = ( Unity::Transform* )gameObject->GetInternalComponent( 0 );
+                if ( !transform )
+                    continue;
+
+                Unity::TransformAccess transformAccess = transform->GetTransformAccess();
+                if ( !transformAccess.Valid() )
+                    continue;
+
+                Unity::TransformHierarchy* transformHierarchy = transformAccess.m_Hierarchy;
+                if ( !transformHierarchy )
+                    continue;
+
+                Vector3 localPosition = transformHierarchy->m_LocalPosition;
                 if ( localPosition.Empty() )
                     continue;
 
@@ -486,7 +533,7 @@ void CacheRaids() {
                 }
 
                 // "Kill" the effect
-                cachedTransform.set_localPositionFast( Vector3() );
+                transformHierarchy->m_LocalPosition = Vector3();
             }
 
             crt::free( _buffer );
@@ -519,12 +566,25 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
     }
 }
 
+void UpdateGlobals() {
+    CURSORINFO cursorInfo {
+        .cbSize = sizeof( CURSORINFO )
+    };
+
+    if ( GetCursorInfo( &cursorInfo ) ) {
+        uCursorVisible = cursorInfo.flags & CURSOR_SHOWING;
+    }
+
+    uWindowFocused = ReadMemory<bool>( hUnityPlayer + Unity::Offsets::g_PlayerIsFocused );
+}
+
 void tCollect() {
     uRunning[ 1 ] = true;
     utility::Timer<TimeUnit::milliseconds> tEntities, tPlayers, tRaids;
 
     while ( uRunning[ 0 ] ) {
-        LI_FN( Sleep ).cached()( 1 );
+        Sleep( 1 );
+        UpdateGlobals();
 
         if ( tEntities.HasElapsed( 150 ) ) {
             BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;

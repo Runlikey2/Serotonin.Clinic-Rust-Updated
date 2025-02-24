@@ -32,7 +32,7 @@ void tUpdate() {
             lContext.mPlayers = ( Players* )msg;
         }
 
-        if ( input::GetKeyDown( cvarPanicKey ) ) {
+        if ( input::GetKeyDown( cvarPanicKey, false, false ) ) {
             uRunning[ 0 ] = false;
             break;
         }

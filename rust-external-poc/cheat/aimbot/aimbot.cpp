@@ -185,9 +185,15 @@ void ftAimbot( Player* target, const Vector3& localPosition, double deltaTime ) 
 
         BaseEntity* parentEntity = localPlayer->parentEntity;
         if ( parentEntity ) {
-            Transform* transform = parentEntity->get_transform();
-            if ( transform ) {
-                aimAngles.y -= transform->get_eulerAngles().y;
+            Unity::Component* component = parentEntity->m_CachedPtr;
+            if ( component ) {
+                Unity::GameObject* gameObject = component->GetGameObject();
+                if ( gameObject ) {
+                    Unity::Transform* transform = ( Unity::Transform* )gameObject->GetInternalComponent( 0 );
+                    if ( transform ) {
+                        aimAngles.y -= TransformInternal( transform ).get_rotation().EulerAngles().y;
+                    }
+                }
             }
         }
 
@@ -203,10 +209,16 @@ void ftAimbot( Player* target, const Vector3& localPosition, double deltaTime ) 
 
         BaseEntity* parentEntity = localPlayer->parentEntity;
         if ( parentEntity ) {
-            Transform* transform = parentEntity->get_transform();
-            if ( transform ) {
-                Vector3 localDirection = transform->InverseTransformDirection( Vector3( launchDirection.x, 0.f, launchDirection.z ) );
-                launchDirection = Vector3( localDirection.x, launchDirection.y, localDirection.z );
+            Unity::Component* component = parentEntity->m_CachedPtr;
+            if ( component ) {
+                Unity::GameObject* gameObject = component->GetGameObject();
+                if ( gameObject ) {
+                    Unity::Transform* transform = ( Unity::Transform* )gameObject->GetInternalComponent( 0 );
+                    if ( transform ) {
+                        Vector3 localDirection = TransformInternal( transform ).InverseTransformDirection( Vector3( launchDirection.x, 0.f, launchDirection.z ) );
+                        launchDirection = Vector3( localDirection.x, launchDirection.y, localDirection.z );
+                    }
+                }
             }
         }
 

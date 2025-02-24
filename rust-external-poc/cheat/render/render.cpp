@@ -602,6 +602,9 @@ void tRender() {
             }
         }
 
+        if ( !cvarUnfocusedRender && !uWindowFocused )
+            continue;
+
         input::BeginFrame();
         BeginFrame();
 
@@ -707,7 +710,7 @@ void tRender() {
             DrawStringA( 10.f, 24.f, 16.f, SHADOW | UI_FONT, COL32( 255, 0, 0, 255 ), S( "BATTLE MODE" ) );
         }
 
-        if ( input::GetKeyDown( cvarMenuKey, true ) ) {
+        if ( input::GetKeyDown( cvarMenuKey, true, true ) ) {
             uMenuOpen = !uMenuOpen;
         }
 

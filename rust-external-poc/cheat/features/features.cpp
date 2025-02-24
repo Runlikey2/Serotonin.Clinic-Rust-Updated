@@ -376,7 +376,7 @@ void ftLookingAt() {
 }
 
 void ftAutoDropBox() {
-    if ( cvarAutoDropBox.mEnabled && input::GetKeyDown( cvarAutoDropBox.mKey ) ) {
+    if ( cvarAutoDropBox.mEnabled && input::GetKeyDown( cvarAutoDropBox.mKey, true, true ) ) {
         PlayerInventory* inventory = uLocalPlayer.mInventory;
         if ( !inventory )
             return;

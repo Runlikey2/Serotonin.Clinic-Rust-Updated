@@ -18,23 +18,23 @@ void input::EndFrame() {
     lPreviousKeyStates = lKeyStates;
 }
 
-bool input::GetKey( int key ) {
-    if ( uMenuOpen )
-        return false;
-
-    return CoreSDK_GetKeyState( &lKeyStates, key );
-}
-
-bool input::GetKeyDown( int key, bool bypass ) {
-    if ( uMenuOpen && !bypass )
+bool input::GetKeyDown( int key, bool menu, bool cursor ) {
+    if ( !uWindowFocused || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
         return false;
 
     return CoreSDK_GetKeyState( &lKeyStates, key ) & 0x1;
 }
 
-bool input::GetKeyUp( int key ) {
-    if ( uMenuOpen )
+bool input::GetKeyUp( int key, bool menu, bool cursor ) {
+    if ( !uWindowFocused || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
         return false;
 
     return ( CoreSDK_GetKeyState( &lPreviousKeyStates, key ) & 0x1 ) && !GetKey( key );
+}
+
+bool input::GetKey( int key, bool menu, bool cursor ) {
+    if ( !uWindowFocused || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
+        return false;
+
+    return CoreSDK_GetKeyState( &lKeyStates, key );
 }

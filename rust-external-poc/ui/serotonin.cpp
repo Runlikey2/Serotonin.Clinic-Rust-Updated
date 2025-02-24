@@ -1657,8 +1657,9 @@ void EventBus( EventType Event ) {
 		Button( xPosition + 130, yPosition + 282, { 162, 24 }, S( "Load Config" ), LoadConfig );
 
 		Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Visuals" ) );
-		Toggle2( xPosition + 330, yPosition + 94, &cvarBrightMenu, S( "Brighter Menu" ) );
-		SliderInt2( xPosition + 332, yPosition + 115, &cvarFontSize, 12.f, 20.f, S( "Font Size" ), S( "px" ) );
+		Toggle2( xPosition + 330, yPosition + 94, &cvarUnfocusedRender, S( "Unfocused Render" ) );
+		Toggle2( xPosition + 330, yPosition + 114, &cvarBrightMenu, S( "Brighter Menu" ) );
+		SliderInt2( xPosition + 332, yPosition + 135, &cvarFontSize, 12.f, 20.f, S( "Font Size" ), S( "px" ) );
 
 		break;
 	}

@@ -188,7 +188,7 @@ struct Player {
     String mName;
     int mActiveItem;
     BeltItem mBeltItems[ 6 ];
-    uintptr_t mCachedTransforms[ 18 ];
+    Unity::Transform* mBoneTransforms[ 18 ];
     Vector3 mBonePositions[ 18 ];
     bool mDestroyed;
 
@@ -201,38 +201,46 @@ struct Player {
         TransformData transformData;
         int maximum = 0, indices[ 18 ];
         for ( int i = 0; i < _countof( mBonePositions ); i++ ) {
-            TransformAccess transformAccess = ReadMemory<TransformAccess>( mCachedTransforms[ i ] + 0x38 );
-            if ( transformAccess.mIndex > maximum ) {
-                maximum = transformAccess.mIndex;
+            Unity::Transform* transform = mBoneTransforms[ i ];
+            if ( !transform )
+                return;
+
+            Unity::TransformAccess transformAccess = transform->GetTransformAccess();
+            if ( !transformAccess.Valid() )
+                return;
+
+            if ( transformAccess.m_Index > maximum ) {
+                maximum = transformAccess.m_Index;
             }
 
             if ( i == 0 ) {
-                transformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + 0x18 );
+                transformData = transformAccess.m_Hierarchy->GetTransformData();
+                if ( !transformData.Valid() )
+                    return;
             }
 
-            indices[ i ] = transformAccess.mIndex;
+            indices[ i ] = transformAccess.m_Index;
         }
 
         TransformInternal batch = TransformInternal( transformData );
+        batch.LoadBuffers( maximum );
 
-        if ( batch.LoadBuffers( maximum ) ) {
-            for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
-                if ( j == 0 && !initial ) {
-                    Vector3 position = batch.get_positionLoaded( indices[ j ] );
-                    if ( position.Empty() || ( position.DistanceSquared( mBonePositions[ j ] ) > _pow2f( 250.f ) ) ) {
-                        mDestroyed = true;
-                        break;
-                    }
-
-                    else {
-                        mBonePositions[ j ] = position;
-                    }
-                    
-                    continue;
+        for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
+            if ( j == 0 && !initial ) {
+                Vector3 position = batch.get_positionLoaded( indices[ j ] );
+                if ( position.Empty() || ( position.DistanceSquared( mBonePositions[ j ] ) > _pow2f( 250.f ) ) ) {
+                    mDestroyed = true;
+                    break;
                 }
 
-                mBonePositions[ j ] = batch.get_positionLoaded( indices[ j ] );
+                else {
+                    mBonePositions[ j ] = position;
+                }
+                    
+                continue;
             }
+
+            mBonePositions[ j ] = batch.get_positionLoaded( indices[ j ] );
         }
     }
 

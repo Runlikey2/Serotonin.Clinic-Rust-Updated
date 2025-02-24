@@ -395,6 +395,7 @@ inline Visual cvarDroppedElectrical = WRAP_VISUAL( "Dropped Electrical", false, 
 inline Visual cvarDroppedFun = WRAP_VISUAL( "Dropped Fun", false, 500, COL32( 142, 68, 173, 255 ) );
 inline CvarI cvarDroppedItemsMaximumDistance = CvarI( H( "Dropped Items Maximum Distance" ), 500 );
 
+inline Cvar cvarUnfocusedRender = Cvar( H( "Unfocused Render" ), false );
 inline Cvar cvarBrightMenu = Cvar( H( "Bright Menu" ), false );
 inline CvarI cvarMenuKey = CvarI( H( "Menu Key" ), VK_INSERT );
 inline CvarI cvarPanicKey = CvarI( H( "Panic Key" ), VK_F11 );
