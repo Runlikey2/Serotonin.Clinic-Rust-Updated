@@ -180,8 +180,8 @@ void ftLayerToggle() {
         if ( !mainCamera )
             return;
 
-        uintptr_t cachedPtr = mainCamera->m_CachedPtr;
-        if ( !cachedPtr )
+        Unity::Camera* camera = mainCamera->m_CachedPtr;
+        if ( !camera )
             return;
 
         cvarLayerToggle.mActive = !cvarLayerToggle.mActive;
@@ -212,11 +212,11 @@ void ftLayerToggle() {
             if ( cvarLayerToggle.mClutter )
                 layerMask &= ~33554432;
 
-            WriteMemory<int>( cachedPtr + 0x43C, layerMask );
+            camera->m_CullingMask = layerMask;
         }
 
         else {
-            WriteMemory<int>( cachedPtr + 0x43C, -537953485 );
+            camera->m_CullingMask = -537953485;
         }
     }
 }
@@ -225,6 +225,9 @@ void ftDebugCamera() {
     static utility::Timer<TimeUnit::milliseconds> tKeepAlive;
 
     if ( cvarDebugCamera.mActive && cvarDebugCamera.mSet ) {
+        Client::static_fields->camlerp = 1.f;
+        Client::static_fields->camspeed = 1.f;
+
         if ( tKeepAlive.HasElapsed( 100 ) ) {
             remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC, 
                 ( uint64_t )uLocalPlayer.mEntity, remote_call::CreateString( S( L"ClientKeepConnectionAlive" ) ) );
@@ -240,7 +243,11 @@ void ftDebugCamera() {
        if ( !panel )
            return;
 
-       GameObject* gameObject = panel->get_gameObject();
+       Unity::Component* component = panel->m_CachedPtr;
+       if ( !component )
+           return;
+
+       Unity::GameObject* gameObject = component->GetGameObject();
        if ( !gameObject )
            return;
 
@@ -252,7 +259,7 @@ void ftDebugCamera() {
            cvarDebugCamera.mRestoreFrameCount++;
 
            if ( cvarDebugCamera.mRestoreFrameCount > 1 ) {
-               gameObject->set_activeSelf( false );
+               gameObject->m_IsActive = false;
                mixerSnapshotManager->loadingSnapshot = cvarDebugCamera.mLoadingSnapshot;
                cvarDebugCamera.mSet = false;
                cvarDebugCamera.mRestore = false;
@@ -268,7 +275,7 @@ void ftDebugCamera() {
        cvarDebugCamera.mActive = !cvarDebugCamera.mActive;
 
        if ( cvarDebugCamera.mActive ) {
-           gameObject->set_activeSelf( true );
+           gameObject->m_IsActive = true;
            cvarDebugCamera.mLoadingSnapshot = mixerSnapshotManager->loadingSnapshot;
            mixerSnapshotManager->loadingSnapshot = mixerSnapshotManager->defaultSnapshot;
            cvarDebugCamera.mSet = true;

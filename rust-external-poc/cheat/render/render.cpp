@@ -61,13 +61,13 @@ bool ShouldDraw() {
     if ( !mainCamera )
         return false;
 
-    uintptr_t cachedPtr = mainCamera->m_CachedPtr;
-    if ( !cachedPtr )
+    Unity::Camera* camera = mainCamera->m_CachedPtr;
+    if ( !camera )
         return false;
 
     auto [ viewMatrix, cameraPosition ] =
         ReadMemory<Matrix4x4, Vector3>(
-            cachedPtr, { 
+            camera, {
                 0x30C, 
                 0x454 
             }, lContext.mCacheBuffer );

@@ -159,7 +159,7 @@ void ftAimbot( Player* target, const Vector3& localPosition, double deltaTime ) 
         if ( cvarAimbot.mRecoil > 0.f ) {
             List<PunchEntry*>* punches = baseProjectile->_punches;
             if ( punches ) {
-                auto [count, buffer] = punches->Get();
+                auto [ count, buffer ] = punches->Get();
                 if ( buffer && ( count > 0 && count < 65536 ) ) {
                     PunchEntry** entries = buffer->ReadAll( count, &lContext.mCacheBuffer );
                     for ( int i = 0; i < count; i++ ) {

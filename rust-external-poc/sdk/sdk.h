@@ -260,13 +260,25 @@ public:
     WRAP_PLACEMENT( uintptr_t, static_fields, Offsets::Il2CppClass::static_fields );
 };
 
-class Object;
+class Il2CppObject {
+public:
+    WRAP_PLACEMENT( Il2CppClass*, klass, Offsets::Il2CppObject::klass );
+
+    template <typename T>
+    T* OfType() {
+        if ( klass == T::klass ) {
+            return ( T* )this;
+        }
+
+        return nullptr;
+    }
+};
+
 class GameObject;
 class Component;
 class Transform;
 class BaseNetworkable;
 class BaseEntity;
-
 class PlayerModel;
 class PlayerInput;
 class BaseMovement;
@@ -276,10 +288,194 @@ class PlayerInventory;
 class PlayerTick;
 class BaseMountable;
 class PlayerBelt;
-
 class Item;
 class ItemDefinition;
 class ItemContainer;
+
+namespace Unity {
+    namespace Offsets {
+        namespace GameObject {
+            constexpr const static size_t m_ScriptingObject = 0x28;
+            constexpr const static size_t m_Component = 0x30;
+            constexpr const static size_t m_IsActive = 0x56;
+            constexpr const static size_t m_Name = 0x60;
+        }
+
+        namespace Component {
+            constexpr const static size_t m_ScriptingObject = 0x28;
+            constexpr const static size_t m_GameObject = 0x30;
+        }
+
+        namespace TransformHierarchy {
+            constexpr const static size_t m_LocalTransforms = 0x18;
+            constexpr const static size_t m_ParentIndices = 0x20;
+            constexpr const static size_t m_LocalPosition = 0x90;
+        }
+
+        namespace Transform {
+            constexpr const static size_t m_TransformAccess = 0x38;
+            constexpr const static size_t m_Children = 0x70;
+        }
+
+        namespace Camera {
+            constexpr const static size_t m_WorldToClipMatrix = 0x30C;
+            constexpr const static size_t m_CullingMask = 0x43C;
+            constexpr const static size_t m_LastPosition = 0x454;
+        }
+    }
+
+    class GameObject;
+    class Component;
+    class Transform;
+    class Camera;
+
+    template <typename T>
+    struct dynamic_array {
+        T* m_data;
+        uint64_t m_label;
+        size_t m_size;
+        size_t m_capacity;
+
+        T Get( int index ) {
+            return ReadMemory<T>( ( uintptr_t )m_data + ( index * sizeof( T ) ) );
+        }
+
+        T* Get() {
+            T* buffer = ( T* )crt::malloc( m_size * sizeof( T ) );
+            if ( !buffer )
+                return nullptr;
+
+            ReadMemory( ( uintptr_t )m_data, buffer, m_size * sizeof( T ) );
+            return buffer;
+        }
+    };
+
+    class Component {
+    public:
+        WRAP_PLACEMENT( Il2CppObject*, m_ScriptingObject, Offsets::Component::m_ScriptingObject );
+        WRAP_PLACEMENT( GameObject*, m_GameObject, Offsets::Component::m_GameObject );
+
+        Il2CppObject* GetScriptingObject() {
+            return m_ScriptingObject;
+        }
+
+        GameObject* GetGameObject() {
+            return m_GameObject;
+        }
+    };
+
+    class GameObject {
+    private:
+        typedef std::pair<int, Component*> ComponentPair;
+
+    public:
+        WRAP_PLACEMENT( Il2CppObject*, m_ScriptingObject, Offsets::GameObject::m_ScriptingObject );
+        WRAP_PLACEMENT( dynamic_array<ComponentPair>, m_Component, Offsets::GameObject::m_Component );
+        WRAP_PLACEMENT( bool, m_IsActive, Offsets::GameObject::m_IsActive );
+        WRAP_PLACEMENT( uintptr_t, m_Name, Offsets::GameObject::m_Name );
+
+        Il2CppObject* GetScriptingObject() {
+            return m_ScriptingObject;
+        }
+
+        Il2CppObject* GetComponent( Il2CppClass* klass ) {
+            dynamic_array<ComponentPair> components = m_Component;
+            if ( !components.m_data || ( components.m_size < 1 || components.m_size > 65536 ) )
+                return nullptr;
+
+            ComponentPair* buffer = components.Get();
+            if ( !buffer )
+                return nullptr;
+
+            for ( int i = 0; i < components.m_size; i++ ) {
+                Component* component = buffer[ i ].second;
+                if ( !component )
+                    continue;
+
+                Il2CppObject* scriptingObject = component->GetScriptingObject();
+                if ( !scriptingObject )
+                    continue;
+
+                if ( scriptingObject->klass == klass ) {
+                    crt::free( buffer );
+                    return scriptingObject;
+                }
+            }
+
+            crt::free( buffer );
+            return nullptr;
+        }
+
+        Il2CppObject* GetComponent( int index ) {
+            dynamic_array<ComponentPair> components = m_Component;
+            if ( !components.m_data || ( components.m_size < 1 || components.m_size > 65536 ) )
+                return nullptr;
+
+            if ( index < components.m_size ) {
+                Component* component = components.Get( index ).second;
+
+                if ( component ) {
+                    return component->GetScriptingObject();
+                }
+            }
+
+            return nullptr;
+        }
+  
+        void GetName( char* buffer, size_t size ) {
+            ReadMemory( m_Name, buffer, size );
+        }
+    };
+
+    class TransformHierarchy {
+    private:
+        static inline uint8_t sCacheBuffer[ 0x1000 ];
+
+    public:
+        std::tuple<uintptr_t, uintptr_t, Vector3> Get() {
+            auto [ localTransforms, parentIndices, localPosition ] =
+                ReadMemory<uintptr_t, uintptr_t, Vector3>(
+                    _this, {
+                        Offsets::TransformHierarchy::m_LocalTransforms,
+                        Offsets::TransformHierarchy::m_ParentIndices,
+                        Offsets::TransformHierarchy::m_LocalPosition,
+                    }, sCacheBuffer );
+
+            return { localTransforms, parentIndices, localPosition };
+        }
+    };
+
+    struct TransformAccess {
+        TransformHierarchy* m_Hierarchy;
+        int m_Index;
+    };
+
+    class Transform : public Component {
+    public:
+        WRAP_PLACEMENT( TransformAccess, m_TransformAccess, Offsets::Transform::m_TransformAccess );
+        WRAP_PLACEMENT( dynamic_array<Transform*>, m_Children, Offsets::Transform::m_Children );
+
+        int GetChildCount() {
+            return m_Children.m_size;
+        }
+
+        Transform* GetChild( int index ) {
+            dynamic_array<Transform*> children = m_Children;
+            if ( index < children.m_size ) {
+                return children.Get( index );
+            }
+
+            return nullptr;
+        }
+    };
+
+    class Camera {
+    public:
+        WRAP_PLACEMENT( Matrix4x4, m_WorldToClipMatrix, Offsets::Camera::m_WorldToClipMatrix );
+        WRAP_PLACEMENT( int, m_CullingMask, Offsets::Camera::m_CullingMask );
+        WRAP_PLACEMENT( Vector3, m_LastPosition, Offsets::Camera::m_LastPosition );
+    };
+}
 
 class Time {
 private:
@@ -301,7 +497,7 @@ public:
 
         return ( float )ReadMemory<double>( sTimeManager + 0x90 );
     }
-};
+}; 
 
 class TransformInternal {
 public:
@@ -322,11 +518,11 @@ public:
         TransformData mTransformData;
 
         Vector3 get_localPositionFast() {
-            return ReadMemory<Vector3>( mTransformAccess.mHierarchyAddress + 0x90 );
+            return ReadMemory<Vector3>( mTransformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalPosition );
         }
 
         void set_localPositionFast( Vector3 value ) {
-            return WriteMemory<Vector3>( mTransformAccess.mHierarchyAddress + 0x90, value );
+            return WriteMemory<Vector3>( mTransformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalPosition, value );
         }
 
         Vector3 get_position() {
@@ -395,13 +591,13 @@ public:
 
     bool mCached;
     bool mLoaded;
-    uintptr_t mAddress;
+    uintptr_t mTransform;
     ThreadInfo* mThreadSpecific;
     TransformAccess mTransformAccess;
     TransformData mTransformData;
 
     bool Valid() {
-        return mAddress && mTransformAccess.mHierarchyAddress && 
+        return mTransform && mTransformAccess.mHierarchyAddress &&
             ( mTransformAccess.mIndex >= 0 && mTransformAccess.mIndex < 65536 ) && 
             mTransformData.mLocalTransforms && mTransformData.mParentIndices;
     }
@@ -418,10 +614,10 @@ public:
 
     bool UpdateBuffers() {
         if ( mCached ) {
-            TransformAccess transformAccess = ReadMemory<TransformAccess>( mAddress + 0x38 );
+            TransformAccess transformAccess = ReadMemory<TransformAccess>( mTransform + Unity::Offsets::Transform::m_TransformAccess );
             if ( mTransformAccess.mIndex != transformAccess.mIndex ) {
                 mTransformAccess = transformAccess;
-                mTransformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + 0x18 );
+                mTransformData = ReadMemory<TransformData>( transformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalTransforms );
             }
         }
 
@@ -446,12 +642,12 @@ public:
         return true;
     }
 
-    TransformInternal( uintptr_t address ) : mCached( false ), mLoaded( false ), mAddress( address ), mThreadSpecific( sTls.Get() ) {
-        mTransformAccess = ReadMemory<TransformAccess>( address + 0x38 );
-        mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + 0x18 );
+    TransformInternal( Unity::Transform* transform ) : mCached( false ), mLoaded( false ), mTransform( ( uintptr_t )transform ), mThreadSpecific( sTls.Get() ) {
+        mTransformAccess = ReadMemory<TransformAccess>( mTransform + Unity::Offsets::Transform::m_TransformAccess );
+        mTransformData = ReadMemory<TransformData>( mTransformAccess.mHierarchyAddress + Unity::Offsets::TransformHierarchy::m_LocalTransforms );
     }
 
-    TransformInternal( CachedTransform* cached ) : mCached( true ), mLoaded( false ), mAddress( cached->mInternalTransform ), 
+    TransformInternal( CachedTransform* cached ) : mCached( true ), mLoaded( false ), mTransform( cached->mInternalTransform ),
         mThreadSpecific( sTls.Get() ), mTransformAccess( cached->mTransformAccess ), mTransformData( cached->mTransformData ) {};
 
     TransformInternal( TransformData transformData ) : mCached( true ), mLoaded( true), 
@@ -596,46 +792,46 @@ typedef TransformInternal::CachedTransform CachedTransform;
 typedef TransformInternal::TransformAccess TransformAccess;
 typedef TransformInternal::TransformData TransformData;
 
-class Object {
+template <typename T = uintptr_t>
+class Object : public Il2CppObject {
 public:
-    WRAP_PLACEMENT( Il2CppClass*, klass, Offsets::Il2CppObject::klass );
-    WRAP_PLACEMENT( uintptr_t, m_CachedPtr, Offsets::Object::m_CachedPtr );
-
-    template <typename T>
-    T* OfType() {
-        if ( klass == T::klass ) {
-            return ( T* )this; 
-        }
-
-        return nullptr;
-    }
+    WRAP_PLACEMENT( T, m_CachedPtr, Offsets::Object::m_CachedPtr );
 };
 
-class GameObject : public Object {
+class GameObject : public Object<Unity::GameObject*> {
 public:
-    void set_activeSelf( bool active ) {
-        uintptr_t cachedPtr = this->m_CachedPtr;
-        if ( !cachedPtr )
-            return;
-
-        WriteMemory<bool>( cachedPtr + 0x56, active );
-    }
+    
 };
 
-class Component : public Object {
+class Component : public Object<Unity::Component*> {
 public:
     GameObject* get_gameObject() {
-        return ReadChain<GameObject*>( m_CachedPtr, 0x30, 0x28 );
+        Unity::Component* component = this->m_CachedPtr;
+        if ( !component )
+            return nullptr;
+
+        Unity::GameObject* gameObject = component->GetGameObject();
+        if ( !gameObject )
+            return nullptr;
+
+        return ( GameObject* )gameObject->GetScriptingObject();
     }
 
-    Transform* get_transform( uintptr_t cachedPtr = 0 ) {
-        return ReadChain<Transform*>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8, 0x28 );
+    Transform* get_transform() {
+        Unity::Component* component = this->m_CachedPtr;
+        if ( !component )
+            return nullptr;
+
+        Unity::GameObject* gameObject = component->GetGameObject();
+        if ( !gameObject )
+            return nullptr;
+
+        return ( Transform* )gameObject->GetComponent( 0 );
     }
 
     CachedTransform get_cachedTransform( uintptr_t cachedPtr = 0 ) {
         CachedTransform cachedTransform {};
-
-        cachedTransform.mInternalTransform = ReadChain<uintptr_t>( cachedPtr ? cachedPtr : m_CachedPtr, 0x30, 0x30, 0x8 );
+        cachedTransform.mInternalTransform = ReadChain<uintptr_t>( cachedPtr ? cachedPtr : ( uintptr_t )m_CachedPtr, 0x30, 0x30, 0x8 );
         if ( !cachedTransform.mInternalTransform )
             return cachedTransform;
 
@@ -648,30 +844,26 @@ public:
     }
 };
 
-class Transform : public Component {
+class Transform : public Object<Unity::Transform*> {
 public:
-    Vector3 get_localPositionFast() {
-        return ReadChain<Vector3>( m_CachedPtr, 0x30, 0x30, 0x8, 0x38, 0x90 );
-    }
-
     Vector3 get_eulerAngles() {
-        uintptr_t cachedPtr = m_CachedPtr;
-        if ( !cachedPtr )
+        Unity::Transform* transform = this->m_CachedPtr;
+        if ( !transform )
             return Vector3();
 
-        TransformInternal transformInternal = TransformInternal( cachedPtr );
-        if ( !transformInternal.Valid() ) 
+        TransformInternal transformInternal = TransformInternal( transform );
+        if ( !transformInternal.Valid() )
             return Vector3();
 
         return transformInternal.get_rotation().EulerAngles();
     }
 
     Vector3 InverseTransformDirection( Vector3 direction ) {
-        uintptr_t cachedPtr = m_CachedPtr;
-        if ( !cachedPtr )
+        Unity::Transform* transform = this->m_CachedPtr;
+        if ( !transform )
             return Vector3();
 
-        TransformInternal transformInternal = TransformInternal( cachedPtr );
+        TransformInternal transformInternal = TransformInternal( transform );
         if ( !transformInternal.Valid() )
             return Vector3();
 
@@ -1328,7 +1520,7 @@ public:
     static inline Il2CppClass* klass;
 };
 
-class Camera : public Component {
+class Camera : public Object<Unity::Camera*> {
 public:
 
 };
@@ -1388,6 +1580,17 @@ public:
     static inline StaticFields* static_fields;
 };
 
+class Client {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT( float, camlerp, Offsets::ConVar_Client_Static::camlerp );
+        WRAP_PLACEMENT( float, camspeed, Offsets::ConVar_Client_Static::camspeed );
+    };
+
+    static inline StaticFields* static_fields;
+};
+
 struct ColorKey {
     Color color;
     float time;
@@ -1417,7 +1620,7 @@ public:
     }
 };
 
-class Gradient : public Object {
+class Gradient : public Object<uintptr_t> {
 public:
     void SetKeys( ColorKey* colorKeys, unsigned numColorKeys, AlphaKey* alphaKeys, unsigned numAlphaKeys ) {
         uintptr_t cachedPtr = this->m_CachedPtr;

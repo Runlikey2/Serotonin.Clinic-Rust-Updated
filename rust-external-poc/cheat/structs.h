@@ -129,6 +129,7 @@ enum Bones {
     neck = 46,
     head = 47,
     spine1 = 18,
+    spine3 = 21,
     spine4 = 22,
     l_clavicle = 23,
     r_clavicle = 54,

@@ -32,6 +32,7 @@ ClassLookup lClasses[] = {
     { nullptr, &ItemIcon::static_fields, H( ItemIcon_Static_ClassNameShort ) },
     { nullptr, &CameraUpdateHook::static_fields, H( CameraUpdateHook_Static_ClassNameShort ) },
     { nullptr, &Server::static_fields, H( ConVar_Server_Static_ClassNameShort ) },
+    { nullptr, &Client::static_fields, H( ConVar_Client_Static_ClassNameShort ) },
     { nullptr, &GameManager::static_fields, H( GameManager_Static_ClassNameShort ) },
     { nullptr, &CraftingQueue::static_fields, H( CraftingQueue_Static_ClassNameShort ) },
     { nullptr, &World::static_fields, H( World_Static_ClassNameShort ) },
@@ -244,7 +245,6 @@ void Cleanup() {
 
     Watch_SetProcess( 0 );
 }
-
 
 void MainThread() {
     crt::init();

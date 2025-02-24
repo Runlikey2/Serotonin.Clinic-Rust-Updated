@@ -187,7 +187,7 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
         if ( !transform )
             continue;
 
-        player.mCachedTransforms[ i ] = transform->m_CachedPtr;
+        player.mCachedTransforms[ i ] = ( uintptr_t )transform->m_CachedPtr;
     }
 
     player.Update( true );
