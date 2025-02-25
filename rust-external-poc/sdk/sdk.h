@@ -862,7 +862,8 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] + 0x67EBA1FD ) << 22 ) | ( ( unsigned int )( values[ i ] + 0x67EBA1FD ) >> 10 ) ) + 0x6EEAA304;
+                uint32_t a = ( ( ( values[ i ] + 0x67EBA1FD ) << 22 ) | ( ( unsigned int )( values[ i ] + 0x67EBA1FD ) >> 10 ) ) + 0x6EEAA304;
+                values[ i ] = ( 16 * a ) | ( a >> 28 );
             }
 
             return value;
