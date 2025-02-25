@@ -303,8 +303,8 @@ struct TransformData {
 
 namespace Unity {
     namespace Offsets {
-        constexpr const static size_t g_PlayerIsFocused = 0x1C00980;
-        constexpr const static size_t g_TimeManager = 0x1CA3978;
+        constexpr const static size_t g_PlayerIsFocused = 0x1BDD968;
+        constexpr const static size_t g_TimeManager = 0x1C80A38;
 
         namespace GameObject {
             constexpr const static size_t m_ScriptingObject = 0x28;
@@ -862,8 +862,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) - 1126811075 ) << 12 ) |
-                    ( ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) - 1126811075 ) >> 20 );
+                values[ i ] = ( ( ( values[ i ] + 0x67EBA1FD ) << 22 ) | ( ( unsigned int )( values[ i ] + 0x67EBA1FD ) >> 10 ) ) + 0x6EEAA304;
             }
 
             return value;
@@ -1141,7 +1140,7 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] << 14 ) | ( values[ i ] >> 18 ) ) - 2064195989 ) ^ 0x545686CCLL;
+                values[ i ] = ( ( ( values[ i ] << 13 ) - 0x585D239A ) ^ 0x116E850u ) + 0x7E4C7EAA;
             }
 
             _value = value;
@@ -1265,8 +1264,7 @@ public:
             constexpr std::array<uint32_t, 1> keys = std::is_same_v<float, T> ? std::array<uint32_t, 1>{ 544242421 } : std::array<uint32_t, 1>{ 544242425 };
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                uint64_t a = 8LL * ( ( ( values[ i ] >> 13 ) | ( values[ i ] << 19 ) ) - keys[ 0 ] );
-                values[ i ] = ( a | HIDWORD( a ) ) + 467524058;
+                values[ i ] = ( ( ( values[ i ] ^ 0x417CEB89 ) << 9 ) | ( ( values[ i ] ^ 0x417CEB89u ) >> 23 ) ) - 0x729B91F4;
             }
 
             return value;
@@ -1541,7 +1539,7 @@ public:
 			constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
 			for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) - 1870856525 ) ^ 0x98BD5C72LL;
+                values[ i ] = ( ( ( values[ i ] ^ 0xE08DC626 ) - 0x3EE53B83 ) ^ 0x70311D82 ) + 0x6F409E3A;
 			}
 
 			_value = value;
