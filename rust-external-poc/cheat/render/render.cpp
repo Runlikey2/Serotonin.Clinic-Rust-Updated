@@ -549,10 +549,6 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
             }
         }
 
-        if ( player.mID == EntityRegistry::PLAYER && cvarPlayersTeamID && player.mTeamID ) {
-            DrawStringA( bounds.right + 2.f, bounds.top - 5.f, cvarFontSize, SHADOW | UI_FONT, PLAYER_COLOR( cvarPlayersTeamIDColor ), FormatStringA( S( "%d" ), player.mTeamID ) );
-        }
-
         Vector2 offset;
 
         if ( visuals->mHeldItem && player.mActiveItem != -1 ) {

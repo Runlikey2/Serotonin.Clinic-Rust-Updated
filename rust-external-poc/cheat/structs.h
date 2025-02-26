@@ -235,7 +235,7 @@ struct Player {
         for ( int j = 0; j < _countof( mBonePositions ); j++ ) {
             if ( j == 0 && !initial ) {
                 Vector3 position = batch.get_positionLoaded( indices[ j ] );
-                if ( position.Empty() || ( position.DistanceSquared( mBonePositions[ j ] ) > _pow2f( 250.f ) ) ) {
+                if ( position.Empty() || ( position.DistanceSquared( mBonePositions[ j ] ) > _pow2f( 100.f ) ) ) {
                     mDestroyed = true;
                     break;
                 }
