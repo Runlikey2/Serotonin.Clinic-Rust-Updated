@@ -200,6 +200,91 @@ void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
     entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, info->mFlags, transformInfo.cachedTransform, position, parented, droppedItemContainer->_playerName );
 }
 
+void CheckForCharges( Player& player, Transform* transform ) {
+    Unity::Transform* itransform = transform->m_CachedPtr;
+    if ( !itransform )
+        return;
+
+    auto children = itransform->m_Children;
+    if ( !children.m_data || ( children.m_size <= 1 || children.m_size > 64 ) )
+        return;
+
+    Unity::Transform** buffer = children.Get( lContext.mCacheBuffer );
+    if ( !buffer )
+        return;
+
+    for ( int i = children.m_size - 1; i >= 0; i-- ) {
+        Unity::Transform* transform = buffer[ i ];
+        if ( !transform )
+            continue;
+
+        Unity::GameObject* gameObject = transform->GetGameObject();
+        if ( !gameObject )
+            continue;
+
+        char buffer[ 128 ] {};
+        gameObject->GetName( buffer, sizeof( buffer ) - 1 );
+
+        uint64_t hash = utility::Hash( buffer );
+
+        if ( hash == H( "assets/prefabs/weapons/satchelcharge/explosive.satchel.entity.prefab" ) ) {
+            player.mInventoryFlags |= InventoryFlags::SatchelCharge;
+            break;
+        }
+
+        if ( hash == H( "assets/prefabs/tools/c4/explosive.timed.entity.prefab" ) ) {
+            player.mInventoryFlags |= InventoryFlags::TimedExplosive;
+            break;
+        }
+    }
+}
+
+void CheckForLauncher( Player& player, Transform* transform ) {
+    Unity::Transform* itransform = transform->m_CachedPtr;
+    if ( !itransform )
+        return;
+
+    auto children = itransform->m_Children;
+    if ( !children.m_data || ( children.m_size < 1 || children.m_size > 64 ) )
+        return;
+
+    Unity::Transform** buffer = children.Get( lContext.mCacheBuffer );
+    if ( !buffer )
+        return;
+
+    for ( int i = children.m_size - 1; i >= 0; i-- ) {
+        Unity::Transform* transform = buffer[ i ];
+        if ( !transform )
+            continue;
+
+        Unity::GameObject* gameObject = transform->GetGameObject();
+        if ( !gameObject )
+            continue;
+
+        if ( gameObject->GetComponent( BaseLauncher::klass ) ) {
+            player.mInventoryFlags |= InventoryFlags::RocketLauncher;
+            break;
+        }
+    }
+}
+
+void CacheInventoryFlags( Player& player, Transform** transforms ) {
+    Transform* l_hip = transforms[ Bones::l_hip ];
+    if ( l_hip ) {
+        CheckForCharges( player, l_hip );
+    }
+
+    Transform* spine3 = transforms[ Bones::spine3 ];
+    if ( spine3 ) {
+        CheckForLauncher( player, spine3 );
+    }
+
+    Transform* spine4 = transforms[ Bones::spine4 ];
+    if ( !( player.mInventoryFlags & InventoryFlags::RocketLauncher ) && spine4 ) {
+        CheckForLauncher( player, spine4 );
+    }
+}
+
 void CacheBones( Player& player, PlayerInfo* playerInfo ) {
     Model* model = playerInfo->mModel;
     if ( !model )
@@ -221,6 +306,8 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
         player.mBoneTransforms[ i ] = transform->m_CachedPtr;
     }
 
+    CacheInventoryFlags( player, buffer );
+    
     player.Update( true );
 }
 

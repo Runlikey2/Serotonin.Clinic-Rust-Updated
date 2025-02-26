@@ -357,13 +357,13 @@ namespace Unity {
             return ReadMemory<T>( ( uintptr_t )m_data + ( index * sizeof( T ) ) );
         }
 
-        T* Get() {
-            T* buffer = ( T* )crt::malloc( m_size * sizeof( T ) );
-            if ( !buffer )
+        T* Get( void* buffer = nullptr ) {
+            void* alloc = buffer ? buffer : crt::malloc( m_size * sizeof( T ) );
+            if ( !alloc )
                 return nullptr;
 
-            ReadMemory( ( uintptr_t )m_data, buffer, m_size * sizeof( T ) );
-            return buffer;
+            ReadMemory( ( uintptr_t )m_data, alloc, m_size * sizeof( T ) );
+            return ( T* )alloc;
         }
     };
 
@@ -395,12 +395,12 @@ namespace Unity {
             return m_ScriptingObject;
         }
 
-        Il2CppObject* GetComponent( Il2CppClass* klass ) {
+        Il2CppObject* GetComponent( Il2CppClass* klass, void* _buffer = nullptr ) {
             dynamic_array<ComponentPair> components = m_Component;
             if ( !components.m_data || ( components.m_size < 1 || components.m_size > 65536 ) )
                 return nullptr;
 
-            ComponentPair* buffer = components.Get();
+            ComponentPair* buffer = components.Get( _buffer );
             if ( !buffer )
                 return nullptr;
 
@@ -414,12 +414,16 @@ namespace Unity {
                     continue;
 
                 if ( scriptingObject->klass == klass ) {
-                    crt::free( buffer );
+                    if ( !_buffer ) 
+                        crt::free( buffer );                  
+
                     return scriptingObject;
                 }
             }
 
-            crt::free( buffer );
+            if ( !_buffer ) 
+                crt::free( buffer );
+                      
             return nullptr;
         }
 
@@ -1857,4 +1861,9 @@ public:
     static const char* PositionToString( Vector3 position, char* buffer, uint32_t size ) {
         return GridToString( PositionToGrid( position ), buffer, size );
     }
+};
+
+class BaseLauncher {
+public:
+    inline static Il2CppClass* klass;
 };

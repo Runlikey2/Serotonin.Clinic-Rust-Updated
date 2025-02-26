@@ -176,6 +176,12 @@ struct BeltItem {
     }
 };
 
+enum InventoryFlags {
+    SatchelCharge = 1,
+    TimedExplosive = 2,
+    RocketLauncher = 4
+};
+
 struct Player {
     static inline uint8_t sCacheBuffer[ 0x1000 ];
 
@@ -190,6 +196,7 @@ struct Player {
     BeltItem mBeltItems[ 6 ];
     Unity::Transform* mBoneTransforms[ 18 ];
     Vector3 mBonePositions[ 18 ];
+    uint8_t mInventoryFlags;
     bool mDestroyed;
 
     Player() {

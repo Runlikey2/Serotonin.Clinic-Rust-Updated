@@ -514,6 +514,33 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
                 : DrawStringA( bounds.left + half, bounds.top - cvarFontSize - 2.f, cvarFontSize, SHADOW | ALIGN_CENTER | UI_FONT, color, uEntities.Get( player.mID )->mName );
         }
 
+        if ( player.mID == EntityRegistry::PLAYER ) {
+            Vector2 position = Vector2( bounds.right + 2.f, bounds.top - 5.f );
+            VisualBuilder builder( position );
+
+            builder.SetVerticalSpacing( cvarFontSize - 3.f )
+                .SetFontSize( cvarFontSize )
+                .SetFlags( SHADOW | UI_FONT );
+
+            if ( cvarPlayersTeamID && player.mTeamID ) {
+                builder.StringA( FormatStringA( S( "%d" ), player.mTeamID ), PLAYER_COLOR( cvarPlayersTeamIDColor ) );
+            }
+
+            if ( cvarPlayersInventoryFlags ) {
+                if ( cvarPlayersInventoryFlagsSatchel && ( player.mInventoryFlags & InventoryFlags::SatchelCharge ) ) {
+                    builder.StringA( S( "Satchel" ), cvarPlayersInventoryFlagsColor );
+                }
+
+                if ( cvarPlayersInventoryFlagsC4 && ( player.mInventoryFlags & InventoryFlags::TimedExplosive ) ) {
+                    builder.StringA( S( "C4" ), cvarPlayersInventoryFlagsColor );
+                }
+
+                if ( cvarPlayersInventoryFlagsLauncher && ( player.mInventoryFlags & InventoryFlags::RocketLauncher ) ) {
+                    builder.StringA( S( "Launcher" ), cvarPlayersInventoryFlagsColor );
+                }
+            }
+        }
+
         if ( player.mID == EntityRegistry::PLAYER && cvarPlayersTeamID && player.mTeamID ) {
             DrawStringA( bounds.right + 2.f, bounds.top - 5.f, cvarFontSize, SHADOW | UI_FONT, PLAYER_COLOR( cvarPlayersTeamIDColor ), FormatStringA( S( "%d" ), player.mTeamID ) );
         }

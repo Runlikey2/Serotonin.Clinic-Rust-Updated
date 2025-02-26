@@ -54,7 +54,8 @@ ClassLookup lClasses[] = {
     { &LoadingScreen::klass, nullptr, H( "LoadingScreen" ) },
     { &MixerSnapshotManager::klass, nullptr, H( "MixerSnapshotManager" ) },
     { &CraftingQueue::klass, nullptr, H( "CraftingQueue" ) },
-    { &FreeableLootContainer::klass, nullptr, H( "FreeableLootContainer" ) }
+    { &FreeableLootContainer::klass, nullptr, H( "FreeableLootContainer" ) },
+    { &BaseLauncher::klass, nullptr, H( "BaseLauncher" ) }
 };
 
 ParentLookup lParentedClasses[] = {
