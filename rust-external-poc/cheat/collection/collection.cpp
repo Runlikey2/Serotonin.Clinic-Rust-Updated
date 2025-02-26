@@ -630,6 +630,8 @@ void CacheRaids() {
     crt::free( entries );
 }
 
+extern bool WorldToScreen( Vector3* world );
+
 template <typename T>
 concept IsEntity = std::is_base_of_v<Entity, T>;
 
@@ -640,6 +642,9 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
             continue;
 
         if ( entity.mDestroyed )
+            continue;
+
+        if ( !WorldToScreen( &entity.mPosition ) )
             continue;
 
         Vector3 position = entity.mParented ? entity.mCachedTransform.get_position() : entity.mCachedTransform.get_localPositionFast();

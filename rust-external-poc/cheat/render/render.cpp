@@ -56,14 +56,6 @@ Vector2 GetCenter() {
     return lContext.mCenter;
 }
 
-Vector3 GetCameraPosition() {
-    return lContext.mCameraPosition;
-}
-
-Vector3 GetCameraForward() {
-    return lContext.mCameraForward;
-}
-
 bool ShouldDraw() {
     Camera* mainCamera = MainCamera::static_fields->mainCamera;
     if ( !mainCamera )

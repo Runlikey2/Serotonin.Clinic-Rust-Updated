@@ -11,11 +11,10 @@ struct UpdateContext {
 
 static UpdateContext lContext;
 
-extern Vector3 GetCameraPosition();
-extern Vector3 GetCameraForward();
+extern bool WorldToScreen( Vector3* world );
 
 bool ShouldUpdate( Player& player ) {
-    return Vector3::Dot( GetCameraForward(), ( player.mBonePositions[ 0 ] - GetCameraPosition() ).Normalize() ) > 0.f;
+    return WorldToScreen( &player.mBonePositions[ 17 ] ) || WorldToScreen( &player.mBonePositions[ 1 ] );
 }
 
 void tUpdate() {
