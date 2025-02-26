@@ -11,6 +11,13 @@ struct UpdateContext {
 
 static UpdateContext lContext;
 
+extern Vector3 GetCameraPosition();
+extern Vector3 GetCameraForward();
+
+bool ShouldUpdate( Player& player ) {
+    return Vector3::Dot( GetCameraForward(), ( player.mBonePositions[ 0 ] - GetCameraPosition() ).Normalize() ) > 0.f;
+}
+
 void tUpdate() {
     utility::Timer<TimeUnit::milliseconds> tUpdateCamera;
 
@@ -44,11 +51,15 @@ void tUpdate() {
 
         if ( lContext.mPlayers ) {
             for ( Player& player : lContext.mPlayers->mPlayers ) {
-                player.Update();
+                if ( ShouldUpdate( player ) ) {
+                    player.Update();
+                }
             }
 
             for ( Player& scientist : lContext.mPlayers->mScientists ) {
-                scientist.Update();
+                if ( ShouldUpdate( scientist ) ) {
+                    scientist.Update();
+                }
             }
         }
 
