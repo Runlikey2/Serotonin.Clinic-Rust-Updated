@@ -261,7 +261,7 @@ void CheckForLauncher( Player& player, Transform* transform ) {
         if ( !gameObject )
             continue;
 
-        if ( gameObject->GetComponent( BaseLauncher::klass ) ) {
+        if ( gameObject->GetComponent( BaseLauncher::klass, lContext.mCacheBuffer ) ) {
             player.mInventoryFlags |= InventoryFlags::RocketLauncher;
             break;
         }
