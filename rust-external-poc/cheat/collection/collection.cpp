@@ -927,6 +927,11 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/rust.ai/agents/fish/simpleshark.prefab" ): {
+                        CacheHEntity( EntityRegistry::SHARK, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/prefabs/deployable/vendingmachine/vendingmachine.deployed.prefab" ): {
                         CacheEntity( EntityRegistry::VENDING_MACHINE, msg->mDeployables, &entityInfo );
                         break;

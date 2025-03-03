@@ -446,7 +446,7 @@ void ftReset() {
 
     // Probably put this elsewhere
     for ( Raid& raid : uRaids ) {
-        raid.mActiveTime = -1;
+        raid.mActiveTime = UINT64_MAX;
     }
 }
 
