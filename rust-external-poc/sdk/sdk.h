@@ -303,8 +303,8 @@ struct TransformData {
 
 namespace Unity {
     namespace Offsets {
-        constexpr const static size_t g_PlayerIsFocused = 0x1BDD968;
-        constexpr const static size_t g_TimeManager = 0x1C80A38;
+        constexpr const static size_t g_PlayerIsFocused = 0x1C00980;
+        constexpr const static size_t g_TimeManager = 0x1CA3978;
 
         namespace GameObject {
             constexpr const static size_t m_ScriptingObject = 0x28;
