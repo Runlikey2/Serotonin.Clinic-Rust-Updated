@@ -866,8 +866,8 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                uint32_t a = ( ( ( values[ i ] + 0x67EBA1FD ) << 22 ) | ( ( unsigned int )( values[ i ] + 0x67EBA1FD ) >> 10 ) ) + 0x6EEAA304;
-                values[ i ] = ( 16 * a ) | ( a >> 28 );
+                values[ i ] = ( ( ( ( 2 * values[ i ] ) | ( values[ i ] >> 31 ) ) + 2090290205 ) << 9 ) | 
+                    ( ( ( ( 2 * values[ i ] ) | ( values[ i ] >> 31 ) ) + 2090290205 ) >> 23 );
             }
 
             return value;
@@ -1145,7 +1145,8 @@ public:
             constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] << 13 ) - 0x585D239A ) ^ 0x116E850u ) + 0x7E4C7EAA;
+                uint32_t a = ( ( ( values[ i ] ^ 0xEF72F425 ) << 25 ) | ( ( values[ i ] ^ 0xEF72F425 ) >> 7 ) ) + 1272085336;
+                values[ i ] = ( a << 23 ) | ( unsigned __int64 )( a >> 9 );
             }
 
             _value = value;
@@ -1269,7 +1270,8 @@ public:
             constexpr std::array<uint32_t, 1> keys = std::is_same_v<float, T> ? std::array<uint32_t, 1>{ 544242421 } : std::array<uint32_t, 1>{ 544242425 };
 
             for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] ^ 0x417CEB89 ) << 9 ) | ( ( values[ i ] ^ 0x417CEB89u ) >> 23 ) ) - 0x729B91F4;
+                values[i] = ( ( ( ( values[ i ] - 2102645229 ) << 22 ) | 
+                    ( ( unsigned int )( values[ i ] - 2102645229 ) >> 10 ) ) ^ 0xDDA5332 ) - 1761513072;
             }
 
             return value;
@@ -1544,7 +1546,8 @@ public:
 			constexpr uint32_t iterations = sizeof( T ) / sizeof( uint32_t );
 
 			for ( uint32_t i = 0; i < iterations; i++ ) {
-                values[ i ] = ( ( ( values[ i ] ^ 0xE08DC626 ) - 0x3EE53B83 ) ^ 0x70311D82 ) + 0x6F409E3A;
+                uint32_t a = ( ( ( values[ i ] - 678508600 ) << 6 ) | ( ( unsigned int )( values[ i ] - 678508600 ) >> 26 ) ) + 219952461;
+                values[ i ] = ( 32 * a ) | ( a >> 27 );
 			}
 
 			_value = value;
