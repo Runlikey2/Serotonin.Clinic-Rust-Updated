@@ -1123,30 +1123,21 @@ public:
 
 class PlayerWalkMovement : public BaseMovement {
 public:
-    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime,
-        {
-            
-        },
+    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime, {},
         {
             values[ i ] = ( ( ( ( ( values[ i ] << 29 ) | ( values[ i ] >> 3 ) ) ^ 0xB3FEB0B6 ) << 20 ) |
                 ( ( ( ( values[ i ] << 29 ) | ( values[ i ] >> 3 ) ) ^ 0xB3FEB0B6 ) >> 12 ) ) - 1026467434;
         }
     );
 
-    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime,
-        {
-            
-        },
+    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime, {},
         {
             values[ i ] = ( ( ( ( values[ i ] ^ 0x3C75588D ) << 31 ) | 
                 ( ( values[ i ] ^ 0x3C75588Du ) >> 1 ) ) - 1164475909 ) ^ 0x59EA656LL;
         }
     );
 
-    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime,
-        {
-           
-        },
+    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime, {},
         {
             uint32_t a = ( ( values[ i ] << 20 ) | ( values[ i ] >> 12 ) ) - 1970830183;
             uint32_t b = 32 * a;
@@ -1269,10 +1260,7 @@ public:
         {
             values[ i ] = ( ( ( ( ( values[ i ] << 30 ) | ( values[ i ] >> 2 ) ) - 207554537 ) << 18 ) |
                 ( ( ( ( values[ i ] << 30 ) | ( values[ i ] >> 2 ) ) - 207554537 ) >> 14 ) ) - 997801733;
-        },
-        {
-            
-        }
+        }, {}
     );
 
     WRAP_PLACEMENT( ModelState*, modelState, Offsets::BasePlayer::modelState );
@@ -1289,10 +1277,7 @@ public:
         {
             values[ i ] = ( ( ( ( values[ i ] << 14 ) | ( values[ i ] >> 18 ) ) + 1135896625 ) << 29 ) | 
                 ( ( ( ( values[ i ] << 14 ) | ( values[ i ] >> 18 ) ) + 1135896625 ) >> 3 );
-        },
-        {
-            
-        }
+        }, {}
     );
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory,
@@ -1519,10 +1504,7 @@ class Graphics {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov,
-            {
-                
-            },
+        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov, {},
             {
                 values[ i ] = ( ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) ^ 0xDB860B0D ) << 9 ) | 
                     ( ( ( ( values[ i ] << 19 ) | ( values[ i ] >> 13 ) ) ^ 0xDB860B0D ) >> 23 );
