@@ -1193,8 +1193,7 @@ void tCollect() {
                     continue;
 
                 auto [ klass, model, lifestate, health, input, movement, currentTeam, clActiveItem, playerFlags, eyes, userID, inventory, _displayName ] =
-                    ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, BaseMovement*, uint64_t, BasePlayer::EncryptedValue<uint64_t>, int,
-                        BasePlayer::HiddenValue<PlayerEyes*>*, BasePlayer::EncryptedValue<uint64_t>, BasePlayer::HiddenValue<PlayerInventory*>*, String*>(
+                    ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, BaseMovement*, uint64_t, uint64_t, int, uintptr_t, uint64_t, uintptr_t, String*>(
                             player, {
                                 Offsets::Il2CppObject::klass,
                                 Offsets::BaseEntity::model,
@@ -1213,7 +1212,7 @@ void tCollect() {
                         );
 
                 PlayerInfo playerInfo( player, model, lifestate, playerFlags, eyes, health, input, movement, currentTeam,
-                    clActiveItem.Get(), userID.Get(), inventory->Get( true ), _displayName );
+                    BasePlayer::_DecryptclActiveItem( clActiveItem ), BasePlayer::_DecryptuserID( userID ), player->_Getinventory( inventory ), _displayName );
                 
                 if ( i == 0 ) {
                     CacheLocalPlayer( &playerInfo );

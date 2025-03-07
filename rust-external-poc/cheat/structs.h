@@ -277,7 +277,7 @@ struct PlayerInfo {
     Model* mModel;
     int mLifestate;
     int mPlayerFlags;
-    BasePlayer::HiddenValue<PlayerEyes*>* mEyes;
+    uintptr_t mEyes;
     float mHealth;
     PlayerInput* mInput;
     BaseMovement* mMovement;
@@ -287,7 +287,7 @@ struct PlayerInfo {
     PlayerInventory* mInventory;
     String* mDisplayName;
 
-    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, BasePlayer::HiddenValue<PlayerEyes*>* eyes, float health, PlayerInput* input,
+    PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, uintptr_t eyes, float health, PlayerInput* input,
         BaseMovement* movement, uint64_t currentTeam, uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName )
         : mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mEyes( eyes ), mHealth( health ), mInput( input ), 
         mMovement( movement ), mCurrentTeam( currentTeam ), mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
@@ -758,7 +758,7 @@ struct LocalPlayer {
         mEntity = playerInfo->mEntity;
         mTeamID = playerInfo->mCurrentTeam;
         mInput = playerInfo->mInput;
-        mEyes = playerInfo->mEyes->Get( true );
+        mEyes = playerInfo->mEntity->_Geteyes( playerInfo->mEyes );
         mInventory = playerInfo->mInventory;
         mMovement = playerInfo->mMovement;
     }
