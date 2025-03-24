@@ -222,11 +222,9 @@ bool InitializeExceptionHandler() {
     if ( ntdll == INVALID_HANDLE_VALUE )
         return false;
 
-    uintptr_t result = FindPatternImage( ( uintptr_t )ntdll, S( "\x48\x8B\x41\x20\xFF\xD0" ) );
-    if ( !result )
+    lCallGadget = FindPatternImage( ( uintptr_t )ntdll, S( "\x48\x8B\x41\x20\xFF\xD0" ) );
+    if ( !lCallGadget )
         return false;
-
-    lCallGadget = result;
 
     lNtContinue = ( decltype( lNtContinue ) )GetProcAddress( ntdll, S( "NtContinue" ) );
 
