@@ -874,8 +874,8 @@ public:
         typedef ListDictionary<uint64_t, BaseNetworkable*>* Type;
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, entityList, Offsets::BaseNetworkable_EntityRealm::entityList,
             {
-                values[ i ] = ( 8 * ( ( values[ i ] ^ 0x69C8EBD8 ) + 360547921 ) )
-                    | ( ( unsigned __int64 )( ( values[ i ] ^ 0x69C8EBD8u ) + 360547921 ) >> 29 );
+                values[ i ] = ( ( ( ( values[ i ] + 2096555304 ) << 13 ) |
+                    ( ( unsigned int )( values[ i ] + 2096555304 ) >> 19 ) ) + 222297182 ) ^ 0x94639892;
             }
         );
     };
@@ -884,8 +884,8 @@ public:
     public:
         WRAP_PLACEMENT_HIDDEN_VALUE( EntityRealm*, clientEntities, Offsets::BaseNetworkable_Static::clientEntities,
             {
-                uint32_t a = ( ( ( values[ i ] << 18 ) | ( values[ i ] >> 14 ) ) - 1287019311 ) ^ 0xA5F3650D;
-                values[ i ] = ( a << 19 ) | ( a >> 13 );
+                values[ i ] = ( ( ( values[ i ] << 21 ) | 
+                    ( values[ i ] >> 11 ) ) ^ 0x9C74D8E7 ) + 1657606552;
             }
         );
     };
@@ -1126,22 +1126,25 @@ class PlayerWalkMovement : public BaseMovement {
 public:
     WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime, {},
         {
-            uint32_t a = ( ( values[ i ] ^ 0x8A3C4A83 ) + 1553795917 ) ^ 0x18632409;
-            values[ i ] = ( a << 23 ) | ( a >> 9 );
+            values[ i ] = ( ( ( values[ i ] - 1629615645 ) << 8 ) | 
+                ( ( unsigned int )( values[ i ] - 1629615645 ) >> 24 ) ) - 824050998;
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime, {},
         {
-            values[ i ] = ( ( ( ( values[ i ] ^ 0x9DF2B207 ) + 1146754168 ) << 17 ) |
-                ( ( ( values[ i ] ^ 0x9DF2B207 ) + 1146754168 ) >> 15 ) ) ^ 0x3C49C92CLL;
+            uint32_t a = 8LL * ( ( ( ( values[ i ] + 81912444 ) << 25 ) | 
+                ( ( unsigned int )( values[ i ] + 81912444 ) >> 7 ) ) - 285930057 );
+
+            values[ i ] = ( unsigned int )a | ( unsigned __int64 )HIDWORD( a );
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime, {},
         {
-            values[ i ] = ( ( ( values[ i ] + 1937596921 ) << 13 ) |
-                ( ( unsigned int )( values[ i ] + 1937596921 ) >> 19 ) ) + 281367576;
+            uint32_t a = ( ( 16 * values[ i ] ) | ( values[ i ] >> 28 ) ) + 1315839101;
+            uint32_t b = a << 6;
+            values[ i ] = b | ( a >> 26 );
         }
     );
 };
@@ -1247,8 +1250,8 @@ public:
         typedef ListDictionary<uint64_t, BasePlayer*>* Type;
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, visiblePlayerList, Offsets::BasePlayer_Static::visiblePlayerList,
             {
-                uint32_t a = ( ( ( values[ i ] << 18 ) | ( values[ i ] >> 14 ) ) - 1287019311 ) ^ 0xA5F3650D;
-                values[ i ] = ( a << 19 ) | ( a >> 13 );
+                values[ i ] = ( ( ( values[ i ] << 21 ) | 
+                    ( values[ i ] >> 11 ) ) ^ 0x9C74D8E7 ) + 1657606552;
             }
         );
     };
@@ -1260,9 +1263,8 @@ public:
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem,
         {
-            uint32_t a = ( ( 8 * values[ i ] ) | ( values[ i ] >> 29 ) ) ^ 0xAA4073DD;
-            uint32_t b = a << 9;
-            values[ i ] = b | ( a >> 23 );
+            values[ i ] = ( ( ( 32 * values[ i ] ) | 
+                ( values[ i ] >> 27 ) ) + 1386725513 ) ^ 0xE247C062;
         }, {}
     );
 
@@ -1271,24 +1273,24 @@ public:
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerEyes*, eyes, Offsets::BasePlayer::eyes,
         {
-            values[ i ] = ( ( ( values[ i ] ^ 0x84CA1F7C ) << 16 ) | 
-                ( ( values[ i ] ^ 0x84CA1F7C ) >> 16 ) ) + 1970883644;
+            uint32_t a = ( ( ( values[ i ] ^ 0x74DB684C ) << 22 ) | 
+                ( ( values[ i ] ^ 0x74DB684Cu ) >> 10 ) ) - 1898627070;
+
+            values[ i ] = ( 2 * a ) | ( a >> 31 );
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, userID, Offsets::BasePlayer::userID,
         {
-            values[ i ] = ( 4 * ( ( values[ i ] - 921447097 ) ^ 0x29E151F0 ) ) |
-                ( ( unsigned __int64 )( ( values[ i ] - 921447097 ) ^ 0x29E151F0u ) >> 30 );
+            values[ i ] = ( ( ( values[ i ] ^ 0x88A110F0 ) << 19 ) | 
+                ( ( values[ i ] ^ 0x88A110F0 ) >> 13 ) ) + 1091983681;
         }, {}
     );
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory,
         {
-            uint32_t a = ( ( ( values[ i ] - 2065364886 ) << 11 ) | 
-                ( ( unsigned int )( values[ i ] - 2065364886 ) >> 21 ) ) + 1333752406;
-
-            values[ i ] = ( a << 21 ) | ( a >> 11 );
+            uint32_t a = 4LL * ( ( ( values[ i ] >> 1 ) | ( values[ i ] << 31 ) ) - 749628932 );
+            values[ i ] = a | HIDWORD( a );
         }
     );
 
@@ -1511,8 +1513,8 @@ public:
     public:
         WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov, {},
             {
-                values[ i ] = ( ( ( values[ i ] ^ 0xAF7BCCBA ) << 15 ) |
-                    ( ( values[ i ] ^ 0xAF7BCCBA ) >> 17 ) ) - 736593694;
+                uint32_t a = values[ i ] - 455653614;
+                values[ i ] = ( ( ( a << 7 ) | ( a >> 25 ) ) ^ 0xBD0E994C ) - 30397110;
             } 
         );
     };
