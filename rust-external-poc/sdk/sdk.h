@@ -1242,6 +1242,15 @@ enum PlayerFlags : int {
     WaitingForGestureInteraction = 1073741824
 };
 
+__declspec( allocate( ".text" ) )
+static unsigned char inventory_getter[] = {
+    0x48, 0x31, 0xc0, 0x89, 0xc8, 0xd1, 0xe9, 0xc1,
+    0xe0, 0x1f, 0x09, 0xc8, 0x05, 0xfc, 0x91, 0x51,
+    0xd3, 0x89, 0xc1, 0xc1, 0xe9, 0x1e, 0x8d, 0x04,
+    0x85, 0x00, 0x00, 0x00, 0x00, 0x09, 0xc1, 0x89,
+    0xc8, 0xc3,
+};
+
 class BasePlayer : public BaseCombatEntity {
 public:
     class StaticFields {
@@ -1289,8 +1298,8 @@ public:
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory,
         {
-            uint32_t a = 4LL * ( ( ( values[ i ] >> 1 ) | ( values[ i ] << 31 ) ) - 749628932 );
-            values[ i ] = a | HIDWORD( a );
+            uint32_t( *Decrypt )( uint32_t ) = ( decltype( Decrypt ) )&inventory_getter;
+            values[ i ] = Decrypt( values[ i ] );
         }
     );
 
