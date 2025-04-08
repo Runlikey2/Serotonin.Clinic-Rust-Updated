@@ -32,6 +32,7 @@ void remote_call::Run() {
 
 	else if ( lRestore ) {
 		CameraUpdateHook::static_fields->action = nullptr;
+		lRestore = false;
 	}
 }
 

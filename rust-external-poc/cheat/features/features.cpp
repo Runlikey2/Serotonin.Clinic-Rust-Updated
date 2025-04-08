@@ -228,7 +228,7 @@ void ftDebugCamera() {
         Client::static_fields->camlerp = 1.f;
         Client::static_fields->camspeed = 1.f;
 
-        if ( tKeepAlive.HasElapsed( 100 ) ) {
+        if ( tKeepAlive.HasElapsed( 50 ) ) {
             remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC, 
                 ( uint64_t )uLocalPlayer.mEntity, remote_call::CreateString( S( L"ClientKeepConnectionAlive" ) ) );
         }
