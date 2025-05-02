@@ -189,6 +189,12 @@ int main() {
     if ( !lPopulatedClasses )
         return 5;
 
+    // Temporary fix for ConVar.Graphics failure to resolve
+    Il2CppClass* klass = ReadMemory<Il2CppClass*>( hGameAssembly + 0xBDBBDD0 );
+    if ( klass ) {
+        Graphics::static_fields = ( Graphics::StaticFields* )klass->static_fields;
+    }
+
     uRunning[ 0 ] = true;
 
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tCollect, NULL, NULL, NULL );
