@@ -23,6 +23,8 @@ namespace Offsets {
 		constexpr const static size_t il2cpp_type_get_object = 0x69bce0;
 	}
 
+#define Object_TypeDefinitionIndex 14780
+
 	namespace Object {
 
 		// Offsets
@@ -37,6 +39,8 @@ namespace Offsets {
 		constexpr const static size_t get_hideFlags = 0x104e50;
 		constexpr const static size_t set_hideFlags = 0x104f80;
 	}
+
+#define GameObject_TypeDefinitionIndex 14755
 
 	namespace GameObject {
 
@@ -54,6 +58,8 @@ namespace Offsets {
 		constexpr const static size_t get_transform = 0xfc270;
 	}
 
+#define Component_TypeDefinitionIndex 14748
+
 	namespace Component {
 
 		// Functions
@@ -61,11 +67,15 @@ namespace Offsets {
 		constexpr const static size_t get_transform = 0xf77d0;
 	}
 
+#define Behaviour_TypeDefinitionIndex 14742
+
 	namespace Behaviour {
 
 		// Functions
 		constexpr const static size_t set_enabled = 0xa1de0;
 	}
+
+#define Transform_TypeDefinitionIndex 14814
 
 	namespace Transform {
 
@@ -96,11 +106,15 @@ namespace Offsets {
 		constexpr const static size_t set_rotation_Injected = 0x1117e0;
 	}
 
+#define Camera_TypeDefinitionIndex 14563
+
 	namespace Camera {
 
 		// Functions
 		constexpr const static size_t WorldToScreenPoint_Injected = 0x6f800;
 	}
+
+#define Time_TypeDefinitionIndex 14802
 
 	namespace Time {
 
@@ -114,6 +128,8 @@ namespace Offsets {
 		constexpr const static size_t get_time = 0x10f870;
 	}
 
+#define Material_TypeDefinitionIndex 14615
+
 	namespace Material {
 
 		// Functions
@@ -121,6 +137,8 @@ namespace Offsets {
 		constexpr const static size_t CreateWithShader = 0xaf050;
 		constexpr const static size_t SetBufferImpl = 0xb7490;
 	}
+
+#define MaterialPropertyBlock_TypeDefinitionIndex 14611
 
 	namespace MaterialPropertyBlock {
 
@@ -130,11 +148,15 @@ namespace Offsets {
 		constexpr const static size_t SetTextureImpl = 0x9c1c0;
 	}
 
+#define Shader_TypeDefinitionIndex 14614
+
 	namespace Shader {
 
 		// Functions
 		constexpr const static size_t PropertyToID = 0xaa6a0;
 	}
+
+#define Mesh_TypeDefinitionIndex 14665
 
 	namespace Mesh {
 
@@ -151,10 +173,14 @@ namespace Offsets {
 		constexpr const static size_t UploadMeshDataImpl = 0xd6f70;
 	}
 
+#define Texture_TypeDefinitionIndex 14667
+
 	namespace Texture {
 		constexpr const static size_t set_filterMode = 0xda5e0;
 		constexpr const static size_t GetNativeTexturePtr = 0xdab00;
 	}
+
+#define Texture2D_TypeDefinitionIndex 14669
 
 	namespace Texture2D {
 		constexpr const static size_t ctor = 0x9f10e20;
@@ -163,6 +189,8 @@ namespace Offsets {
 		constexpr const static size_t GetWritableImageData = 0xde090;
 		constexpr const static size_t ApplyImpl = 0xdc5e0;
 	}
+
+#define CommandBuffer_TypeDefinitionIndex 15107
 
 	namespace CommandBuffer {
 
@@ -178,6 +206,8 @@ namespace Offsets {
 		constexpr const static size_t Internal_DrawMesh_Injected = 0x12f610;
 	}
 
+#define ComputeBuffer_TypeDefinitionIndex 14793
+
 	namespace ComputeBuffer {
 
 		// Functions
@@ -186,6 +216,8 @@ namespace Offsets {
 		constexpr const static size_t Release = 0x9f34320;
 		constexpr const static size_t InternalSetNativeData = 0xbb930;
 	}
+
+#define GraphicsBuffer_TypeDefinitionIndex 14619
 
 	namespace GraphicsBuffer {
 
@@ -196,6 +228,8 @@ namespace Offsets {
 		constexpr const static size_t InternalSetNativeData = 0xbb930;
 	}
 
+#define Event_TypeDefinitionIndex 19730
+
 	namespace Event {
 
 		// Functions
@@ -205,17 +239,23 @@ namespace Offsets {
 		constexpr const static size_t Internal_Use = 0x23ac60;
 	}
 
+#define Graphics_TypeDefinitionIndex 14596
+
 	namespace Graphics {
 
 		// Functions
 		constexpr const static size_t ExecuteCommandBuffer = 0x89bb0;
 	}
 
+#define Matrix4x4_TypeDefinitionIndex 14693
+
 	namespace Matrix4x4 {
 
 		// Functions
 		constexpr const static size_t Ortho_Injected = 0xef280;
 	}
+
+#define AssetBundle_TypeDefinitionIndex -1
 
 	namespace AssetBundle {
 
@@ -226,12 +266,16 @@ namespace Offsets {
 		constexpr const static size_t Unload = 0x1cd090;
 	}
 
+#define Screen_TypeDefinitionIndex 14593
+
 	namespace Screen {
 
 		// Functions
 		constexpr const static size_t get_width = 0x81630;
 		constexpr const static size_t get_height = 0x81640;
 	}
+
+#define Input_TypeDefinitionIndex -1
 
 	namespace Input {
 
@@ -246,11 +290,15 @@ namespace Offsets {
 		constexpr const static size_t GetKeyInt = 0x220880;
 	}
 
+#define Application_TypeDefinitionIndex 14546
+
 	namespace Application {
 
 		// Functions
 		constexpr const static size_t Quit = 0x5d790;
 	}
+
+#define BaseNetworkable_TypeDefinitionIndex 884
 
 	namespace BaseNetworkable {
 
@@ -264,11 +312,9 @@ namespace Offsets {
 	// obf name: ::%850d630d2e5daa282ac684c5132ff617e05b1be1
 #define BaseNetworkable_Static_ClassName "BaseNetworkable/%850d630d2e5daa282ac684c5132ff617e05b1be1"
 #define BaseNetworkable_Static_ClassNameShort "%850d630d2e5daa282ac684c5132ff617e05b1be1"
+#define BaseNetworkable_Static_TypeDefinitionIndex 883
 
 	namespace BaseNetworkable_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x373;
 
 		// Offsets
 		constexpr const static size_t clientEntities = 0x10;
@@ -277,6 +323,7 @@ namespace Offsets {
 	// obf name: ::%9cfb397778969cd38e5211b0b429ba16ff1cedf4
 #define BaseNetworkable_EntityRealm_ClassName "BaseNetworkable/%9cfb397778969cd38e5211b0b429ba16ff1cedf4"
 #define BaseNetworkable_EntityRealm_ClassNameShort "%9cfb397778969cd38e5211b0b429ba16ff1cedf4"
+#define BaseNetworkable_EntityRealm_TypeDefinitionIndex 881
 
 	namespace BaseNetworkable_EntityRealm {
 
@@ -290,6 +337,7 @@ namespace Offsets {
 	// obf name: ::%af349eafacdd36f3b7f8aca58a7009e2aa579f04
 #define System_ListDictionary_ClassName "%af349eafacdd36f3b7f8aca58a7009e2aa579f04<%05735647810d9a75ab902debc48c044f8e9f0a67,BaseNetworkable>"
 #define System_ListDictionary_ClassNameShort "%af349eafacdd36f3b7f8aca58a7009e2aa579f04"
+#define System_ListDictionary_TypeDefinitionIndex -1
 
 	namespace System_ListDictionary {
 
@@ -304,6 +352,7 @@ namespace Offsets {
 	// obf name: ::%b7ba34de8b5132fa7254c1907e233d4d77b1d520
 #define System_BufferList_ClassName "%b7ba34de8b5132fa7254c1907e233d4d77b1d520<BaseNetworkable>"
 #define System_BufferList_ClassNameShort "%b7ba34de8b5132fa7254c1907e233d4d77b1d520"
+#define System_BufferList_TypeDefinitionIndex -1
 
 	namespace System_BufferList {
 
@@ -315,12 +364,15 @@ namespace Offsets {
 	// obf name: ::SingletonComponent`1
 #define SingletonComponent_ClassName "SingletonComponent<MainCamera>"
 #define SingletonComponent_ClassNameShort "SingletonComponent`1"
+#define SingletonComponent_TypeDefinitionIndex -1
 
 	namespace SingletonComponent {
 
 		// Offsets
 		constexpr const static size_t Instance = 0x8;
 	}
+
+#define Model_TypeDefinitionIndex 3901
 
 	namespace Model {
 
@@ -329,6 +381,8 @@ namespace Offsets {
 		constexpr const static size_t headBone = 0x30;
 		constexpr const static size_t boneTransforms = 0x50;
 	}
+
+#define BaseEntity_TypeDefinitionIndex 3184
 
 	namespace BaseEntity {
 
@@ -349,6 +403,7 @@ namespace Offsets {
 	// obf name: ::%a515abcb67111416b1be8fc9b5915f94c26a0a78
 #define PositionLerp_ClassName "%a515abcb67111416b1be8fc9b5915f94c26a0a78"
 #define PositionLerp_ClassNameShort "%a515abcb67111416b1be8fc9b5915f94c26a0a78"
+#define PositionLerp_TypeDefinitionIndex 4017
 
 	namespace PositionLerp {
 
@@ -359,11 +414,14 @@ namespace Offsets {
 	// obf name: ::%039fad0ac1213ffe6434514f96197ee403cedae1
 #define Interpolator_ClassName "%039fad0ac1213ffe6434514f96197ee403cedae1<%30746f354f8a0f7b311972619e9830e18830ed39>"
 #define Interpolator_ClassNameShort "%039fad0ac1213ffe6434514f96197ee403cedae1"
+#define Interpolator_TypeDefinitionIndex -1
 
 	namespace Interpolator {
 		constexpr const static size_t list = 0x30;
 		constexpr const static size_t last = 0x10;
 	}
+
+#define BaseCombatEntity_TypeDefinitionIndex 1633
 
 	namespace BaseCombatEntity {
 
@@ -376,6 +434,8 @@ namespace Offsets {
 		constexpr const static size_t lastNotifyFrame = 0x24c;
 	}
 
+#define SkeletonProperties_TypeDefinitionIndex 5065
+
 	namespace SkeletonProperties {
 
 		// Offsets
@@ -383,12 +443,16 @@ namespace Offsets {
 		constexpr const static size_t quickLookup = 0x28;
 	}
 
+#define SkeletonProperties_BoneProperty_TypeDefinitionIndex 5063
+
 	namespace SkeletonProperties_BoneProperty {
 
 		// Offsets
 		constexpr const static size_t name = 0x18;
 		constexpr const static size_t area = 0x20;
 	}
+
+#define ItemDefinition_TypeDefinitionIndex 6183
 
 	namespace ItemDefinition {
 
@@ -403,6 +467,8 @@ namespace Offsets {
 		constexpr const static size_t ItemModWearable = 0x148;
 	}
 
+#define RecoilProperties_TypeDefinitionIndex 4170
+
 	namespace RecoilProperties {
 
 		// Offsets
@@ -415,6 +481,8 @@ namespace Offsets {
 		constexpr const static size_t newRecoilOverride = 0x80;
 	}
 
+#define BaseProjectile_Magazine_TypeDefinitionIndex 4240
+
 	namespace BaseProjectile_Magazine {
 
 		// Offsets
@@ -422,6 +490,8 @@ namespace Offsets {
 		constexpr const static size_t contents = 0x1c;
 		constexpr const static size_t ammoType = 0x20;
 	}
+
+#define AttackEntity_TypeDefinitionIndex 407
 
 	namespace AttackEntity {
 
@@ -438,10 +508,9 @@ namespace Offsets {
 		constexpr const static size_t StartAttackCooldown = 0x2d846e0;
 	}
 
-	namespace BaseProjectile {
+#define BaseProjectile_TypeDefinitionIndex 4244
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x1094;
+	namespace BaseProjectile {
 
 		// Offsets
 		constexpr const static size_t projectileVelocityScale = 0x2d4;
@@ -473,21 +542,24 @@ namespace Offsets {
 		constexpr const static size_t UpdateAmmoDisplay_vtableoff = 0x3998;
 	}
 
+#define BaseLauncher_TypeDefinitionIndex 2602
+
 	namespace BaseLauncher {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xa2a;
+		// Offsets
 	}
+
+#define SpinUpWeapon_TypeDefinitionIndex 1569
 
 	namespace SpinUpWeapon {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x621;
+		// Offsets
 	}
 
 	// obf name: ::%714f52fbb07fbcaa03af00bfc3367e68588a6569
 #define HitTest_ClassName "%714f52fbb07fbcaa03af00bfc3367e68588a6569"
 #define HitTest_ClassNameShort "%714f52fbb07fbcaa03af00bfc3367e68588a6569"
+#define HitTest_TypeDefinitionIndex 1917
 
 	namespace HitTest {
 
@@ -513,12 +585,15 @@ namespace Offsets {
 	// obf name: ::%eeb474d2b94f79c1e1807df3f1a835d250b14491
 #define GameTrace_ClassName "%eeb474d2b94f79c1e1807df3f1a835d250b14491"
 #define GameTrace_ClassNameShort "%eeb474d2b94f79c1e1807df3f1a835d250b14491"
+#define GameTrace_TypeDefinitionIndex 6392
 
 	namespace GameTrace {
 
 		// Functions
 		constexpr const static size_t Trace = 0x436fc50;
 	}
+
+#define BaseMelee_TypeDefinitionIndex 6141
 
 	namespace BaseMelee {
 
@@ -535,16 +610,17 @@ namespace Offsets {
 		constexpr const static size_t DoThrow = 0x413bac0;
 	}
 
-	namespace FlintStrikeWeapon {
+#define FlintStrikeWeapon_TypeDefinitionIndex 4720
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x1270;
+	namespace FlintStrikeWeapon {
 
 		// Offsets
 		constexpr const static size_t successFraction = 0x3f0;
 		constexpr const static size_t strikeRecoil = 0x3f8;
 		constexpr const static size_t _didSparkThisFrame = 0x400;
 	}
+
+#define CompoundBowWeapon_TypeDefinitionIndex 4295
 
 	namespace CompoundBowWeapon {
 
@@ -559,6 +635,7 @@ namespace Offsets {
 	// obf name: ::%d429fae81fa481a963423499174707828144b5b6
 #define ItemContainer_ClassName "%d429fae81fa481a963423499174707828144b5b6"
 #define ItemContainer_ClassNameShort "%d429fae81fa481a963423499174707828144b5b6"
+#define ItemContainer_TypeDefinitionIndex 919
 
 	namespace ItemContainer {
 
@@ -571,11 +648,15 @@ namespace Offsets {
 		constexpr const static size_t GetSlot = 0x47f9100;
 	}
 
+#define PlayerLoot_TypeDefinitionIndex 5922
+
 	namespace PlayerLoot {
 
 		// Offsets
 		constexpr const static size_t containers = 0x38;
 	}
+
+#define PlayerInventory_TypeDefinitionIndex 4777
 
 	namespace PlayerInventory {
 
@@ -589,6 +670,8 @@ namespace Offsets {
 		constexpr const static size_t Initialize = 0x3332660;
 		constexpr const static size_t FindItemsByItemID = 0x3333b40;
 	}
+
+#define PlayerEyes_TypeDefinitionIndex 1354
 
 	namespace PlayerEyes {
 
@@ -606,6 +689,7 @@ namespace Offsets {
 	// obf name: ::%3ae19b027ef095f39ad3e8516592858640d52a7e
 #define PlayerEyes_Static_ClassName "PlayerEyes/%3ae19b027ef095f39ad3e8516592858640d52a7e"
 #define PlayerEyes_Static_ClassNameShort "%3ae19b027ef095f39ad3e8516592858640d52a7e"
+#define PlayerEyes_Static_TypeDefinitionIndex 1353
 
 	namespace PlayerEyes_Static {
 
@@ -616,6 +700,7 @@ namespace Offsets {
 	// obf name: ::%00380e06b89fe31978dfeef6f350c246344e558f
 #define PlayerBelt_ClassName "%00380e06b89fe31978dfeef6f350c246344e558f"
 #define PlayerBelt_ClassNameShort "%00380e06b89fe31978dfeef6f350c246344e558f"
+#define PlayerBelt_TypeDefinitionIndex 5686
 
 	namespace PlayerBelt {
 
@@ -627,6 +712,7 @@ namespace Offsets {
 	// obf name: ::%301cdbec017733f8840b312f29948eebfb24556b
 #define LocalPlayer_ClassName "%301cdbec017733f8840b312f29948eebfb24556b"
 #define LocalPlayer_ClassNameShort "%301cdbec017733f8840b312f29948eebfb24556b"
+#define LocalPlayer_TypeDefinitionIndex 2113
 
 	namespace LocalPlayer {
 
@@ -639,6 +725,7 @@ namespace Offsets {
 	// obf name: ::%ce967d86d05ff503d417310d30c94f5b8ce7b118
 #define LocalPlayer_Static_ClassName "%301cdbec017733f8840b312f29948eebfb24556b/%ce967d86d05ff503d417310d30c94f5b8ce7b118"
 #define LocalPlayer_Static_ClassNameShort "%ce967d86d05ff503d417310d30c94f5b8ce7b118"
+#define LocalPlayer_Static_TypeDefinitionIndex 2112
 
 	namespace LocalPlayer_Static {
 
@@ -649,20 +736,17 @@ namespace Offsets {
 	// obf name: ::%9ac968743544258cab50895a7c34d43189f3b972
 #define BasePlayer_Static_ClassName "BasePlayer/%9ac968743544258cab50895a7c34d43189f3b972"
 #define BasePlayer_Static_ClassNameShort "%9ac968743544258cab50895a7c34d43189f3b972"
+#define BasePlayer_Static_TypeDefinitionIndex 4686
 
 	namespace BasePlayer_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x124e;
 
 		// Offsets
 		constexpr const static size_t visiblePlayerList = 0x1f8;
 	}
 
-	namespace BasePlayer {
+#define BasePlayer_TypeDefinitionIndex 4687
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x124f;
+	namespace BasePlayer {
 
 		// Offsets
 		constexpr const static size_t playerModel = 0x578;
@@ -698,8 +782,6 @@ namespace Offsets {
 		constexpr const static size_t ChatMessage = 0x30f3bd0;
 		constexpr const static size_t IsOnGround = 0x30e9910;
 		constexpr const static size_t GetSpeed = 0x30e2100;
-		constexpr const static size_t SendProjectileUpdate = 0x314db10;
-		constexpr const static size_t SendProjectileAttack = 0x30fda50;
 		constexpr const static size_t CanBuild = 0x316abb0;
 		constexpr const static size_t GetMounted = 0x31c85c0;
 		constexpr const static size_t GetHeldEntity = 0x31eb800;
@@ -712,35 +794,42 @@ namespace Offsets {
 		constexpr const static size_t MaxHealth_vtableoff = 0x23e8;
 	}
 
+#define ScientistNPC_TypeDefinitionIndex 2601
+
 	namespace ScientistNPC {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xa29;
+		// Offsets
 	}
+
+#define TunnelDweller_TypeDefinitionIndex 3584
 
 	namespace TunnelDweller {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xe00;
+		// Offsets
 	}
+
+#define UnderwaterDweller_TypeDefinitionIndex 3458
 
 	namespace UnderwaterDweller {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xd82;
+		// Offsets
 	}
+
+#define ScarecrowNPC_TypeDefinitionIndex 4132
 
 	namespace ScarecrowNPC {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x1024;
+		// Offsets
 	}
+
+#define GingerbreadNPC_TypeDefinitionIndex 4524
 
 	namespace GingerbreadNPC {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x11ac;
+		// Offsets
 	}
+
+#define BaseMovement_TypeDefinitionIndex 5983
 
 	namespace BaseMovement {
 
@@ -748,6 +837,8 @@ namespace Offsets {
 		constexpr const static size_t adminCheat = 0x20;
 		constexpr const static size_t Owner = 0x28;
 	}
+
+#define PlayerWalkMovement_TypeDefinitionIndex 836
 
 	namespace PlayerWalkMovement {
 
@@ -768,12 +859,16 @@ namespace Offsets {
 		constexpr const static size_t FrameUpdate_vtableoff = 0x198;
 	}
 
+#define BuildingPrivlidge_TypeDefinitionIndex 5972
+
 	namespace BuildingPrivlidge {
 
 		// Offsets
 		constexpr const static size_t allowedConstructionItems = 0x358;
 		constexpr const static size_t cachedProtectedMinutes = 0x360;
 	}
+
+#define WorldItem_TypeDefinitionIndex 5522
 
 	namespace WorldItem {
 
@@ -782,6 +877,8 @@ namespace Offsets {
 		constexpr const static size_t item = 0x1a8;
 	}
 
+#define HackableLockedCrate_TypeDefinitionIndex 24
+
 	namespace HackableLockedCrate {
 
 		// Offsets
@@ -789,10 +886,9 @@ namespace Offsets {
 		constexpr const static size_t hackSeconds = 0x380;
 	}
 
-	namespace ProjectileWeaponMod {
+#define ProjectileWeaponMod_TypeDefinitionIndex 5534
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x159e;
+	namespace ProjectileWeaponMod {
 
 		// Offsets
 		constexpr const static size_t repeatDelay = 0x1b4;
@@ -806,6 +902,8 @@ namespace Offsets {
 		constexpr const static size_t hipAimCone = 0x214;
 	}
 
+#define ProjectileWeaponMod_Modifier_TypeDefinitionIndex 5531
+
 	namespace ProjectileWeaponMod_Modifier {
 		constexpr const static size_t enabled = 0x0;
 		constexpr const static size_t scalar = 0x4;
@@ -815,6 +913,7 @@ namespace Offsets {
 	// obf name: ::%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349
 #define ConsoleSystem_ClassName "%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349"
 #define ConsoleSystem_ClassNameShort "%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349"
+#define ConsoleSystem_TypeDefinitionIndex 20445
 
 	namespace ConsoleSystem {
 
@@ -824,13 +923,12 @@ namespace Offsets {
 
 #define ConsoleSystem_Option_ClassName "%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349/%5cb800687a5b9f07dd8d3f698f9cb3a384e18f3f"
 #define ConsoleSystem_Option_ClassNameShort "%5cb800687a5b9f07dd8d3f698f9cb3a384e18f3f"
-
 #define ConsoleSystem_Command_ClassName "%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349/%15282f6b00ca90f31d0f54e3c1dcfd920455c0d4"
 #define ConsoleSystem_Command_ClassNameShort "%15282f6b00ca90f31d0f54e3c1dcfd920455c0d4"
-
 	// obf name: ::%a7b096fccf5767bb54747098f8ab81aeadb9ec81
 #define ConsoleSystem_Index_Static_ClassName "%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349/%a5d00ee075b0d39903adf50f93a15d10e4728885.%a7b096fccf5767bb54747098f8ab81aeadb9ec81"
 #define ConsoleSystem_Index_Static_ClassNameShort "%a7b096fccf5767bb54747098f8ab81aeadb9ec81"
+#define ConsoleSystem_Index_Static_TypeDefinitionIndex 20440
 
 	namespace ConsoleSystem_Index_Static {
 
@@ -841,10 +939,10 @@ namespace Offsets {
 	// obf name: ::%fa7511d1da97483c733360657e45637676c83c25
 #define ConsoleSystem_Arg_ClassName "%8bf6e846c3e1fb2bcd5f904dba1178fdc9719349/%fa7511d1da97483c733360657e45637676c83c25"
 #define ConsoleSystem_Arg_ClassNameShort "%fa7511d1da97483c733360657e45637676c83c25"
-
 // obf name: ::%edd6e1b684a21d850bbd4d17a614424ee4c8cef9
 #define Facepunch_Network_SteamNetworking_ClassName "%edd6e1b684a21d850bbd4d17a614424ee4c8cef9"
 #define Facepunch_Network_SteamNetworking_ClassNameShort "%edd6e1b684a21d850bbd4d17a614424ee4c8cef9"
+#define LootableCorpse_TypeDefinitionIndex 748
 
 	namespace LootableCorpse {
 
@@ -853,6 +951,8 @@ namespace Offsets {
 		constexpr const static size_t _playerName = 0x2a8;
 	}
 
+#define DroppedItemContainer_TypeDefinitionIndex 4886
+
 	namespace DroppedItemContainer {
 
 		// Offsets
@@ -860,10 +960,9 @@ namespace Offsets {
 		constexpr const static size_t _playerName = 0x250;
 	}
 
-	namespace MainCamera {
+#define MainCamera_TypeDefinitionIndex 4523
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x11ab;
+	namespace MainCamera {
 
 		// Offsets 
 		constexpr const static size_t mainCamera = 0xd8;
@@ -874,15 +973,17 @@ namespace Offsets {
 		constexpr const static size_t Trace = 0x2f4db80;
 	}
 
+#define CameraMan_TypeDefinitionIndex 613
+
 	namespace CameraMan {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x265;
+		// Offsets
 	}
 
 	// obf name: ::%d1e6ffcc559398ee817892b483007df41089a806
 #define PlayerTick_ClassName "%d1e6ffcc559398ee817892b483007df41089a806"
 #define PlayerTick_ClassNameShort "%d1e6ffcc559398ee817892b483007df41089a806"
+#define PlayerTick_TypeDefinitionIndex 6726
 
 	namespace PlayerTick {
 
@@ -902,6 +1003,7 @@ namespace Offsets {
 	// obf name: ::%d94069171a8169c7640e309dc4e34d8cc0f356a3
 #define InputMessage_ClassName "%d94069171a8169c7640e309dc4e34d8cc0f356a3"
 #define InputMessage_ClassNameShort "%d94069171a8169c7640e309dc4e34d8cc0f356a3"
+#define InputMessage_TypeDefinitionIndex 6500
 
 	namespace InputMessage {
 
@@ -914,6 +1016,7 @@ namespace Offsets {
 	// obf name: ::%e924777ffd249e9d7a1895444b504bd433f8c8f3
 #define InputState_ClassName "%e924777ffd249e9d7a1895444b504bd433f8c8f3"
 #define InputState_ClassNameShort "%e924777ffd249e9d7a1895444b504bd433f8c8f3"
+#define InputState_TypeDefinitionIndex 4855
 
 	namespace InputState {
 
@@ -921,6 +1024,8 @@ namespace Offsets {
 		constexpr const static size_t current = 0x20;
 		constexpr const static size_t previous = 0x18;
 	}
+
+#define PlayerInput_TypeDefinitionIndex 263
 
 	namespace PlayerInput {
 
@@ -932,6 +1037,7 @@ namespace Offsets {
 	// obf name: ::%acc44350b42b345a60d5481d87517707b166befe
 #define ModelState_ClassName "%acc44350b42b345a60d5481d87517707b166befe"
 #define ModelState_ClassNameShort "%acc44350b42b345a60d5481d87517707b166befe"
+#define ModelState_TypeDefinitionIndex 6589
 
 	namespace ModelState {
 
@@ -944,6 +1050,7 @@ namespace Offsets {
 	// obf name: ::%0d0990100f5a90b30c9ef5fa2fa64c41986f721e
 #define Item_ClassName "%0d0990100f5a90b30c9ef5fa2fa64c41986f721e"
 #define Item_ClassNameShort "%0d0990100f5a90b30c9ef5fa2fa64c41986f721e"
+#define Item_TypeDefinitionIndex 6023
 
 	namespace Item {
 
@@ -966,6 +1073,7 @@ namespace Offsets {
 	// obf name: ::%be1361a64950615d2ef8f4f8bb4e8405da1f1c38
 #define WaterLevel_ClassName "%be1361a64950615d2ef8f4f8bb4e8405da1f1c38"
 #define WaterLevel_ClassNameShort "%be1361a64950615d2ef8f4f8bb4e8405da1f1c38"
+#define WaterLevel_TypeDefinitionIndex 3053
 
 	namespace WaterLevel {
 
@@ -977,11 +1085,9 @@ namespace Offsets {
 	// obf name: ::%ed81d7e87ece56d1c196197d0fe6770779cfb3d9
 #define ConVar_Graphics_Static_ClassName "%07ee49595258bff8f092223b79d348ca1ac8a261/%ed81d7e87ece56d1c196197d0fe6770779cfb3d9"
 #define ConVar_Graphics_Static_ClassNameShort "%ed81d7e87ece56d1c196197d0fe6770779cfb3d9"
+#define ConVar_Graphics_Static_TypeDefinitionIndex 2590
 
 	namespace ConVar_Graphics_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xa1e;
 
 		// Offsets
 		constexpr const static size_t _fov = 0xc0;
@@ -992,6 +1098,8 @@ namespace Offsets {
 		constexpr const static size_t viewmodelcamera_getter = 0x1055e90;
 		constexpr const static size_t viewmodelcamera_setter = 0x10495c0;
 	}
+
+#define BaseFishingRod_TypeDefinitionIndex 1514
 
 	namespace BaseFishingRod {
 
@@ -1009,11 +1117,15 @@ namespace Offsets {
 		constexpr const static size_t EvaluateFishingPosition = 0xe40910;
 	}
 
+#define FishingBobber_TypeDefinitionIndex 4832
+
 	namespace FishingBobber {
 
 		// Offsets
 		constexpr const static size_t bobberRoot = 0x268;
 	}
+
+#define GameManifest_TypeDefinitionIndex 3662
 
 	namespace GameManifest {
 
@@ -1024,6 +1136,7 @@ namespace Offsets {
 	// obf name: ::%a16caa4adf69a8e03b134fc0f55c82f2f02a36ab
 #define GameManager_ClassName "%a16caa4adf69a8e03b134fc0f55c82f2f02a36ab"
 #define GameManager_ClassNameShort "%a16caa4adf69a8e03b134fc0f55c82f2f02a36ab"
+#define GameManager_TypeDefinitionIndex 1685
 
 	namespace GameManager {
 
@@ -1037,11 +1150,9 @@ namespace Offsets {
 	// obf name: ::%d45cd6be8cf75ad0d82d49add7876f6fc763ba90
 #define GameManager_Static_ClassName "%a16caa4adf69a8e03b134fc0f55c82f2f02a36ab/%d45cd6be8cf75ad0d82d49add7876f6fc763ba90"
 #define GameManager_Static_ClassNameShort "%d45cd6be8cf75ad0d82d49add7876f6fc763ba90"
+#define GameManager_Static_TypeDefinitionIndex 1684
 
 	namespace GameManager_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x694;
 
 		// Offsets
 		constexpr const static size_t client = 0x8;
@@ -1050,6 +1161,7 @@ namespace Offsets {
 	// obf name: ::%7d85b132901cf0eda6129b550846ca27161f91dc
 #define PrefabPoolCollection_ClassName "%7d85b132901cf0eda6129b550846ca27161f91dc"
 #define PrefabPoolCollection_ClassNameShort "%7d85b132901cf0eda6129b550846ca27161f91dc"
+#define PrefabPoolCollection_TypeDefinitionIndex 5710
 
 	namespace PrefabPoolCollection {
 
@@ -1060,12 +1172,15 @@ namespace Offsets {
 	// obf name: ::%f8215154aa672ae0e3cf1df90628104ef6fceed4
 #define PrefabPool_ClassName "%f8215154aa672ae0e3cf1df90628104ef6fceed4"
 #define PrefabPool_ClassNameShort "%f8215154aa672ae0e3cf1df90628104ef6fceed4"
+#define PrefabPool_TypeDefinitionIndex 5873
 
 	namespace PrefabPool {
 
 		// Offsets
 		constexpr const static size_t stack = 0x20;
 	}
+
+#define ItemModProjectile_TypeDefinitionIndex 5913
 
 	namespace ItemModProjectile {
 
@@ -1079,6 +1194,8 @@ namespace Offsets {
 		constexpr const static size_t spreadScalar = 0x48;
 		constexpr const static size_t category = 0x60;
 	}
+
+#define Projectile_TypeDefinitionIndex 1363
 
 	namespace Projectile {
 
@@ -1115,10 +1232,9 @@ namespace Offsets {
 		constexpr const static size_t DoHit = 0x4c44fe0;
 	}
 
-	namespace CraftingQueue {
+#define CraftingQueue_TypeDefinitionIndex 2868
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xb34;
+	namespace CraftingQueue {
 
 		// Offsets
 		constexpr const static size_t icons = 0x30;
@@ -1127,15 +1243,15 @@ namespace Offsets {
 	// obf name: ::%b96e6f3cbd19cfb4a47b00f96f2c07c40d47878c
 #define CraftingQueue_Static_ClassName "CraftingQueue/%b96e6f3cbd19cfb4a47b00f96f2c07c40d47878c"
 #define CraftingQueue_Static_ClassNameShort "%b96e6f3cbd19cfb4a47b00f96f2c07c40d47878c"
+#define CraftingQueue_Static_TypeDefinitionIndex 2867
 
 	namespace CraftingQueue_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xb33;
 
 		// Offsets
 		constexpr const static size_t isCrafting = 0x3;
 	}
+
+#define CraftingQueueIcon_TypeDefinitionIndex 3589
 
 	namespace CraftingQueueIcon {
 
@@ -1147,6 +1263,7 @@ namespace Offsets {
 	// obf name: ::%ac30ff9f2ad32205350bd09c619673a5f9a30494
 #define Planner_Static_ClassName "Planner/%ac30ff9f2ad32205350bd09c619673a5f9a30494"
 #define Planner_Static_ClassNameShort "%ac30ff9f2ad32205350bd09c619673a5f9a30494"
+#define Planner_Static_TypeDefinitionIndex 1228
 
 	namespace Planner_Static {
 
@@ -1157,6 +1274,7 @@ namespace Offsets {
 	// obf name: ::%fcc34114e9a383529dfebd2624b26e4f6e685d0e
 #define Planner_Guide_ClassName "Planner/%fcc34114e9a383529dfebd2624b26e4f6e685d0e"
 #define Planner_Guide_ClassNameShort "%fcc34114e9a383529dfebd2624b26e4f6e685d0e"
+#define Planner_Guide_TypeDefinitionIndex 1224
 
 	namespace Planner_Guide {
 
@@ -1164,11 +1282,15 @@ namespace Offsets {
 		constexpr const static size_t lastPlacement = 0x30;
 	}
 
+#define Planner_TypeDefinitionIndex 1229
+
 	namespace Planner {
 
 		// Offsets
 		constexpr const static size_t _currentConstruction = 0x278;
 	}
+
+#define Construction_TypeDefinitionIndex 4613
 
 	namespace Construction {
 
@@ -1176,6 +1298,8 @@ namespace Offsets {
 		constexpr const static size_t holdToPlaceDuration = 0xf4;
 		constexpr const static size_t grades = 0x120;
 	}
+
+#define BuildingBlock_TypeDefinitionIndex 4386
 
 	namespace BuildingBlock {
 
@@ -1186,6 +1310,7 @@ namespace Offsets {
 	// obf name: ::HeldEntity
 #define HeldEntity_ClassName "HeldEntity"
 #define HeldEntity_ClassNameShort "HeldEntity"
+#define HeldEntity_TypeDefinitionIndex 6037
 
 	namespace HeldEntity {
 
@@ -1201,6 +1326,7 @@ namespace Offsets {
 	// obf name: ::%78b19cd6413e57ceb908042a8f10e3a2a4ac6d68
 #define PunchEntry_ClassName "HeldEntity/%78b19cd6413e57ceb908042a8f10e3a2a4ac6d68"
 #define PunchEntry_ClassNameShort "%78b19cd6413e57ceb908042a8f10e3a2a4ac6d68"
+#define PunchEntry_TypeDefinitionIndex 6035
 
 	namespace PunchEntry {
 
@@ -1211,6 +1337,8 @@ namespace Offsets {
 		constexpr const static size_t amountAdded = 0x20;
 	}
 
+#define IronSights_TypeDefinitionIndex 5106
+
 	namespace IronSights {
 
 		// Offsets
@@ -1218,12 +1346,16 @@ namespace Offsets {
 		constexpr const static size_t ironsightsOverride = 0x68;
 	}
 
+#define IronSightOverride_TypeDefinitionIndex 681
+
 	namespace IronSightOverride {
 
 		// Offsets
 		constexpr const static size_t zoomFactor = 0x2c;
 		constexpr const static size_t fovBias = 0x30;
 	}
+
+#define BaseViewModel_TypeDefinitionIndex 2674
 
 	namespace BaseViewModel {
 
@@ -1237,20 +1369,26 @@ namespace Offsets {
 		constexpr const static size_t get_ActiveModel = 0x1bafda0;
 	}
 
+#define ViewModel_TypeDefinitionIndex 3748
+
 	namespace ViewModel {
 
 		// Offsets
 		constexpr const static size_t instance = 0x28;
 
 		// Functions
-		constexpr const static size_t Play = 0x26fb6f0;
+		constexpr const static size_t Play = 0x26fb090;
 	}
+
+#define MedicalTool_TypeDefinitionIndex 4416
 
 	namespace MedicalTool {
 
 		// Offsets
 		constexpr const static size_t resetTime = 0x2e8;
 	}
+
+#define WaterBody_TypeDefinitionIndex 5558
 
 	namespace WaterBody {
 
@@ -1261,6 +1399,7 @@ namespace Offsets {
 	// obf name: ::%ba48e71e797644c535dab3e1bb8b272a2496b4d1
 #define WaterSystem_Static_ClassName "WaterSystem/%ba48e71e797644c535dab3e1bb8b272a2496b4d1"
 #define WaterSystem_Static_ClassNameShort "%ba48e71e797644c535dab3e1bb8b272a2496b4d1"
+#define WaterSystem_Static_TypeDefinitionIndex 5336
 
 	namespace WaterSystem_Static {
 
@@ -1268,11 +1407,15 @@ namespace Offsets {
 		constexpr const static size_t Ocean = 0x68;
 	}
 
+#define WaterSystem_TypeDefinitionIndex 5337
+
 	namespace WaterSystem {
 
 		// Functions
 		constexpr const static size_t get_Ocean = 0x38e4590;
 	}
+
+#define TerrainMeta_TypeDefinitionIndex 1087
 
 	namespace TerrainMeta {
 
@@ -1287,11 +1430,15 @@ namespace Offsets {
 		constexpr const static size_t Texturing = 0x760;
 	}
 
+#define TerrainCollision_TypeDefinitionIndex 157
+
 	namespace TerrainCollision {
 
 		// Functions
-		constexpr const static size_t GetIgnore = 0xdb7fa0;
+		constexpr const static size_t GetIgnore = 0x0;
 	}
+
+#define TerrainHeightMap_TypeDefinitionIndex 1844
 
 	namespace TerrainHeightMap {
 
@@ -1299,11 +1446,15 @@ namespace Offsets {
 		constexpr const static size_t normY = 0x70;
 	}
 
+#define TerrainSplatMap_TypeDefinitionIndex 1441
+
 	namespace TerrainSplatMap {
 
 		// Offsets
 		constexpr const static size_t num = 0x70;
 	}
+
+#define TerrainTexturing_TypeDefinitionIndex 4480
 
 	namespace TerrainTexturing {
 
@@ -1317,15 +1468,15 @@ namespace Offsets {
 	// obf name: ::%75cc6a284b04eb49c7121abfa3978186a58c60a8
 #define World_Static_ClassName "%e6cd73ca0ec1954225fb535d4d4fed209ea572de/%75cc6a284b04eb49c7121abfa3978186a58c60a8"
 #define World_Static_ClassNameShort "%75cc6a284b04eb49c7121abfa3978186a58c60a8"
+#define World_Static_TypeDefinitionIndex 6070
 
 	namespace World_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x17b6;
 
 		// Offsets
 		constexpr const static size_t _size = 0xe0;
 	}
+
+#define ItemIcon_TypeDefinitionIndex 822
 
 	namespace ItemIcon {
 
@@ -1336,11 +1487,9 @@ namespace Offsets {
 	// obf name: ::%e6896911ac87082225e34d89c3505e5e3b6ce1f6
 #define ItemIcon_Static_ClassName "ItemIcon/%e6896911ac87082225e34d89c3505e5e3b6ce1f6"
 #define ItemIcon_Static_ClassNameShort "%e6896911ac87082225e34d89c3505e5e3b6ce1f6"
+#define ItemIcon_Static_TypeDefinitionIndex 821
 
 	namespace ItemIcon_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x335;
 
 		// Offsets
 		constexpr const static size_t containerLootStartTimes = 0x18;
@@ -1349,6 +1498,7 @@ namespace Offsets {
 	// obf name: ::%99ad8aa6b295e2295d55270668bd25608f10ca73
 #define Effect_ClassName "%99ad8aa6b295e2295d55270668bd25608f10ca73"
 #define Effect_ClassNameShort "%99ad8aa6b295e2295d55270668bd25608f10ca73"
+#define Effect_TypeDefinitionIndex 2931
 
 	namespace Effect {
 
@@ -1360,6 +1510,7 @@ namespace Offsets {
 	// obf name: ::%9d88f8ec66f8b5ced553300fd1e4edbbf02d5b21
 #define EffectNetwork_ClassName "%9d88f8ec66f8b5ced553300fd1e4edbbf02d5b21"
 #define EffectNetwork_ClassNameShort "%9d88f8ec66f8b5ced553300fd1e4edbbf02d5b21"
+#define EffectNetwork_TypeDefinitionIndex 3280
 
 	namespace EffectNetwork {
 
@@ -1369,6 +1520,7 @@ namespace Offsets {
 	// obf name: ::%77742b7854a888425f667a56cf98ec5593632829
 #define EffectNetwork_Static_ClassName "%9d88f8ec66f8b5ced553300fd1e4edbbf02d5b21/%77742b7854a888425f667a56cf98ec5593632829"
 #define EffectNetwork_Static_ClassNameShort "%77742b7854a888425f667a56cf98ec5593632829"
+#define EffectNetwork_Static_TypeDefinitionIndex 3279
 
 	namespace EffectNetwork_Static {
 
@@ -1378,6 +1530,8 @@ namespace Offsets {
 		// Functions
 		constexpr const static size_t cctor = 0x219f030;
 	}
+
+#define BuildingBlock_TypeDefinitionIndex 4386
 
 	namespace BuildingBlock {
 
@@ -1393,12 +1547,15 @@ namespace Offsets {
 	// obf name: ::%40613bd23f039af971a75acee248ce32db6c5aeb
 #define GameObjectEx_ClassName "%40613bd23f039af971a75acee248ce32db6c5aeb"
 #define GameObjectEx_ClassNameShort "%40613bd23f039af971a75acee248ce32db6c5aeb"
+#define GameObjectEx_TypeDefinitionIndex 1325
 
 	namespace GameObjectEx {
 
 		// Functions
 		constexpr const static size_t ToBaseEntity = 0x4bf4b00;
 	}
+
+#define UIDeathScreen_TypeDefinitionIndex 5081
 
 	namespace UIDeathScreen {
 
@@ -1409,12 +1566,15 @@ namespace Offsets {
 	// obf name: ::%72da7b4ddb1f9095b6a7e92c68dd7052fa946cf1
 #define BaseScreenShake_Static_ClassName "BaseScreenShake/%72da7b4ddb1f9095b6a7e92c68dd7052fa946cf1"
 #define BaseScreenShake_Static_ClassNameShort "%72da7b4ddb1f9095b6a7e92c68dd7052fa946cf1"
+#define BaseScreenShake_Static_TypeDefinitionIndex 6152
 
 	namespace BaseScreenShake_Static {
 
 		// Offsets
 		constexpr const static size_t list = 0xa8;
 	}
+
+#define FlashbangOverlay_TypeDefinitionIndex 4321
 
 	namespace FlashbangOverlay {
 
@@ -1426,6 +1586,7 @@ namespace Offsets {
 	// obf name: ::%7314a10240dd029fb00f2d6b5d5cd733c9fcd6eb
 #define StringPool_ClassName "%7314a10240dd029fb00f2d6b5d5cd733c9fcd6eb"
 #define StringPool_ClassNameShort "%7314a10240dd029fb00f2d6b5d5cd733c9fcd6eb"
+#define StringPool_TypeDefinitionIndex 1663
 
 	namespace StringPool {
 
@@ -1439,6 +1600,7 @@ namespace Offsets {
 	// obf name: ::%55aa947cd86d6caeebf5ec7746c002b7dba6db17
 #define Network_Networkable_ClassName "%55aa947cd86d6caeebf5ec7746c002b7dba6db17"
 #define Network_Networkable_ClassNameShort "%55aa947cd86d6caeebf5ec7746c002b7dba6db17"
+#define Network_Networkable_TypeDefinitionIndex 16663
 
 	namespace Network_Networkable {
 
@@ -1449,6 +1611,7 @@ namespace Offsets {
 	// obf name: ::%ad47640bab1fd928ef99a00bf22f81d21c82ebe7
 #define Network_Net_ClassName "%ad47640bab1fd928ef99a00bf22f81d21c82ebe7"
 #define Network_Net_ClassNameShort "%ad47640bab1fd928ef99a00bf22f81d21c82ebe7"
+#define Network_Net_TypeDefinitionIndex 8296
 
 	namespace Network_Net {
 
@@ -1459,6 +1622,7 @@ namespace Offsets {
 	// obf name: ::%58b82015de3f78ad69d34c0ceb67494af034ba02
 #define Network_Client_ClassName "%58b82015de3f78ad69d34c0ceb67494af034ba02"
 #define Network_Client_ClassNameShort "%58b82015de3f78ad69d34c0ceb67494af034ba02"
+#define Network_Client_TypeDefinitionIndex 16689
 
 	namespace Network_Client {
 
@@ -1472,6 +1636,7 @@ namespace Offsets {
 	// obf name: ::%7b9ecb73a23c17729b436c54575024c6fd8d9ce0
 #define Network_BaseNetwork_ClassName "%7b9ecb73a23c17729b436c54575024c6fd8d9ce0"
 #define Network_BaseNetwork_ClassNameShort "%7b9ecb73a23c17729b436c54575024c6fd8d9ce0"
+#define Network_BaseNetwork_TypeDefinitionIndex 16659
 
 	namespace Network_BaseNetwork {
 
@@ -1482,6 +1647,7 @@ namespace Offsets {
 	// obf name: ::%2ec15a50a476f761d89805cf3dd6b585d00458f7
 #define Network_SendInfo_ClassName "%2ec15a50a476f761d89805cf3dd6b585d00458f7"
 #define Network_SendInfo_ClassNameShort "%2ec15a50a476f761d89805cf3dd6b585d00458f7"
+#define Network_SendInfo_TypeDefinitionIndex 16696
 
 	namespace Network_SendInfo {
 
@@ -1496,6 +1662,7 @@ namespace Offsets {
 	// obf name: ::%7e15aa4a081a2c9f257f12f08ca032de2a6ddfbe
 #define Network_Message_ClassName "%7e15aa4a081a2c9f257f12f08ca032de2a6ddfbe"
 #define Network_Message_ClassNameShort "%7e15aa4a081a2c9f257f12f08ca032de2a6ddfbe"
+#define Network_Message_TypeDefinitionIndex 16675
 
 	namespace Network_Message {
 
@@ -1507,6 +1674,7 @@ namespace Offsets {
 	// obf name: ::%a44d4bf25dbac75679ea0e201e482698d6dae41b
 #define Network_NetRead_ClassName "%a44d4bf25dbac75679ea0e201e482698d6dae41b"
 #define Network_NetRead_ClassNameShort "%a44d4bf25dbac75679ea0e201e482698d6dae41b"
+#define Network_NetRead_TypeDefinitionIndex 16665
 
 	namespace Network_NetRead {
 
@@ -1517,6 +1685,7 @@ namespace Offsets {
 	// obf name: ::%525f85eca86bfebbeaea072968092f1eeb3d1210
 #define Network_NetWrite_ClassName "%525f85eca86bfebbeaea072968092f1eeb3d1210"
 #define Network_NetWrite_ClassNameShort "%525f85eca86bfebbeaea072968092f1eeb3d1210"
+#define Network_NetWrite_TypeDefinitionIndex 16641
 
 	namespace Network_NetWrite {
 
@@ -1524,12 +1693,11 @@ namespace Offsets {
 		constexpr const static size_t stream = 0x50;
 
 		// Functions
-		constexpr const static size_t UInt8 = 0x314680;
-		constexpr const static size_t UInt64 = 0x314820;
-		constexpr const static size_t UInt32 = 0x3148f0;
 		constexpr const static size_t String = 0x5be91c0;
 		constexpr const static size_t Send = 0x5be9700;
 	}
+
+#define LootPanel_TypeDefinitionIndex 3275
 
 	namespace LootPanel {
 
@@ -1537,11 +1705,15 @@ namespace Offsets {
 		constexpr const static size_t get_Container_00 = 0x2187df0;
 	}
 
+#define UIInventory_TypeDefinitionIndex 2854
+
 	namespace UIInventory {
 
 		// Functions
 		constexpr const static size_t Close = 0x1d6fcc0;
 	}
+
+#define GrowableEntity_TypeDefinitionIndex 4331
 
 	namespace GrowableEntity {
 
@@ -1550,11 +1722,15 @@ namespace Offsets {
 		constexpr const static size_t State = 0x2b0;
 	}
 
+#define PlantProperties_TypeDefinitionIndex 3195
+
 	namespace PlantProperties {
 
 		// Offsets
 		constexpr const static size_t stages = 0x28;
 	}
+
+#define PlantProperties_Stage_TypeDefinitionIndex 3194
 
 	namespace PlantProperties_Stage {
 
@@ -1562,11 +1738,15 @@ namespace Offsets {
 		constexpr const static size_t resources = 0xc;
 	}
 
+#define Text_TypeDefinitionIndex 18292
+
 	namespace Text {
 
 		// Offsets
 		constexpr const static size_t m_Text = 0xd8;
 	}
+
+#define TOD_Sky_TypeDefinitionIndex 8648
 
 	namespace TOD_Sky {
 
@@ -1586,15 +1766,15 @@ namespace Offsets {
 	// obf name: ::%26a1b4658693ea01bcfdb87f45c2fcaed616320a
 #define TOD_Sky_Static_ClassName "TOD_Sky/%26a1b4658693ea01bcfdb87f45c2fcaed616320a"
 #define TOD_Sky_Static_ClassNameShort "%26a1b4658693ea01bcfdb87f45c2fcaed616320a"
+#define TOD_Sky_Static_TypeDefinitionIndex 8647
 
 	namespace TOD_Sky_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x21c7;
 
 		// Offsets
 		constexpr const static size_t instances = 0xc0;
 	}
+
+#define TOD_CycleParameters_TypeDefinitionIndex 8545
 
 	namespace TOD_CycleParameters {
 
@@ -1602,17 +1782,23 @@ namespace Offsets {
 		constexpr const static size_t get_DateTime = 0xb830b0;
 	}
 
+#define TOD_AtmosphereParameters_TypeDefinitionIndex 8561
+
 	namespace TOD_AtmosphereParameters {
 
 		// Offsets
 		constexpr const static size_t RayleighMultiplier = 0x10;
 	}
 
+#define TOD_DayParameters_TypeDefinitionIndex 7822
+
 	namespace TOD_DayParameters {
 
 		// Offsets
 		constexpr const static size_t SkyColor = 0x28;
 	}
+
+#define TOD_NightParameters_TypeDefinitionIndex 7023
 
 	namespace TOD_NightParameters {
 
@@ -1622,6 +1808,8 @@ namespace Offsets {
 		constexpr const static size_t AmbientColor = 0x48;
 	}
 
+#define TOD_StarParameters_TypeDefinitionIndex 8214
+
 	namespace TOD_StarParameters {
 
 		// Offsets
@@ -1629,11 +1817,15 @@ namespace Offsets {
 		constexpr const static size_t Brightness = 0x14;
 	}
 
+#define TOD_CloudParameters_TypeDefinitionIndex 7378
+
 	namespace TOD_CloudParameters {
 
 		// Offsets
 		constexpr const static size_t Brightness = 0x30;
 	}
+
+#define TOD_AmbientParameters_TypeDefinitionIndex 8570
 
 	namespace TOD_AmbientParameters {
 
@@ -1641,11 +1833,15 @@ namespace Offsets {
 		constexpr const static size_t Saturation = 0x14;
 	}
 
+#define UIHUD_TypeDefinitionIndex 3703
+
 	namespace UIHUD {
 
 		// Offsets
 		constexpr const static size_t Hunger = 0x28;
 	}
+
+#define HudElement_TypeDefinitionIndex 3417
 
 	namespace HudElement {
 
@@ -1653,11 +1849,15 @@ namespace Offsets {
 		constexpr const static size_t lastValue = 0x30;
 	}
 
+#define UIBelt_TypeDefinitionIndex 5688
+
 	namespace UIBelt {
 
 		// Offsets
 		constexpr const static size_t ItemIcons = 0x20;
 	}
+
+#define ItemModCompostable_TypeDefinitionIndex 2331
 
 	namespace ItemModCompostable {
 
@@ -1668,12 +1868,15 @@ namespace Offsets {
 	// obf name: ::ResourceRef`1
 #define GameObjectRef_ClassName "ResourceRef<UnityEngine/GameObject>"
 #define GameObjectRef_ClassNameShort "ResourceRef`1"
+#define GameObjectRef_TypeDefinitionIndex -1
 
 	namespace GameObjectRef {
 
 		// Offsets
 		constexpr const static size_t guid = 0x10;
 	}
+
+#define EnvironmentManager_TypeDefinitionIndex 3802
 
 	namespace EnvironmentManager {
 
@@ -1684,12 +1887,15 @@ namespace Offsets {
 	// obf name: ::Phrase
 #define Translate_Phrase_ClassName "%cb46ace68cea8be8e5ac6fbc6bdd691b378adf69/Phrase"
 #define Translate_Phrase_ClassNameShort "Phrase"
+#define Translate_Phrase_TypeDefinitionIndex -1
 
 	namespace Translate_Phrase {
 
 		// Offsets
 		constexpr const static size_t english = 0x18;
 	}
+
+#define ResourceDispenser_GatherPropertyEntry_TypeDefinitionIndex 4708
 
 	namespace ResourceDispenser_GatherPropertyEntry {
 
@@ -1699,6 +1905,8 @@ namespace Offsets {
 		constexpr const static size_t conditionLost = 0x18;
 	}
 
+#define ResourceDispenser_GatherProperties_TypeDefinitionIndex 4709
+
 	namespace ResourceDispenser_GatherProperties {
 
 		// Offsets
@@ -1706,6 +1914,8 @@ namespace Offsets {
 		constexpr const static size_t Ore = 0x18;
 		constexpr const static size_t Flesh = 0x20;
 	}
+
+#define UIChat_TypeDefinitionIndex 4628
 
 	namespace UIChat {
 
@@ -1716,6 +1926,7 @@ namespace Offsets {
 	// obf name: ::ListComponent`1
 #define ListComponent_ClassName "ListComponent<UIChat>"
 #define ListComponent_ClassNameShort "ListComponent`1"
+#define ListComponent_TypeDefinitionIndex -1
 
 	namespace ListComponent {
 
@@ -1726,6 +1937,7 @@ namespace Offsets {
 	// obf name: ::%fa86da36c700d256afbc746d9af7d2c9040b6890
 #define ListHashSet_ClassName "%fa86da36c700d256afbc746d9af7d2c9040b6890<UIChat>"
 #define ListHashSet_ClassNameShort "%fa86da36c700d256afbc746d9af7d2c9040b6890"
+#define ListHashSet_TypeDefinitionIndex -1
 
 	namespace ListHashSet {
 
@@ -1733,12 +1945,16 @@ namespace Offsets {
 		constexpr const static size_t vals = 0x18;
 	}
 
+#define PatrolHelicopter_TypeDefinitionIndex 5537
+
 	namespace PatrolHelicopter {
 
 		// Offsets
 		constexpr const static size_t mainRotor = 0x258;
 		constexpr const static size_t weakspots = 0x3d8;
 	}
+
+#define Chainsaw_TypeDefinitionIndex 5760
 
 	namespace Chainsaw {
 
@@ -1749,15 +1965,15 @@ namespace Offsets {
 	// obf name: ::%f795cdba6ac744129a26780aed3379ed972fb32c
 #define CameraUpdateHook_Static_ClassName "CameraUpdateHook/%f795cdba6ac744129a26780aed3379ed972fb32c"
 #define CameraUpdateHook_Static_ClassNameShort "%f795cdba6ac744129a26780aed3379ed972fb32c"
+#define CameraUpdateHook_Static_TypeDefinitionIndex 3217
 
 	namespace CameraUpdateHook_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xc91;
 
 		// Offsets
 		constexpr const static size_t action = 0x98;
 	}
+
+#define SteamClientWrapper_TypeDefinitionIndex 2829
 
 	namespace SteamClientWrapper {
 
@@ -1768,6 +1984,7 @@ namespace Offsets {
 	// obf name: ::%c6d66e410505daab1ceea8ef7f3f26f63a377cca
 #define AimConeUtil_ClassName "%c6d66e410505daab1ceea8ef7f3f26f63a377cca"
 #define AimConeUtil_ClassNameShort "%c6d66e410505daab1ceea8ef7f3f26f63a377cca"
+#define AimConeUtil_TypeDefinitionIndex 2617
 
 	namespace AimConeUtil {
 
@@ -1778,6 +1995,7 @@ namespace Offsets {
 	// obf name: ::%152a913677da75eb892223152eccb703fc3249ff
 #define Buttons_ConButton_ClassName "%659834f619349e8650575d7bf4eaa38688094d63/%152a913677da75eb892223152eccb703fc3249ff"
 #define Buttons_ConButton_ClassNameShort "%152a913677da75eb892223152eccb703fc3249ff"
+#define Buttons_ConButton_TypeDefinitionIndex 3228
 
 	namespace Buttons_ConButton {
 
@@ -1788,6 +2006,7 @@ namespace Offsets {
 	// obf name: ::%d30a614b55e682720bb675e09357a5ac239d0221
 #define Buttons_Static_ClassName "%659834f619349e8650575d7bf4eaa38688094d63/%d30a614b55e682720bb675e09357a5ac239d0221"
 #define Buttons_Static_ClassNameShort "%d30a614b55e682720bb675e09357a5ac239d0221"
+#define Buttons_Static_TypeDefinitionIndex 3229
 
 	namespace Buttons_Static {
 
@@ -1805,6 +2024,8 @@ namespace Offsets {
 		constexpr const static size_t Pets_setter = 0x1075040;
 	}
 
+#define PlayerModel_TypeDefinitionIndex 778
+
 	namespace PlayerModel {
 
 		// Offsets
@@ -1813,11 +2034,15 @@ namespace Offsets {
 		constexpr const static size_t newVelocity = 0x1fc;
 	}
 
+#define SkinnedMultiMesh_TypeDefinitionIndex 3076
+
 	namespace SkinnedMultiMesh {
 
 		// Offsets
 		constexpr const static size_t Renderers = 0x40;
 	}
+
+#define BaseMountable_TypeDefinitionIndex 4895
 
 	namespace BaseMountable {
 
@@ -1827,6 +2052,8 @@ namespace Offsets {
 		constexpr const static size_t canWieldItems = 0x284;
 	}
 
+#define ProgressBar_TypeDefinitionIndex 1609
+
 	namespace ProgressBar {
 
 		// Offsets
@@ -1834,31 +2061,33 @@ namespace Offsets {
 		constexpr const static size_t timeCounter = 0x24;
 	}
 
-	namespace BowWeapon {
+#define BowWeapon_TypeDefinitionIndex 3266
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xcc2;
+	namespace BowWeapon {
 
 		// Offsets
 		constexpr const static size_t attackReady = 0x3f0;
 		constexpr const static size_t wasAiming = 0x400;
 	}
 
+#define CrossbowWeapon_TypeDefinitionIndex 5825
+
 	namespace CrossbowWeapon {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x16c1;
+		// Offsets
 	}
+
+#define MiniCrossbow_TypeDefinitionIndex 5634
 
 	namespace MiniCrossbow {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x1602;
+		// Offsets
 	}
 
 	// obf name: ::%68dffe831d01e82e4c0f92e5b808cc0570b5d034
 #define ConVar_Admin_Static_ClassName "%d6172fc31c1f936a27fe4be08148db49fb15ee70/%68dffe831d01e82e4c0f92e5b808cc0570b5d034"
 #define ConVar_Admin_Static_ClassNameShort "%68dffe831d01e82e4c0f92e5b808cc0570b5d034"
+#define ConVar_Admin_Static_TypeDefinitionIndex 3286
 
 	namespace ConVar_Admin_Static {
 
@@ -1873,6 +2102,7 @@ namespace Offsets {
 	// obf name: ::%b4ea6f80720ef38c0fa72dd30b21bab82b6eae4d
 #define ConVar_Player_Static_ClassName "%02be9e597bf2649c5339e453b66b6022c2d90190/%b4ea6f80720ef38c0fa72dd30b21bab82b6eae4d"
 #define ConVar_Player_Static_ClassNameShort "%b4ea6f80720ef38c0fa72dd30b21bab82b6eae4d"
+#define ConVar_Player_Static_TypeDefinitionIndex 114
 
 	namespace ConVar_Player_Static {
 
@@ -1884,11 +2114,15 @@ namespace Offsets {
 		constexpr const static size_t clientTickRate_setter = 0x1052450;
 	}
 
+#define ColliderInfo_TypeDefinitionIndex 5800
+
 	namespace ColliderInfo {
 
 		// Offsets
 		constexpr const static size_t flags = 0x20;
 	}
+
+#define CodeLock_TypeDefinitionIndex 913
 
 	namespace CodeLock {
 
@@ -1897,6 +2131,8 @@ namespace Offsets {
 		constexpr const static size_t hasAuth = 0x211;
 		constexpr const static size_t hasGuestAuth = 0x212;
 	}
+
+#define AutoTurret_TypeDefinitionIndex 6285
 
 	namespace AutoTurret {
 
@@ -1912,6 +2148,8 @@ namespace Offsets {
 		constexpr const static size_t IsAuthed = 0x4271610;
 	}
 
+#define Client_TypeDefinitionIndex 2577
+
 	namespace Client {
 
 		// Functions
@@ -1919,6 +2157,8 @@ namespace Offsets {
 		constexpr const static size_t OnNetworkMessage_vtableoff = 0x1c8;
 		constexpr const static size_t CreateOrUpdateEntity = 0x1a74b20;
 	}
+
+#define BaseNetworkable_TypeDefinitionIndex 884
 
 	namespace BaseNetworkable {
 
@@ -1930,6 +2170,7 @@ namespace Offsets {
 	// obf name: ::%9da2dd3d8097b8c0783812f3b38f2c3a56afa594
 #define ItemManager_Static_ClassName "%300a5f83dcfe04340320d9efe8aa3864c601739e/%9da2dd3d8097b8c0783812f3b38f2c3a56afa594"
 #define ItemManager_Static_ClassNameShort "%9da2dd3d8097b8c0783812f3b38f2c3a56afa594"
+#define ItemManager_Static_TypeDefinitionIndex 1875
 
 	namespace ItemManager_Static {
 
@@ -1942,12 +2183,14 @@ namespace Offsets {
 	// obf name: ::%e1b845cbf1255323db3535d4991ab742419a03e7
 #define ConVar_Server_Static_ClassName "%3c279aeb460f3f053adb30d1ab9112ea7f77bbcb/%e1b845cbf1255323db3535d4991ab742419a03e7"
 #define ConVar_Server_Static_ClassNameShort "%e1b845cbf1255323db3535d4991ab742419a03e7"
+#define ConVar_Server_Static_TypeDefinitionIndex 2942
 
 	namespace ConVar_Server_Static {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xb7e;
+		// Offsets
 	}
+
+#define ServerAdminUGCEntry_TypeDefinitionIndex 6290
 
 	namespace ServerAdminUGCEntry {
 
@@ -1955,19 +2198,17 @@ namespace Offsets {
 		constexpr const static size_t ReceivedDataFromServer = 0x428e8d0;
 	}
 
-	namespace LoadingScreen {
+#define LoadingScreen_TypeDefinitionIndex 5750
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x1676;
+	namespace LoadingScreen {
 
 		// Offsets
 		constexpr const static size_t panel = 0x20;
 	}
 
-	namespace MixerSnapshotManager {
+#define MixerSnapshotManager_TypeDefinitionIndex 5735
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0x1667;
+	namespace MixerSnapshotManager {
 
 		// Offsets
 		constexpr const static size_t defaultSnapshot = 0x20;
@@ -1976,6 +2217,7 @@ namespace Offsets {
 
 #define MapView_Static_ClassName "MapView/%93b9239b1ee51140364e9c0b943c8b1a69bec8c6"
 #define MapView_Static_ClassNameShort "%93b9239b1ee51140364e9c0b943c8b1a69bec8c6"
+#define MapView_TypeDefinitionIndex 1990
 
 	namespace MapView {
 
@@ -1986,6 +2228,7 @@ namespace Offsets {
 	// obf name: ::%6a3ae77f7d622c37784dc2349d441ae79b33417c
 #define GamePhysics_ClassName "%6a3ae77f7d622c37784dc2349d441ae79b33417c"
 #define GamePhysics_ClassNameShort "%6a3ae77f7d622c37784dc2349d441ae79b33417c"
+#define GamePhysics_TypeDefinitionIndex 1334
 
 	namespace GamePhysics {
 
@@ -1994,6 +2237,8 @@ namespace Offsets {
 		constexpr const static size_t LineOfSightInternal = 0x4bd9500;
 		constexpr const static size_t Verify = 0x4bd9ee0;
 	}
+
+#define DDraw_TypeDefinitionIndex 3836
 
 	namespace DDraw {
 
@@ -2005,6 +2250,7 @@ namespace Offsets {
 	// obf name: ::%b51e71b9c94845fa456d96692110baa3530f5e46
 #define RaycastHitEx_ClassName "%b51e71b9c94845fa456d96692110baa3530f5e46"
 #define RaycastHitEx_ClassNameShort "%b51e71b9c94845fa456d96692110baa3530f5e46"
+#define RaycastHitEx_TypeDefinitionIndex 4441
 
 	namespace RaycastHitEx {
 
@@ -2015,6 +2261,7 @@ namespace Offsets {
 	// obf name: ::%767b45037109bb3b957b32bdd5982ae148f2710f
 #define OnParentDestroyingEx_ClassName "%767b45037109bb3b957b32bdd5982ae148f2710f"
 #define OnParentDestroyingEx_ClassNameShort "%767b45037109bb3b957b32bdd5982ae148f2710f"
+#define OnParentDestroyingEx_TypeDefinitionIndex 2212
 
 	namespace OnParentDestroyingEx {
 
@@ -2025,6 +2272,7 @@ namespace Offsets {
 	// obf name: ::%82aa5f592ff5d692247e5f6ee373c7d24a99931e
 #define ConsoleNetwork_ClassName "%82aa5f592ff5d692247e5f6ee373c7d24a99931e"
 #define ConsoleNetwork_ClassNameShort "%82aa5f592ff5d692247e5f6ee373c7d24a99931e"
+#define ConsoleNetwork_TypeDefinitionIndex 4736
 
 	namespace ConsoleNetwork {
 
@@ -2032,11 +2280,15 @@ namespace Offsets {
 		constexpr const static size_t ClientRunOnServer = 0x32cfcf0;
 	}
 
+#define ThrownWeapon_TypeDefinitionIndex 5497
+
 	namespace ThrownWeapon {
 
 		// Offsets
 		constexpr const static size_t maxThrowVelocity = 0x2d0;
 	}
+
+#define MapInterface_TypeDefinitionIndex 3805
 
 	namespace MapInterface {
 
@@ -2044,11 +2296,15 @@ namespace Offsets {
 		constexpr const static size_t scrollRectZoom = 0x30;
 	}
 
+#define ScrollRectZoom_TypeDefinitionIndex 2516
+
 	namespace ScrollRectZoom {
 
 		// Offsets
 		constexpr const static size_t zoom = 0x28;
 	}
+
+#define MapView_TypeDefinitionIndex 1990
 
 	namespace MapView {
 
@@ -2056,17 +2312,23 @@ namespace Offsets {
 		constexpr const static size_t scrollRect = 0x30;
 	}
 
+#define StorageContainer_TypeDefinitionIndex 4597
+
 	namespace StorageContainer {
 
 		// Offsets
 		constexpr const static size_t inventorySlots = 0x298;
 	}
 
+#define PlayerCorpse_TypeDefinitionIndex 2328
+
 	namespace PlayerCorpse {
 
 		// Offsets
 		constexpr const static size_t clientClothing = 0x2d0;
 	}
+
+#define TimedExplosive_TypeDefinitionIndex 4513
 
 	namespace TimedExplosive {
 
@@ -2077,12 +2339,15 @@ namespace Offsets {
 	// obf name: ::%d22f1d5f9ac95d1e99093db565d3ac7ae19d3f30
 #define SmokeGrenade_Static_ClassName "SmokeGrenade/%d22f1d5f9ac95d1e99093db565d3ac7ae19d3f30"
 #define SmokeGrenade_Static_ClassNameShort "%d22f1d5f9ac95d1e99093db565d3ac7ae19d3f30"
+#define SmokeGrenade_Static_TypeDefinitionIndex 4780
 
 	namespace SmokeGrenade_Static {
 
 		// Offsets
-		constexpr const static size_t activeGrenades = 0x10;
+		constexpr const static size_t activeGrenades = 0x0;
 	}
+
+#define SmokeGrenade_TypeDefinitionIndex 4781
 
 	namespace SmokeGrenade {
 
@@ -2090,11 +2355,15 @@ namespace Offsets {
 		constexpr const static size_t smokeEffectInstance = 0x250;
 	}
 
+#define GrenadeWeapon_TypeDefinitionIndex 680
+
 	namespace GrenadeWeapon {
 
 		// Offsets
 		constexpr const static size_t drop = 0x2e8;
 	}
+
+#define ViewmodelLower_TypeDefinitionIndex 2568
 
 	namespace ViewmodelLower {
 
@@ -2108,16 +2377,16 @@ namespace Offsets {
 	// obf name: ::%9942eaf23a2e1c32437b568cda806895d19169d2
 #define ConVar_Client_Static_ClassName "%c08d546c97244cf5b6e13e49a96cc3a6ce1c41ac/%9942eaf23a2e1c32437b568cda806895d19169d2"
 #define ConVar_Client_Static_ClassNameShort "%9942eaf23a2e1c32437b568cda806895d19169d2"
+#define ConVar_Client_Static_TypeDefinitionIndex 2793
 
 	namespace ConVar_Client_Static {
-
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xae9;
 
 		// Offsets
 		constexpr const static size_t camlerp = 0x6f4;
 		constexpr const static size_t camspeed = 0x494;
 	}
+
+#define SamSite_TypeDefinitionIndex 3910
 
 	namespace SamSite {
 
@@ -2125,6 +2394,8 @@ namespace Offsets {
 		constexpr const static size_t staticRespawn = 0x388;
 		constexpr const static size_t Flag_TargetMode = 0x3c4;
 	}
+
+#define ServerProjectile_TypeDefinitionIndex 2018
 
 	namespace ServerProjectile {
 
@@ -2135,11 +2406,15 @@ namespace Offsets {
 		constexpr const static size_t radius = 0x5c;
 	}
 
+#define UIFogOverlay_TypeDefinitionIndex 110
+
 	namespace UIFogOverlay {
 
 		// Offsets
 		constexpr const static size_t group = 0x20;
 	}
+
+#define FoliageGrid_TypeDefinitionIndex 5716
 
 	namespace FoliageGrid {
 
@@ -2147,11 +2422,15 @@ namespace Offsets {
 		constexpr const static size_t CellSize = 0x28;
 	}
 
+#define ItemModWearable_TypeDefinitionIndex 798
+
 	namespace ItemModWearable {
 
 		// Offsets
 		constexpr const static size_t movementProperties = 0x48;
 	}
+
+#define ClothingMovementProperties_TypeDefinitionIndex 4782
 
 	namespace ClothingMovementProperties {
 
@@ -2160,11 +2439,15 @@ namespace Offsets {
 		constexpr const static size_t minSpeedReduction = 0x1c;
 	}
 
+#define GestureConfig_TypeDefinitionIndex 1274
+
 	namespace GestureConfig {
 
 		// Offsets
 		constexpr const static size_t actionType = 0x90;
 	}
+
+#define RCMenu_TypeDefinitionIndex 2116
 
 	namespace RCMenu {
 
@@ -2175,6 +2458,7 @@ namespace Offsets {
 	// obf name: ::%99c8d1cf8adc0a6d06323933120db0780702dc9e
 #define Facepunch_Network_Raknet_Client_ClassName "%99c8d1cf8adc0a6d06323933120db0780702dc9e"
 #define Facepunch_Network_Raknet_Client_ClassNameShort "%99c8d1cf8adc0a6d06323933120db0780702dc9e"
+#define Facepunch_Network_Raknet_Client_TypeDefinitionIndex 19999
 
 	namespace Facepunch_Network_Raknet_Client {
 
@@ -2186,6 +2470,7 @@ namespace Offsets {
 	// obf name: ::%53b09f28143f12ce17a63f1b87d2b2b5a4e3009a
 #define EncryptedValue_ClassName "%53b09f28143f12ce17a63f1b87d2b2b5a4e3009a<System/Int32>"
 #define EncryptedValue_ClassNameShort "%53b09f28143f12ce17a63f1b87d2b2b5a4e3009a"
+#define EncryptedValue_TypeDefinitionIndex -1
 
 	namespace EncryptedValue {
 
@@ -2197,6 +2482,7 @@ namespace Offsets {
 	// obf name: ::%1e606f37c27a8f05005fbdbd1b2a64bebdfcaf17
 #define HiddenValue_ClassName "%1e606f37c27a8f05005fbdbd1b2a64bebdfcaf17<BaseNetworkable/%9cfb397778969cd38e5211b0b429ba16ff1cedf4>"
 #define HiddenValue_ClassNameShort "%1e606f37c27a8f05005fbdbd1b2a64bebdfcaf17"
+#define HiddenValue_TypeDefinitionIndex -1
 
 	namespace HiddenValue {
 
@@ -2206,17 +2492,23 @@ namespace Offsets {
 		constexpr const static size_t _hasValue = 0x14;
 	}
 
+#define SimplePrivilege___c__DisplayClass3_0_TypeDefinitionIndex 2085
+
 	namespace SimplePrivilege___c__DisplayClass3_0 {
 
 		// Functions
 		constexpr const static size_t IsAuthed = 0x155fe30;
 	}
 
+#define ItemModRFListener_TypeDefinitionIndex 1835
+
 	namespace ItemModRFListener {
 
 		// Functions
 		constexpr const static size_t ConfigureClicked = 0x12bec10;
 	}
+
+#define UIFogOverlay_TypeDefinitionIndex 110
 
 	namespace UIFogOverlay {
 
@@ -2227,99 +2519,16 @@ namespace Offsets {
 	// obf name: ::%99028e74c6036700d2c77f9fe0e3fdd38ed0c78f
 #define BufferStream_ClassName "%99028e74c6036700d2c77f9fe0e3fdd38ed0c78f"
 #define BufferStream_ClassNameShort "%99028e74c6036700d2c77f9fe0e3fdd38ed0c78f"
+#define BufferStream_TypeDefinitionIndex 6740
 
 	namespace BufferStream {
 		constexpr const static size_t EnsureCapacity = 0x8b29630;
 	}
 
+#define FreeableLootContainer_TypeDefinitionIndex 3818
+
 	namespace FreeableLootContainer {
 
-		// Il2Cpp
-		constexpr const static size_t TypeDefinitionIndex = 0xeea;
-	}
-
-	// obf name: ::%fb4458829306c222d350b06195daec4033d37655
-#define ProtoBuf_ProjectileShoot_ClassName "%fb4458829306c222d350b06195daec4033d37655"
-#define ProtoBuf_ProjectileShoot_ClassNameShort "%fb4458829306c222d350b06195daec4033d37655"
-
-	namespace ProtoBuf_ProjectileShoot {
-
 		// Offsets
-		constexpr const static size_t projectiles = 0x10;
-	}
-
-	// obf name: ::%81e428c978eb421a87b9cb8b14ac8afbe74f13ac
-#define ProtoBuf_ProjectileShoot_Projectile_ClassName "%fb4458829306c222d350b06195daec4033d37655/%81e428c978eb421a87b9cb8b14ac8afbe74f13ac"
-#define ProtoBuf_ProjectileShoot_Projectile_ClassNameShort "%81e428c978eb421a87b9cb8b14ac8afbe74f13ac"
-
-	namespace ProtoBuf_ProjectileShoot_Projectile {
-
-		// Offsets
-		constexpr const static size_t projectileID = 0x20;
-		constexpr const static size_t startPos = 0x28;
-		constexpr const static size_t startVel = 0x14;
-		constexpr const static size_t seed = 0x10;
-	}
-
-	// obf name: ::%2924e694f7cb96d264c7225403459825d73f2051
-#define ProtoBuf_PlayerProjectileUpdate_ClassName "%2924e694f7cb96d264c7225403459825d73f2051"
-#define ProtoBuf_PlayerProjectileUpdate_ClassNameShort "%2924e694f7cb96d264c7225403459825d73f2051"
-
-	namespace ProtoBuf_PlayerProjectileUpdate {
-
-		// Offsets
-		constexpr const static size_t projectileID = 0x34;
-		constexpr const static size_t curPosition = 0x24;
-		constexpr const static size_t curVelocity = 0x10;
-		constexpr const static size_t travelTime = 0x20;
-		constexpr const static size_t ShouldPool = 0x1c;
-
-		// Functions
-		constexpr const static size_t Dispose = 0x823de90;
-	}
-
-	// obf name: ::%72eb3b0246f762e6efa2cd7bf79393b2e54c0b9a
-#define ProtoBuf_PlayerProjectileAttack_ClassName "%72eb3b0246f762e6efa2cd7bf79393b2e54c0b9a"
-#define ProtoBuf_PlayerProjectileAttack_ClassNameShort "%72eb3b0246f762e6efa2cd7bf79393b2e54c0b9a"
-
-	namespace ProtoBuf_PlayerProjectileAttack {
-
-		// Offsets
-		constexpr const static size_t hitVelocity = 0x10;
-		constexpr const static size_t hitDistance = 0x28;
-		constexpr const static size_t travelTime = 0x2c;
-		constexpr const static size_t playerAttack = 0x20;
-	}
-
-	// obf name: ::%fc2560d9314d48e1af553afcddd7664b422775f8
-#define ProtoBuf_PlayerAttack_ClassName "%fc2560d9314d48e1af553afcddd7664b422775f8"
-#define ProtoBuf_PlayerAttack_ClassNameShort "%fc2560d9314d48e1af553afcddd7664b422775f8"
-
-	namespace ProtoBuf_PlayerAttack {
-
-		// Offsets
-		constexpr const static size_t projectileID = 0x10;
-		constexpr const static size_t attack = 0x18;
-	}
-
-	// obf name: ::%8a602c9c75dee8cdd0c98f3a48b3e2e698d635c7
-#define ProtoBuf_Attack_ClassName "%8a602c9c75dee8cdd0c98f3a48b3e2e698d635c7"
-#define ProtoBuf_Attack_ClassNameShort "%8a602c9c75dee8cdd0c98f3a48b3e2e698d635c7"
-
-	namespace ProtoBuf_Attack {
-
-		// Offsets
-		constexpr const static size_t pointStart = 0x58;
-		constexpr const static size_t pointEnd = 0x30;
-		constexpr const static size_t hitID = 0x10;
-		constexpr const static size_t hitBone = 0x54;
-		constexpr const static size_t hitNormalLocal = 0x18;
-		constexpr const static size_t hitPositionLocal = 0x3c;
-		constexpr const static size_t hitNormalWorld = 0x78;
-		constexpr const static size_t hitPositionWorld = 0x64;
-		constexpr const static size_t hitPartID = 0x28;
-		constexpr const static size_t hitMaterialID = 0x2c;
-		constexpr const static size_t srcParentID = 0x48;
-		constexpr const static size_t dstParentID = 0x70;
 	}
 }
