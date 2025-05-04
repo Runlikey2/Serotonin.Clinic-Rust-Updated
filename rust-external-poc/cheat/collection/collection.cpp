@@ -9,6 +9,8 @@ struct CollectionContext {
     uint8_t mCacheBuffer[ 0x1000 ];
     Entities* mSentEntities;
     Players* mSentPlayers;
+    BufferList<BaseNetworkable*>* mEntityList;
+    BufferList<BasePlayer*>* mPlayerList;
 };
 
 static CollectionContext lContext;
@@ -670,6 +672,31 @@ void UpdateGlobals() {
     uWindowFocused = ReadMemory<bool>( hUnityPlayer + Unity::Offsets::g_PlayerIsFocused );
 }
 
+void PopulateEntityLists() {
+    if ( !lContext.mEntityList ) {
+        BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
+        if ( clientEntities ) {
+            ListDictionary<uint64_t, BaseNetworkable*>* entityList = clientEntities->entityList;
+            if ( entityList ) {
+                BufferList<BaseNetworkable*>* vals = entityList->vals;
+                if ( vals && vals->buffer && ( vals->count > 0 && vals->count < 65536 ) ) {
+                    lContext.mEntityList = vals;
+                }
+            }
+        }
+    }
+
+    if ( !lContext.mPlayerList ) {
+        ListDictionary<uint64_t, BasePlayer*>* visiblePlayerList = BasePlayer::static_fields->visiblePlayerList;
+        if ( visiblePlayerList ) {
+            BufferList<BasePlayer*>* vals = visiblePlayerList->vals;
+            if ( vals && vals->buffer && ( vals->count > 0 && vals->count < 65536 ) ) {
+                lContext.mPlayerList = vals;
+            }
+        }
+    }
+}
+
 void tCollect() {
     uRunning[ 1 ] = true;
     utility::Timer<TimeUnit::milliseconds> tEntities, tPlayers, tRaids;
@@ -677,21 +704,13 @@ void tCollect() {
     while ( uRunning[ 0 ] ) {
         Sleep( 1 );
         UpdateGlobals();
+        PopulateEntityLists();
 
         if ( tEntities.HasElapsed( 150 ) ) {
-            BaseNetworkable::EntityRealm* clientEntities = BaseNetworkable::static_fields->clientEntities;
-            if ( !clientEntities )
+            if ( !lContext.mEntityList )
                 continue;
 
-            ListDictionary<uint64_t, BaseNetworkable*>* entityList = clientEntities->entityList;
-            if ( !entityList )
-                continue;
-
-            BufferList<BaseNetworkable*>* vals = entityList->vals;
-            if ( !vals )
-                continue;
-
-            auto [ count, buffer ] = vals->Get();
+            auto [ count, buffer ] = lContext.mEntityList->Get();
             if ( !buffer || ( count < 0 || count > 65536 ) )
                 continue;
 
@@ -1167,15 +1186,10 @@ void tCollect() {
         }
 
         if ( tPlayers.HasElapsed( 250 ) ) {
-            ListDictionary<uint64_t, BasePlayer*>* visiblePlayerList = BasePlayer::static_fields->visiblePlayerList;
-            if ( !visiblePlayerList )
+            if ( !lContext.mPlayerList )
                 continue;
 
-            BufferList<BasePlayer*>* vals = visiblePlayerList->vals;
-            if ( !vals )
-                continue;
-
-            auto [ count, buffer ] = vals->Get();
+            auto [ count, buffer ] = lContext.mPlayerList->Get();
             if ( !buffer || ( count < 0 || count > 65536 ) )
                 continue;
 
