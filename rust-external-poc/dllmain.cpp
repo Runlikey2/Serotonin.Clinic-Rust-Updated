@@ -13,8 +13,7 @@ int lPopulateClassesTries;
 struct ClassLookup {
     Il2CppClass** mValue;
     void* mStaticFields;
-    uint64_t mNameHash;
-    uint64_t mNamespaceHash = H( "" );
+    uint64_t mIndex;
 };
 
 struct ParentLookup {
@@ -25,37 +24,37 @@ struct ParentLookup {
 };
 
 ClassLookup lClasses[] = {
-    { nullptr, &BaseNetworkable::static_fields, H( BaseNetworkable_Static_ClassNameShort ) },
-    { nullptr, &BasePlayer::static_fields, H( BasePlayer_Static_ClassNameShort ) },
-    { nullptr, &Graphics::static_fields, H( ConVar_Graphics_Static_ClassNameShort ) },
-    { nullptr, &TOD_Sky::static_fields, H( TOD_Sky_Static_ClassNameShort ) },
-    { nullptr, &ItemIcon::static_fields, H( ItemIcon_Static_ClassNameShort ) },
-    { nullptr, &CameraUpdateHook::static_fields, H( CameraUpdateHook_Static_ClassNameShort ) },
-    { nullptr, &Server::static_fields, H( ConVar_Server_Static_ClassNameShort ) },
-    { nullptr, &Client::static_fields, H( ConVar_Client_Static_ClassNameShort ) },
-    { nullptr, &GameManager::static_fields, H( GameManager_Static_ClassNameShort ) },
-    { nullptr, &CraftingQueue::static_fields, H( CraftingQueue_Static_ClassNameShort ) },
-    { nullptr, &World::static_fields, H( World_Static_ClassNameShort ) },
-    { &MainCamera::klass, &MainCamera::static_fields, H( "MainCamera" ) },
-    { &BasePlayer::klass, nullptr, H( "BasePlayer" ) },
-    { &ScientistNPC::klass, nullptr, H( "ScientistNPC" ) },
-    { &TunnelDweller::klass, nullptr, H( "TunnelDweller" ) },
-    { &UnderwaterDweller::klass, nullptr, H( "UnderwaterDweller" ) },
-    { &ScarecrowNPC::klass, nullptr, H( "ScarecrowNPC" ) },
-    { &GingerbreadNPC::klass, nullptr, H( "GingerbreadNPC" ) },
-    { &BaseProjectile::klass, nullptr, H( "BaseProjectile" ) },
-    { &BowWeapon::klass, nullptr, H( "BowWeapon" ) },
-    { &CrossbowWeapon::klass, nullptr, H( "CrossbowWeapon" ) },
-    { &FlintStrikeWeapon::klass, nullptr, H( "FlintStrikeWeapon" ) },
-    { &MiniCrossbow::klass, nullptr, H( "MiniCrossbow" ) },
-    { &SpinUpWeapon::klass, nullptr, H( "SpinUpWeapon" ) },
-    { &ProjectileWeaponMod::klass, nullptr, H( "ProjectileWeaponMod" ) },
-    { &CameraMan::klass, nullptr, H( "CameraMan" ) },
-    { &LoadingScreen::klass, nullptr, H( "LoadingScreen" ) },
-    { &MixerSnapshotManager::klass, nullptr, H( "MixerSnapshotManager" ) },
-    { &CraftingQueue::klass, nullptr, H( "CraftingQueue" ) },
-    { &FreeableLootContainer::klass, nullptr, H( "FreeableLootContainer" ) },
-    { &BaseLauncher::klass, nullptr, H( "BaseLauncher" ) }
+    { nullptr, &BaseNetworkable::static_fields, Offsets::BaseNetworkable_Static::TypeDefinitionIndex },
+    { nullptr, &BasePlayer::static_fields, Offsets::BasePlayer_Static::TypeDefinitionIndex },
+    { nullptr, &Graphics::static_fields, Offsets::ConVar_Graphics_Static::TypeDefinitionIndex },
+    { nullptr, &TOD_Sky::static_fields, Offsets::TOD_Sky_Static::TypeDefinitionIndex },
+    { nullptr, &ItemIcon::static_fields, Offsets::ItemIcon_Static::TypeDefinitionIndex },
+    { nullptr, &CameraUpdateHook::static_fields, Offsets::CameraUpdateHook_Static::TypeDefinitionIndex },
+    { nullptr, &Server::static_fields, Offsets::ConVar_Server_Static::TypeDefinitionIndex },
+    { nullptr, &Client::static_fields, Offsets::ConVar_Client_Static::TypeDefinitionIndex },
+    { nullptr, &GameManager::static_fields, Offsets::GameManager_Static::TypeDefinitionIndex },
+    { nullptr, &CraftingQueue::static_fields, Offsets::CraftingQueue_Static::TypeDefinitionIndex },
+    { nullptr, &World::static_fields, Offsets::World_Static::TypeDefinitionIndex },
+    { &MainCamera::klass, &MainCamera::static_fields, Offsets::MainCamera::TypeDefinitionIndex },
+    { &BasePlayer::klass, nullptr, Offsets::BasePlayer::TypeDefinitionIndex },
+    { &ScientistNPC::klass, nullptr, Offsets::ScientistNPC::TypeDefinitionIndex  },
+    { &TunnelDweller::klass, nullptr, Offsets::TunnelDweller::TypeDefinitionIndex  },
+    { &UnderwaterDweller::klass, nullptr,Offsets::UnderwaterDweller::TypeDefinitionIndex  },
+    { &ScarecrowNPC::klass, nullptr, Offsets::ScarecrowNPC::TypeDefinitionIndex },
+    { &GingerbreadNPC::klass, nullptr, Offsets::GingerbreadNPC::TypeDefinitionIndex  },
+    { &BaseProjectile::klass, nullptr, Offsets::BaseProjectile::TypeDefinitionIndex  },
+    { &BowWeapon::klass, nullptr, Offsets::BowWeapon::TypeDefinitionIndex  },
+    { &CrossbowWeapon::klass, nullptr, Offsets::CrossbowWeapon::TypeDefinitionIndex  },
+    { &FlintStrikeWeapon::klass, nullptr, Offsets::FlintStrikeWeapon::TypeDefinitionIndex  },
+    { &MiniCrossbow::klass, nullptr, Offsets::MiniCrossbow::TypeDefinitionIndex  },
+    { &SpinUpWeapon::klass, nullptr, Offsets::SpinUpWeapon::TypeDefinitionIndex  },
+    { &ProjectileWeaponMod::klass, nullptr, Offsets::ProjectileWeaponMod::TypeDefinitionIndex  },
+    { &CameraMan::klass, nullptr, Offsets::CameraMan::TypeDefinitionIndex  },
+    { &LoadingScreen::klass, nullptr, Offsets::LoadingScreen::TypeDefinitionIndex  },
+    { &MixerSnapshotManager::klass, nullptr, Offsets::MixerSnapshotManager::TypeDefinitionIndex  },
+    { &CraftingQueue::klass, nullptr, Offsets::CraftingQueue::TypeDefinitionIndex  },
+    { &FreeableLootContainer::klass, nullptr, Offsets::FreeableLootContainer::TypeDefinitionIndex  },
+    { &BaseLauncher::klass, nullptr, Offsets::BaseLauncher::TypeDefinitionIndex  }
 };
 
 ParentLookup lParentedClasses[] = {
@@ -77,40 +76,15 @@ bool PopulateClasses() {
     if ( !sTypeInfoDefinitionTable ) 
         return false;
 
-    for ( int i = 0; i < 21070; i++ ) {
-        Il2CppClass* klass = ReadMemory<Il2CppClass*>( sTypeInfoDefinitionTable + ( i * 0x8llu ) );
-        if ( !klass ) 
-            continue;
+    for ( ClassLookup& lookup : lClasses ) {
+        Il2CppClass* klass = ReadMemory<Il2CppClass*>( sTypeInfoDefinitionTable + ( lookup.mIndex * 0x8llu ) );
 
-        uintptr_t name = klass->name;
-        if ( !name )
-            continue;
+        if ( lookup.mValue ) {
+            *lookup.mValue = klass;
+        }
 
-        uintptr_t namespaze = klass->namespaze;
-        if ( !namespaze )
-            continue;
-
-        char buffer[ 2 ][ 256 ] {};
-        ReadMemory( name, buffer[ 0 ], sizeof( buffer[ 0 ] ) - 1 );
-        ReadMemory( namespaze, buffer[ 1 ], sizeof( buffer[ 1 ] ) - 1 );
-
-        uint64_t nameHash = utility::Hash( buffer[ 0 ] );
-        uint64_t namespaceHash = utility::Hash( buffer[ 1 ] );
-
-        for ( int j = 0; j < _countof( lClasses ); j++ ) {
-            ClassLookup* lookup = &lClasses[ j ];
- 
-            if ( nameHash == lookup->mNameHash && namespaceHash == lookup->mNamespaceHash ) {
-                if ( lookup->mValue ) {
-                    *lookup->mValue = klass;
-                }
-
-                if ( lookup->mStaticFields ) {
-                    *( ( uintptr_t* )lookup->mStaticFields ) = klass->static_fields;
-                }
-
-                continue;
-            }
+        if ( lookup.mStaticFields ) {
+            *( ( uintptr_t* )lookup.mStaticFields ) = klass->static_fields;
         }
     }
 

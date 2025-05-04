@@ -267,6 +267,9 @@ namespace Offsets {
 
 	namespace BaseNetworkable_Static {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x1356;
+
 		// Offsets
 		constexpr const static size_t clientEntities = 0x30;
 	}
@@ -437,6 +440,9 @@ namespace Offsets {
 
 	namespace BaseProjectile {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x9ce;
+
 		// Offsets
 		constexpr const static size_t projectileVelocityScale = 0x2d4;
 		constexpr const static size_t automatic = 0x2d8;
@@ -465,6 +471,18 @@ namespace Offsets {
 		constexpr const static size_t GetAimCone_vtableoff = 0x3948;
 		constexpr const static size_t UpdateAmmoDisplay = 0x19245f0;
 		constexpr const static size_t UpdateAmmoDisplay_vtableoff = 0x3b78;
+	}
+
+	namespace BaseLauncher {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x1af;
+	}
+
+	namespace SpinUpWeapon {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0xd0d;
 	}
 
 	// obf name: ::%3ab656f2c25a623976fc9443dc8260b7703ec99e
@@ -518,6 +536,9 @@ namespace Offsets {
 	}
 
 	namespace FlintStrikeWeapon {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x1185;
 
 		// Offsets
 		constexpr const static size_t successFraction = 0x3f0;
@@ -631,11 +652,17 @@ namespace Offsets {
 
 	namespace BasePlayer_Static {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x4bf;
+
 		// Offsets
 		constexpr const static size_t visiblePlayerList = 0x8d0;
 	}
 
 	namespace BasePlayer {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x4c0;
 
 		// Offsets
 		constexpr const static size_t playerModel = 0x2a0;
@@ -671,7 +698,6 @@ namespace Offsets {
 		constexpr const static size_t ChatMessage = 0x49afb10;
 		constexpr const static size_t IsOnGround = 0x48f0060;
 		constexpr const static size_t GetSpeed = 0x4a2b500;
-		constexpr const static size_t SendProjectileUpdate = 0x48fde80;
 		constexpr const static size_t CanBuild = 0x49cb8e0;
 		constexpr const static size_t GetMounted = 0x4a47f10;
 		constexpr const static size_t GetHeldEntity = 0x49f0930;
@@ -682,6 +708,36 @@ namespace Offsets {
 		constexpr const static size_t ClientInput_vtableoff = 0x39d8;
 		constexpr const static size_t MaxHealth = 0x4a07ae0;
 		constexpr const static size_t MaxHealth_vtableoff = 0x28e8;
+	}
+
+	namespace ScientistNPC {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x410;
+	}
+
+	namespace TunnelDweller {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x7d5;
+	}
+
+	namespace UnderwaterDweller {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x857;
+	}
+
+	namespace ScarecrowNPC {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x8aa;
+	}
+
+	namespace GingerbreadNPC {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x277;
 	}
 
 	namespace BaseMovement {
@@ -732,6 +788,9 @@ namespace Offsets {
 	}
 
 	namespace ProjectileWeaponMod {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x18dc;
 
 		// Offsets
 		constexpr const static size_t repeatDelay = 0x1b4;
@@ -801,6 +860,9 @@ namespace Offsets {
 
 	namespace MainCamera {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x45c;
+
 		// Offsets 
 		constexpr const static size_t mainCamera = 0x48;
 		constexpr const static size_t mainCameraTransform = 0x60;
@@ -808,6 +870,12 @@ namespace Offsets {
 		// Functions
 		constexpr const static size_t Update = 0x4849d40;
 		constexpr const static size_t Trace = 0x4846850;
+	}
+
+	namespace CameraMan {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x1407;
 	}
 
 	// obf name: ::%5db156aafdbc4e7d388f8a81f6ded608b71df70e
@@ -910,6 +978,9 @@ namespace Offsets {
 
 	namespace ConVar_Graphics_Static {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x202;
+
 		// Offsets
 		constexpr const static size_t _fov = 0x4e8;
 
@@ -967,6 +1038,9 @@ namespace Offsets {
 
 	namespace GameManager_Static {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0xff8;
+
 		// Offsets
 		constexpr const static size_t client = 0x8;
 	}
@@ -1018,17 +1092,6 @@ namespace Offsets {
 		constexpr const static size_t sourceProjectilePrefab = 0x1c8;
 		constexpr const static size_t mod = 0x110;
 		constexpr const static size_t hitTest = 0x100;
-		constexpr const static size_t launchTime = 0x16c;
-		constexpr const static size_t currentVelocity = 0x14c;
-		constexpr const static size_t currentPosition = 0x158;
-		constexpr const static size_t maxDistance = 0x130;
-		constexpr const static size_t traveledDistance = 0x164;
-		constexpr const static size_t traveledTime = 0x168;
-		constexpr const static size_t previousTraveledTime = 0x194;
-		constexpr const static size_t sentPosition = 0x170;
-		constexpr const static size_t previousPosition = 0x17c;
-		constexpr const static size_t previousVelocity = 0x188;
-		constexpr const static size_t integrity = 0x12c;
 
 		// Functions
 		constexpr const static size_t CalculateEffectScale = 0x4634e50;
@@ -1041,6 +1104,9 @@ namespace Offsets {
 
 	namespace CraftingQueue {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x1291;
+
 		// Offsets
 		constexpr const static size_t icons = 0x30;
 	}
@@ -1050,6 +1116,9 @@ namespace Offsets {
 #define CraftingQueue_Static_ClassNameShort "%07ff42cc58486c67b2ee0786f1274209d6d69c3e"
 
 	namespace CraftingQueue_Static {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x1290;
 
 		// Offsets
 		constexpr const static size_t isCrafting = 0x30;
@@ -1161,7 +1230,7 @@ namespace Offsets {
 		constexpr const static size_t instance = 0x28;
 
 		// Functions
-		constexpr const static size_t Play = 0x3aaaa20;
+		constexpr const static size_t Play = 0x3aa93b0;
 	}
 
 	namespace MedicalTool {
@@ -1208,7 +1277,7 @@ namespace Offsets {
 	namespace TerrainCollision {
 
 		// Functions
-		constexpr const static size_t GetIgnore = 0x3BDEAE0;
+		constexpr const static size_t GetIgnore = 0x0;
 	}
 
 	namespace TerrainHeightMap {
@@ -1238,6 +1307,9 @@ namespace Offsets {
 
 	namespace World_Static {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x11de;
+
 		// Offsets
 		constexpr const static size_t _size = 0x94;
 	}
@@ -1253,6 +1325,9 @@ namespace Offsets {
 #define ItemIcon_Static_ClassNameShort "%cb2c16f742ca46ad2043e99708f98b7eb9f12188"
 
 	namespace ItemIcon_Static {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x10bf;
 
 		// Offsets
 		constexpr const static size_t containerLootStartTimes = 0x18;
@@ -1436,9 +1511,6 @@ namespace Offsets {
 		constexpr const static size_t stream = 0x28;
 
 		// Functions
-		constexpr const static size_t UInt8 = 0x315420;
-		constexpr const static size_t UInt64 = 0x315350;
-		constexpr const static size_t UInt32 = 0x315690;
 		constexpr const static size_t String = 0x5cd08a0;
 		constexpr const static size_t Send = 0x5cd0e30;
 	}
@@ -1500,6 +1572,9 @@ namespace Offsets {
 #define TOD_Sky_Static_ClassNameShort "%246920fc4ef4fcc2e33e65c05db78efe6f43a4f0"
 
 	namespace TOD_Sky_Static {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x208d;
 
 		// Offsets
 		constexpr const static size_t instances = 0x28;
@@ -1661,6 +1736,9 @@ namespace Offsets {
 
 	namespace CameraUpdateHook_Static {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x6aa;
+
 		// Offsets
 		constexpr const static size_t action = 0xe0;
 	}
@@ -1742,9 +1820,24 @@ namespace Offsets {
 
 	namespace BowWeapon {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0xa91;
+
 		// Offsets
 		constexpr const static size_t attackReady = 0x3f0;
 		constexpr const static size_t wasAiming = 0x400;
+	}
+
+	namespace CrossbowWeapon {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0xcd;
+	}
+
+	namespace MiniCrossbow {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x16a4;
 	}
 
 	// obf name: ::%15e63f266eb7673105419c3b11e1d8c4e72b168f
@@ -1834,6 +1927,12 @@ namespace Offsets {
 #define ConVar_Server_Static_ClassName "%6df7305651fa8866e05e57491ec3f60ed2f5933c/%d0136154b861cc395773fd9b44b0e1e61f01a830"
 #define ConVar_Server_Static_ClassNameShort "%d0136154b861cc395773fd9b44b0e1e61f01a830"
 
+	namespace ConVar_Server_Static {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x17ff;
+	}
+
 	namespace ServerAdminUGCEntry {
 
 		// Functions
@@ -1842,11 +1941,17 @@ namespace Offsets {
 
 	namespace LoadingScreen {
 
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x17ef;
+
 		// Offsets
 		constexpr const static size_t panel = 0x20;
 	}
 
 	namespace MixerSnapshotManager {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0x989;
 
 		// Offsets
 		constexpr const static size_t defaultSnapshot = 0x20;
@@ -1989,6 +2094,11 @@ namespace Offsets {
 #define ConVar_Client_Static_ClassNameShort "%a37ef0ca5c504c60e8f70d6d32d9969375b8e2ee"
 
 	namespace ConVar_Client_Static {
+
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0xbf9;
+
+		// Offsets
 		constexpr const static size_t camlerp = 0x2c8;
 		constexpr const static size_t camspeed = 0x730;
 	}
@@ -2106,88 +2216,9 @@ namespace Offsets {
 		constexpr const static size_t EnsureCapacity = 0x8403970;
 	}
 
-	// obf name: ::%e9f77963a052060f49d009689c08188b11d88ca1
-#define ProtoBuf_ProjectileShoot_ClassName "%e9f77963a052060f49d009689c08188b11d88ca1"
-#define ProtoBuf_ProjectileShoot_ClassNameShort "%e9f77963a052060f49d009689c08188b11d88ca1"
+	namespace FreeableLootContainer {
 
-	namespace ProtoBuf_ProjectileShoot {
-
-		// Offsets
-		constexpr const static size_t projectiles = 0x18;
-	}
-
-	// obf name: ::%69168b8ef74bfa953069dba640cce3dd04d924dc
-#define ProtoBuf_ProjectileShoot_Projectile_ClassName "%e9f77963a052060f49d009689c08188b11d88ca1/%69168b8ef74bfa953069dba640cce3dd04d924dc"
-#define ProtoBuf_ProjectileShoot_Projectile_ClassNameShort "%69168b8ef74bfa953069dba640cce3dd04d924dc"
-
-	namespace ProtoBuf_ProjectileShoot_Projectile {
-
-		// Offsets
-		constexpr const static size_t projectileID = 0x20;
-		constexpr const static size_t startPos = 0x14;
-		constexpr const static size_t startVel = 0x24;
-		constexpr const static size_t seed = 0x30;
-	}
-
-	// obf name: ::%bd6e5d1072554dd7b11725388c2e79dff3a61eff
-#define ProtoBuf_PlayerProjectileUpdate_ClassName "%bd6e5d1072554dd7b11725388c2e79dff3a61eff"
-#define ProtoBuf_PlayerProjectileUpdate_ClassNameShort "%bd6e5d1072554dd7b11725388c2e79dff3a61eff"
-
-	namespace ProtoBuf_PlayerProjectileUpdate {
-
-		// Offsets
-		constexpr const static size_t ShouldPool = 0x10;
-		constexpr const static size_t projectileID = 0x14;
-		constexpr const static size_t curPosition = 0x24;
-		constexpr const static size_t curVelocity = 0x18;
-		constexpr const static size_t travelTime = 0x30;
-
-		// Functions
-		constexpr const static size_t Dispose = 0x86501e0;
-	}
-
-	// obf name: ::%951f3c8400de49b6af01196f19ad474b46e32449
-#define ProtoBuf_PlayerProjectileAttack_ClassName "%951f3c8400de49b6af01196f19ad474b46e32449"
-#define ProtoBuf_PlayerProjectileAttack_ClassNameShort "%951f3c8400de49b6af01196f19ad474b46e32449"
-
-	namespace ProtoBuf_PlayerProjectileAttack {
-
-		// Offsets
-		constexpr const static size_t playerAttack = 0x18;
-		constexpr const static size_t hitVelocity = 0x28;
-		constexpr const static size_t hitDistance = 0x24;
-		constexpr const static size_t travelTime = 0x14;
-	}
-
-	// obf name: ::%727ab5a8865e50f218081b2b32532b298e7ed2cf
-#define ProtoBuf_PlayerAttack_ClassName "%727ab5a8865e50f218081b2b32532b298e7ed2cf"
-#define ProtoBuf_PlayerAttack_ClassNameShort "%727ab5a8865e50f218081b2b32532b298e7ed2cf"
-
-	namespace ProtoBuf_PlayerAttack {
-
-		// Offsets
-		constexpr const static size_t attack = 0x18;
-		constexpr const static size_t projectileID = 0x20;
-	}
-
-	// obf name: ::%e63c0b66bf2196aadb790894eec622011ecc2ed8
-#define ProtoBuf_Attack_ClassName "%e63c0b66bf2196aadb790894eec622011ecc2ed8"
-#define ProtoBuf_Attack_ClassNameShort "%e63c0b66bf2196aadb790894eec622011ecc2ed8"
-
-	namespace ProtoBuf_Attack {
-
-		// Offsets
-		constexpr const static size_t pointStart = 0x54;
-		constexpr const static size_t pointEnd = 0x48;
-		constexpr const static size_t hitID = 0x40;
-		constexpr const static size_t hitBone = 0x38;
-		constexpr const static size_t hitNormalLocal = 0x80;
-		constexpr const static size_t hitPositionLocal = 0x1c;
-		constexpr const static size_t hitNormalWorld = 0x60;
-		constexpr const static size_t hitPositionWorld = 0x6c;
-		constexpr const static size_t hitPartID = 0x78;
-		constexpr const static size_t hitMaterialID = 0x7c;
-		constexpr const static size_t srcParentID = 0x10;
-		constexpr const static size_t dstParentID = 0x30;
+		// Il2Cpp
+		constexpr const static size_t TypeDefinitionIndex = 0xf43;
 	}
 }
