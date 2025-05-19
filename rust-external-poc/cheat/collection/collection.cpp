@@ -951,6 +951,26 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/rust.ai/agents/tiger/tiger.prefab" ): {
+                        CacheHEntity( EntityRegistry::TIGER, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/rust.ai/agents/panther/panther.prefab" ): {
+                        CacheHEntity( EntityRegistry::PANTHER, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/rust.ai/agents/crocodile/crocodile.prefab" ): {
+                        CacheHEntity( EntityRegistry::CROCODILE, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
+                    case PREFAB( "assets/rust.ai/agents/snake/snake.entity.prefab" ): {
+                        CacheHEntity( EntityRegistry::SNAKE, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/prefabs/deployable/vendingmachine/vendingmachine.deployed.prefab" ): {
                         CacheEntity( EntityRegistry::VENDING_MACHINE, msg->mDeployables, &entityInfo );
                         break;

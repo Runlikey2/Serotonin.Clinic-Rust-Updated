@@ -336,6 +336,10 @@ inline Visual cvarHorse = WRAP_VISUAL( "Horse", false, 500, COL32( 231, 76, 60, 
 inline Visual cvarStag = WRAP_VISUAL( "Stag", false, 500, COL32( 142, 68, 173, 255 ) );
 inline Visual cvarWolf = WRAP_VISUAL( "Wolf", false, 500, COL32( 155, 89, 182, 255 ) );
 inline Visual cvarShark = WRAP_VISUAL( "Shark", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarTiger = WRAP_VISUAL( "Tiger", false, 500, COL32( 245, 150, 60, 255 ) );
+inline Visual cvarPanther = WRAP_VISUAL( "Panther", false, 500, COL32( 90, 70, 50, 255 ) );
+inline Visual cvarCrocodile = WRAP_VISUAL( "Crocodile", false, 500, COL32( 90, 160, 85, 255 ) );
+inline Visual cvarSnake = WRAP_VISUAL( "Snake", false, 500, COL32( 90, 200, 200, 255 ) );
 inline CvarI cvarAnimalsMaximumDistance = CvarI( H( "Animals Maximum Distance" ), 500 );
 
 inline Visual cvarToolCupboard = WRAP_VISUAL( "Tool Cupboard", false, 500, COL32( 255, 255, 255, 255 ) );

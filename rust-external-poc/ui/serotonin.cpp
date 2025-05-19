@@ -1292,6 +1292,10 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Stag", cvarStag );
 				VISUAL_OPTIONS( "Wolf", cvarWolf );
 				VISUAL_OPTIONS( "Shark", cvarShark );
+				VISUAL_OPTIONS( "Tiger", cvarTiger );
+				VISUAL_OPTIONS( "Panther", cvarPanther );
+				VISUAL_OPTIONS( "Crocodile", cvarCrocodile );
+				VISUAL_OPTIONS( "Snake", cvarSnake );
 
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarAnimalsMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
