@@ -930,8 +930,7 @@ void tCollect() {
                         break;
                     }
 
-                    case PREFAB( "assets/rust.ai/nextai/testridablehorse.prefab" ):
-                    case PREFAB( "assets/content/vehicles/horse/ridablehorse2.prefab" ): {
+                    case PREFAB( "assets/content/vehicles/horse/ridablehorse.prefab" ): {
                         CacheHEntity( EntityRegistry::HORSE, msg->mAnimals, &entityInfo );
                         break;
                     }
