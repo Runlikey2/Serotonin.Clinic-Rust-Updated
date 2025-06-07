@@ -2,7 +2,7 @@
 
 namespace Offsets {
 	namespace CraftingQueueIcon {
-		constexpr const static size_t FastTrack = 0x3243750;
+		constexpr const static size_t FastTrack = 0x1EC5B20;
 	}
 
 	namespace RustCamera {
