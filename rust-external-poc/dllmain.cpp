@@ -251,7 +251,9 @@ void MainThread() {
 
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tCollect - 0x20 ), NULL, NULL );
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tRender - 0x20 ), NULL, NULL );
+
     tUpdate();
+
     Cleanup();
 }
 

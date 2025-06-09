@@ -23,7 +23,7 @@ void tUpdate() {
     while ( uRunning[ 0 ] ) {
         utility::Mutex mutex( &uRunLock );
 
-#ifdef CROCUS
+#ifdef WATCH
         fWaitForWatchStats( StatType::CountFailure, 100 );
 
         uint64_t _;

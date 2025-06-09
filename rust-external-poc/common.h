@@ -3,7 +3,7 @@
 #include "global.h"
 #include "pch.h"
 
-#define CROCUS
+#define WATCH
 
 #ifdef DEBUG
 #define LOG( msg, ... ) { \
@@ -15,8 +15,8 @@
 #define LOG( msg, ... )
 #endif
 
-#ifndef CROCUS
+#ifndef DEBUG
 #define S( s ) xorstr_( s ) 
 #else
-#define S( s ) xorstr_( s ) 
+#define S( s ) s
 #endif

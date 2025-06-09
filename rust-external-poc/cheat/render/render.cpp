@@ -598,7 +598,7 @@ void tRender() {
     );
 
     while ( uRunning[ 0 ] ) {
-#ifdef CROCUS
+#ifdef WATCH
         fWaitForWatchStats( StatType::CountFailure, 150 );
 #endif
 
