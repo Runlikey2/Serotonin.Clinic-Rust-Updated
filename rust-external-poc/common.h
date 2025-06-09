@@ -8,9 +8,9 @@
 
 #ifdef DEBUG
 #define LOG( msg, ... ) { \
-	char __buffer__[ 256 ]{}; \
-	crt::snprintf( __buffer__, 256, msg, __VA_ARGS__ ); \
-	OutputDebugStringA( __buffer__ ); \
+	char __buffer[ 256 ]{}; \
+	crt::snprintf( __buffer, 256, msg, __VA_ARGS__ ); \
+	WriteConsoleA( GetStdHandle( STD_OUTPUT_HANDLE ), __buffer, crt::strlen( __buffer ), NULL, NULL ); \
 }
 #else
 #define LOG( msg, ... )
