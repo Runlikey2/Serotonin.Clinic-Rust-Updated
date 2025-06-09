@@ -3,7 +3,6 @@
 #include "global.h"
 #include "pch.h"
 
-#define DEBUG
 #define CROCUS
 
 #ifdef DEBUG
