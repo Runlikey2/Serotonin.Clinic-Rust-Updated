@@ -1826,3 +1826,8 @@ class BaseLauncher {
 public:
     inline static Il2CppClass* klass;
 };
+
+class BlowPipeWeapon : public BaseProjectile {
+public: 
+    inline static Il2CppClass* klass;
+};

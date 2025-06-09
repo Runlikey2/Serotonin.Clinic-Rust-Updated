@@ -355,7 +355,11 @@ inline AmmoData uAmmoData[] = {
     { -1685290200, 3.f, 1.f, 1.f }, // 12 Gauge Buckshot
     { -727717969, 10.f, 1.f, 0.6f }, // 12 Gauge Slug
     { -1036635990, 3.f, 1.f, 1.f }, // 12 Gauge Incendiary Shell
-    { -2097376851, 0.f, 0.75f, 0.005f } // Nailgun Nails
+    { -2097376851, 0.f, 0.75f, 0.005f }, // Nailgun Nails
+    { -274709858, 0.f, 0.75f, 0.005f }, // Wood Dart
+    { 2036395619, 0.f, 0.75f, 0.005f }, // Scatter Dart
+    { -594596146, 0.f, 0.75f, 0.005f }, // Radiation Dart
+    { -963819285, 0.f, 0.75f, 0.005f } // Incapacitate Dart
 };
 
 inline AmmoData* GetAmmoData( int itemid ) {
@@ -423,6 +427,15 @@ inline WeaponData uWeaponData[] = {
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
         }
     },
+    { 1934468549, 0.2f, // Jungle Relic Assault Rifle
+        { 1.5f, 2.5f, -2.5f, -3.5f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -1211166256, 375.f }, // 5.56 Rifle Ammo
+            { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
+            { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
+            { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
     { 3192146626, 0.2f, // Medieval Assault Rifle
         { 1.5f, 2.5f, -2.5f, -3.5f },
         { 1.f, 0.f, 1.f, 0.f }, {
@@ -430,6 +443,15 @@ inline WeaponData uWeaponData[] = {
             { 1712070256, 450.f }, // HV 5.56 Rifle Ammo
             { 605467368, 225.f }, // Incendiary 5.56 Rifle Ammo
             { -1321651331, 225.f } // Explosive 5.56 Rifle Ammo
+        }
+    },
+    { 996318821, 0.f, // Blow Pipe
+        { 0.f, 0.f, -1.f, -3.f },
+        { 1.f, 0.f, 1.f, 0.f }, {
+            { -274709858, 75.f }, // Wood Dart
+            { 2036395619, 55.f }, // Scatter Dart
+            { -594596146, 55.f }, // Radiation Dart
+            { -963819285, 55.f } // Incapacitate Dart
         }
     },
     { 2557812813, 0.5f, // Blunderbuss

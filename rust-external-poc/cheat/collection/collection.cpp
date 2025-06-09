@@ -393,7 +393,8 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
     Il2CppClass* klass = heldEntity->klass;
     if ( klass != BaseProjectile::klass && klass != BowWeapon::klass &&
         klass != CrossbowWeapon::klass && klass != FlintStrikeWeapon::klass && 
-        klass != MiniCrossbow::klass && klass != SpinUpWeapon::klass )
+        klass != MiniCrossbow::klass && klass != SpinUpWeapon::klass && 
+        klass != BlowPipeWeapon::klass )
         return;
 
     BaseProjectile* baseProjectile = ( BaseProjectile* )heldEntity;

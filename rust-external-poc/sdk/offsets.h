@@ -2531,6 +2531,13 @@ namespace Offsets {
 		// Offsets
 	}
 
+#define BlowPipeWeapon_TypeDefinitionIndex 6358
+
+	namespace BlowPipeWeapon {
+
+		// Offsets
+	}
+
 	// obf name: ::%1d79e00a50929bc083a7bc16a61d0298a4c6552e
 #define ProtoBuf_ProjectileShoot_ClassName "%1d79e00a50929bc083a7bc16a61d0298a4c6552e"
 #define ProtoBuf_ProjectileShoot_ClassNameShort "%1d79e00a50929bc083a7bc16a61d0298a4c6552e"
