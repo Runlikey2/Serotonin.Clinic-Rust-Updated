@@ -56,7 +56,7 @@ ClassLookup lClasses[] = {
     { &CraftingQueue::klass, nullptr, CraftingQueue_TypeDefinitionIndex },
     { &FreeableLootContainer::klass, nullptr, FreeableLootContainer_TypeDefinitionIndex },
     { &BaseLauncher::klass, nullptr, BaseLauncher_TypeDefinitionIndex },
-    { &BlowPipeWeapon::klass, nullptr, BlowPipeWeapon_TypeDefinitionIndex },
+    { &BlowPipeWeapon::klass, nullptr, BlowPipeWeapon_TypeDefinitionIndex }
 };
 
 ParentLookup lParentedClasses[] = {

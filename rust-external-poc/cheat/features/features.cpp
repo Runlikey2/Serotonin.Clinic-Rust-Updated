@@ -420,7 +420,15 @@ void ftAutoDropBox() {
     }
 }
 
-void ftMovement() {
+void ftMovementSlow() {
+    PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
+    if ( !movement )
+        return;
+
+    movement->adminCheat = cvarAlwaysShoot;
+}
+
+void ftMovementFast() {
     PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
     if ( !movement )
         return;
@@ -431,10 +439,6 @@ void ftMovement() {
         movement->groundTime = time + 0.2f;
         movement->jumpTime = time - 1.f;
         movement->landTime = time - 0.4f;
-    }
-
-    if ( cvarAlwaysShoot ) {
-        movement->adminCheat = true;
     }
 }
 
@@ -546,6 +550,7 @@ void ftSlow() {
     ftWeaponModifications();
     ftAutoResetCrafting();
     ftHitOverride();
+    ftMovementSlow();
 }
 
 void ftFast() {
@@ -558,7 +563,7 @@ void ftFast() {
         ftDebugCamera();
         ftLayerToggle();
         ftLookingAt();
-        ftMovement();
+        ftMovementFast();
         ftAutoDropBox();
 
         if ( cvarBattleMode.mEnabled && input::GetKeyDown( cvarBattleMode.mKey ) ) {
