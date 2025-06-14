@@ -951,6 +951,12 @@ void tCollect() {
                         break;
                     }
 
+                    case PREFAB( "assets/prefabs/npc/beeswarm/beeswarm.prefab" ):
+                    case PREFAB( "assets/prefabs/npc/beeswarm/beemasterswarm.prefab" ): {
+                        CacheHEntity( EntityRegistry::BEE_SWARM, msg->mAnimals, &entityInfo );
+                        break;
+                    }
+
                     case PREFAB( "assets/rust.ai/agents/tiger/tiger.prefab" ): {
                         CacheHEntity( EntityRegistry::TIGER, msg->mAnimals, &entityInfo );
                         break;

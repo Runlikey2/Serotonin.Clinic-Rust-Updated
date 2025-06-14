@@ -57,6 +57,7 @@ public:
 	static inline int STAG;
 	static inline int WOLF;
 	static inline int SHARK;
+	static inline int BEE_SWARM;
 	static inline int TIGER;
 	static inline int PANTHER;
 	static inline int CROCODILE;
@@ -159,6 +160,7 @@ public:
 		STAG = Register( S( "Stag" ), &cvarStag );
 		WOLF = Register( S( "Wolf" ), &cvarWolf );
 		SHARK = Register( S( "Shark" ), &cvarShark );
+		BEE_SWARM = Register( S( "Bee Swarm" ), &cvarBeeSwarm );
 		TIGER = Register( S( "Tiger" ), &cvarTiger );
 		PANTHER = Register( S( "Panther" ), &cvarPanther );
 		CROCODILE = Register( S( "Crocodile" ), &cvarCrocodile );

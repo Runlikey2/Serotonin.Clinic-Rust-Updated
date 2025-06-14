@@ -425,7 +425,9 @@ void ftMovementSlow() {
     if ( !movement )
         return;
 
+#ifndef DEBUG
     movement->adminCheat = cvarAlwaysShoot;
+#endif
 }
 
 void ftMovementFast() {

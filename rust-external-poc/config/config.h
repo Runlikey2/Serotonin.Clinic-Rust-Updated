@@ -351,6 +351,7 @@ inline Visual cvarHorse = WRAP_VISUAL( "Horse", false, 500, COL32( 231, 76, 60, 
 inline Visual cvarStag = WRAP_VISUAL( "Stag", false, 500, COL32( 142, 68, 173, 255 ) );
 inline Visual cvarWolf = WRAP_VISUAL( "Wolf", false, 500, COL32( 155, 89, 182, 255 ) );
 inline Visual cvarShark = WRAP_VISUAL( "Shark", false, 500, COL32( 255, 255, 255, 255 ) );
+inline Visual cvarBeeSwarm = WRAP_VISUAL( "Bee Swarm", false, 500, COL32( 150, 90, 10, 255 ) );
 inline Visual cvarTiger = WRAP_VISUAL( "Tiger", false, 500, COL32( 245, 150, 60, 255 ) );
 inline Visual cvarPanther = WRAP_VISUAL( "Panther", false, 500, COL32( 90, 70, 50, 255 ) );
 inline Visual cvarCrocodile = WRAP_VISUAL( "Crocodile", false, 500, COL32( 90, 160, 85, 255 ) );

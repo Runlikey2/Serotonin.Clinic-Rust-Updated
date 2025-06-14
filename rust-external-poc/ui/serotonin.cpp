@@ -1295,6 +1295,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Stag", cvarStag );
 				VISUAL_OPTIONS( "Wolf", cvarWolf );
 				VISUAL_OPTIONS( "Shark", cvarShark );
+				VISUAL_OPTIONS( "Bee Swarm", cvarBeeSwarm );
 				VISUAL_OPTIONS( "Tiger", cvarTiger );
 				VISUAL_OPTIONS( "Panther", cvarPanther );
 				VISUAL_OPTIONS( "Crocodile", cvarCrocodile );
