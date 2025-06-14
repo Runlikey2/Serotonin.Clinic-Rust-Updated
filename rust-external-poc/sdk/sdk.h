@@ -183,12 +183,16 @@ public:
         return { count, ( T* )alloc };
     }
 
+    uintptr_t GetAddressOfIndex( int index ) {
+        return _this + offsetof( Array<T>, _buffer ) + ( index * sizeof( T ) );
+    }
+
     T Get( int index ) {
-        return ReadMemory<T>( _this + offsetof( Array<T>, _buffer ) + ( index * sizeof( T ) ) );
+        return ReadMemory<T>( GetAddressOfIndex( index ) );
     }
 
     void Set( T value, int index ) {
-        return WriteMemory<T>( _this + offsetof( Array<T>, _buffer ) + ( index * sizeof( T ) ), value );
+        return WriteMemory<T>( GetAddressOfIndex( index ), value );
     }
 };
 
@@ -305,6 +309,7 @@ class PlayerBelt;
 class Item;
 class ItemDefinition;
 class ItemContainer;
+class Phrase;
 
 struct TransformData {
     uintptr_t mLocalTransforms;
@@ -1105,6 +1110,30 @@ public:
     }
 };
 
+enum HitArea : int {
+    Head = 1,
+    Chest = 2,
+    Stomach = 4,
+    Arm = 8,
+    Hand = 16,
+    Leg = 32,
+    Foot = 64
+};
+
+class SkeletonProperties {
+public:
+    class BoneProperty {
+    public:
+        WRAP_PLACEMENT( Phrase*, name, Offsets::SkeletonProperties_BoneProperty::name );
+        WRAP_PLACEMENT( int, area, Offsets::SkeletonProperties_BoneProperty::area );
+    };
+
+    WRAP_PLACEMENT( Array<BoneProperty*>*, bones, Offsets::SkeletonProperties::bones );
+    
+    typedef Dictionary<uint32_t, BoneProperty*>* Type;
+    WRAP_PLACEMENT( Type, quickLookup, Offsets::SkeletonProperties::quickLookup );
+};
+
 enum LifeState : int {
     Alive,
     Dead
@@ -1112,6 +1141,7 @@ enum LifeState : int {
 
 class BaseCombatEntity : public BaseEntity {
 public:
+    WRAP_PLACEMENT( SkeletonProperties*, skeletonProperties, Offsets::BaseCombatEntity::skeletonProperties );
     WRAP_PLACEMENT( int, lifestate, Offsets::BaseCombatEntity::lifestate );
     WRAP_PLACEMENT( float, _health, Offsets::BaseCombatEntity::_health );
     WRAP_PLACEMENT( float, _maxHealth, Offsets::BaseCombatEntity::_maxHealth );
@@ -1119,7 +1149,7 @@ public:
 
 class BaseMovement {
 public:
-
+    WRAP_PLACEMENT( bool, adminCheat, Offsets::BaseMovement::adminCheat );
 };  
 
 class PlayerWalkMovement : public BaseMovement {
@@ -1831,4 +1861,15 @@ public:
 class BlowPipeWeapon : public BaseProjectile {
 public: 
     inline static Il2CppClass* klass;
+};
+
+class StringPool {
+public:
+    class StaticFields {
+    public:
+        typedef Dictionary<String*, uint32_t>* Type;
+        WRAP_PLACEMENT( Type, toNumber, Offsets::StringPool::toNumber );
+    };
+
+    inline static StaticFields* static_fields;
 };

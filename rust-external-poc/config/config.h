@@ -192,6 +192,7 @@ DEFINE_FEATURE( cvarLayerToggle,
 );
 
 inline Cvar cvarInfiniteJump = Cvar( H( "Infinite Jump" ), false );
+inline Cvar cvarAlwaysShoot = Cvar( H( "Always Shoot" ), false );
 
 DEFINE_FEATURE( cvarAutoResetCrafting,
 	Cvar mEnabled = Cvar( H( "Auto Reset Crafting" ), false );
@@ -200,6 +201,20 @@ DEFINE_FEATURE( cvarAutoResetCrafting,
 	Cvar mStoneBarricade = Cvar( H( "Auto Reset Stone Barricade" ), true );
 
 	float mNextCancelTime;
+);
+
+typedef std::pair<uint32_t, uintptr_t> HitOverridePair;
+
+DEFINE_FEATURE( cvarHitOverride,
+	Cvar mEnabled = Cvar( H( "Hit Override" ), false );
+	CvarI mBone = CvarI( H( "Hit Override Bone" ), 0 );
+
+	int mPreviousBone = -1;
+	bool mPopulatedBones;
+	bool mPopulatedEntries;
+	bool mDirty;
+	ImVector<uint32_t> mBones;
+	ImVector<HitOverridePair> mEntries;
 );
 
 inline Cvar cvarFastLoot = Cvar( H( "Fast Loot" ), true );

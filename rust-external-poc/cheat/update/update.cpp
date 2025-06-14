@@ -39,6 +39,7 @@ void tUpdate() {
         }
 
         if ( input::GetKeyDown( cvarPanicKey, false, false ) ) {
+            ftRestore();
             uRunning[ 0 ] = false;
             break;
         }

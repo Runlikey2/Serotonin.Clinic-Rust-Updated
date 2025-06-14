@@ -421,18 +421,102 @@ void ftAutoDropBox() {
 }
 
 void ftMovement() {
-    if ( !cvarInfiniteJump )
-        return;
-
     PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
     if ( !movement )
         return;
 
-    float time = Time::get_time();
+    if ( cvarInfiniteJump ) {
+        float time = Time::get_time();
 
-    movement->groundTime = time + 0.2f;
-    movement->jumpTime = time - 1.f;
-    movement->landTime = time - 0.4f;
+        movement->groundTime = time + 0.2f;
+        movement->jumpTime = time - 1.f;
+        movement->landTime = time - 0.4f;
+    }
+
+    if ( cvarAlwaysShoot ) {
+        movement->adminCheat = true;
+    }
+}
+
+void ftHitOverride() {
+    if ( !cvarHitOverride.mPopulatedBones ) {
+        SkeletonProperties* skeletonProperties = uLocalPlayer.mEntity->skeletonProperties;
+        if ( !skeletonProperties )
+            return;
+
+        Dictionary<uint32_t, SkeletonProperties::BoneProperty*>* quickLookup = skeletonProperties->quickLookup;
+        if ( !quickLookup )
+            return;
+
+        auto [ count, buffer ] = quickLookup->Get();
+        if ( !buffer || ( count <= 1 || count > 65565 ) )
+            return;
+
+        auto [ _, entries ] = buffer->Get();
+        if ( !entries )
+            return;
+
+        for ( int i = 0; i < count; i++ ) {
+            cvarHitOverride.mBones.push_back( entries[ i ].key );
+        }
+
+        cvarHitOverride.mPopulatedBones = true;
+        crt::free( entries );
+    }
+
+    if ( cvarHitOverride.mPopulatedBones && !cvarHitOverride.mPopulatedEntries ) {
+        Dictionary<String*, uint32_t>* toNumber = StringPool::static_fields->toNumber;
+        if ( !toNumber )
+            return;
+
+        auto [ count, buffer ] = toNumber->Get();
+        if ( !buffer || ( count <= 1 || count > 65565 ) )
+            return;
+
+        auto [ _, entries ] = buffer->Get();
+        if ( !entries )
+            return;
+
+        for ( int i = 0; i < count; i++ ) {
+            for ( uint32_t bone : cvarHitOverride.mBones ) {
+                if ( entries[ i ].value == bone ) {
+                    typedef Dictionary<String*, uint32_t>::Entry Type;
+
+                    cvarHitOverride.mEntries.push_back(
+                        { bone, buffer->GetAddressOfIndex( i ) + offsetof( Type, value ) } );
+                }
+            }
+        }
+
+        cvarHitOverride.mPopulatedEntries = true;
+        crt::free( entries );
+    }
+
+    if ( cvarHitOverride.mEnabled ) {
+        static uint32_t bones[] = {
+            PREFAB( "head" ),
+            PREFAB( "spine4" ),
+            PREFAB( "l_hip" )
+        };
+
+        if ( cvarHitOverride.mPreviousBone != cvarHitOverride.mBone ) {
+            for ( const auto& entry : cvarHitOverride.mEntries ) {
+                WriteMemory<uint32_t>( entry.second, bones[ cvarHitOverride.mBone ] );
+            }
+
+            cvarHitOverride.mPreviousBone = cvarHitOverride.mBone;
+        }
+
+        cvarHitOverride.mDirty = true;
+    }
+
+    else if ( cvarHitOverride.mDirty ) {
+        for ( const auto& entry : cvarHitOverride.mEntries ) {
+            WriteMemory<uint32_t>( entry.second, entry.first );
+        }
+
+        cvarHitOverride.mDirty = false;
+    }
 }
 
 void ftReset() {
@@ -450,11 +534,18 @@ void ftReset() {
     }
 }
 
+void ftRestore() {
+    for ( const auto& entry : cvarHitOverride.mEntries ) {
+        WriteMemory<uint32_t>( entry.second, entry.first );
+    }
+}
+
 void ftSlow() {
     ftRecoilModifier();
     ftSpreadModifier();
     ftWeaponModifications();
     ftAutoResetCrafting();
+    ftHitOverride();
 }
 
 void ftFast() {

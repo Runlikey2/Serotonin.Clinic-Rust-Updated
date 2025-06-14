@@ -1142,6 +1142,9 @@ void EventBus( EventType Event ) {
 				{ S( "Scientists" ), &cvarAimbot.mTargetScientists }
 			} );
 
+			Toggle2( xPosition + 126.f, yPosition + 114, &cvarHitOverride.mEnabled, S( "Hit Override" ) );
+			Combo( xPosition + 116, yPosition + 134, S( "Bone" ), 4015, &cvarHitOverride.mBone, { S( "Head" ), S( "Chest" ), S( "Leg" ) } );
+
 			////Toggle2(xPosition + 330, yPosition + 94, &AimTargetVisibleOnly, S("Target Visible Only"));
 			//Toggle2( xPosition + 330, yPosition + 94, &AimTargetWounded, S( "Target Wounded" ) );
 			//Toggle2( xPosition + 330, yPosition + 114, &AimTargetScientists, S( "Target Scientists" ) );
@@ -1557,13 +1560,14 @@ void EventBus( EventType Event ) {
 			Keybind( xPosition + 156, yPosition + 308, S( "Instant Revive Key" ), &cvarInstantRevive.mKey, false, 40.f );
 
 			Toggle2( xPosition + 126, yPosition + 328, &cvarInfiniteJump, S( "Infinite Jump" ) );
+			Toggle2( xPosition + 126, yPosition + 348, &cvarAlwaysShoot, S( "Always Shoot" ) );
 
-			Toggle2( xPosition + 126, yPosition + 348, &cvarAutoDropBox.mEnabled, S( "Auto Drop Box" ) );
-			Keybind( xPosition + 156, yPosition + 348, S( "Auto Drop Box Key" ), &cvarAutoDropBox.mKey, false, 40.f );
+			Toggle2( xPosition + 126, yPosition + 368, &cvarAutoDropBox.mEnabled, S( "Auto Drop Box" ) );
+			Keybind( xPosition + 156, yPosition + 368, S( "Auto Drop Box Key" ), &cvarAutoDropBox.mKey, false, 40.f );
 
-			Toggle2( xPosition + 126, yPosition + 368, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
+			Toggle2( xPosition + 126, yPosition + 388, &cvarAutoResetCrafting.mEnabled, S( "Auto Reset Crafting" ) );
 
-			MultiCombo( xPosition + 116.f, yPosition + 389, S( "Items" ), 0, {
+			MultiCombo( xPosition + 116.f, yPosition + 409, S( "Items" ), 0, {
 				{ S( "Tool Cupboard" ), &cvarAutoResetCrafting.mToolCupboard },
 				{ S( "Metal Double Door" ), &cvarAutoResetCrafting.mMetalDoubleDoor },
 				{ S( "Stone Barricade" ), &cvarAutoResetCrafting.mStoneBarricade },

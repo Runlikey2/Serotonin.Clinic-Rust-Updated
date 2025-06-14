@@ -35,6 +35,7 @@ ClassLookup lClasses[] = {
     { nullptr, &GameManager::static_fields, GameManager_Static_TypeDefinitionIndex },
     { nullptr, &CraftingQueue::static_fields, CraftingQueue_Static_TypeDefinitionIndex },
     { nullptr, &World::static_fields, World_Static_TypeDefinitionIndex },
+    { nullptr, &StringPool::static_fields, StringPool_TypeDefinitionIndex },
     { &MainCamera::klass, &MainCamera::static_fields, MainCamera_TypeDefinitionIndex },
     { &BasePlayer::klass, nullptr, BasePlayer_TypeDefinitionIndex },
     { &ScientistNPC::klass, nullptr, ScientistNPC_TypeDefinitionIndex },
@@ -55,7 +56,7 @@ ClassLookup lClasses[] = {
     { &CraftingQueue::klass, nullptr, CraftingQueue_TypeDefinitionIndex },
     { &FreeableLootContainer::klass, nullptr, FreeableLootContainer_TypeDefinitionIndex },
     { &BaseLauncher::klass, nullptr, BaseLauncher_TypeDefinitionIndex },
-    { &BlowPipeWeapon::klass, nullptr, BlowPipeWeapon_TypeDefinitionIndex }
+    { &BlowPipeWeapon::klass, nullptr, BlowPipeWeapon_TypeDefinitionIndex },
 };
 
 ParentLookup lParentedClasses[] = {
