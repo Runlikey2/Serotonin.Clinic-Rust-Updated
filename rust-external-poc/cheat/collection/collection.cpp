@@ -427,6 +427,7 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
     context->mSpreadData = &weaponData->mSpread;
     context->mWeaponAmmoData = weaponAmmoData;
     context->mAmmoData = ammoData;
+    context->mAutomatic = weaponData->mAutomatic;
     context->mAimCone = weaponData->mAimCone;
 }
 

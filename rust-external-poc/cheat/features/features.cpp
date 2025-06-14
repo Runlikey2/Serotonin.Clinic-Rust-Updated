@@ -78,9 +78,7 @@ void ftWeaponModifications() {
         baseProjectile->aimSway = 0.f;
     }
 
-    if ( cvarWeaponModifications.mForceAutomatic ) {
-        baseProjectile->automatic = true;
-    }
+    baseProjectile->automatic = cvarWeaponModifications.mForceAutomatic ? true : uLocalPlayer.mAutomatic;
 
     if ( cvarWeaponModifications.mInstantEoka ) {
         if ( uLocalPlayer.mBaseProjectileClass == FlintStrikeWeapon::klass ) {
