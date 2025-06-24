@@ -177,6 +177,7 @@
     <ClCompile Include="cheat\remote_call\remote_call.cpp" />
     <ClCompile Include="cheat\features\features.cpp" />
     <ClCompile Include="cheat\render\render.cpp" />
+    <ClCompile Include="cheat\syncer\syncer.cpp" />
     <ClCompile Include="cheat\update\update.cpp" />
     <ClCompile Include="config\config.cpp" />
     <ClCompile Include="crt\crt.cpp" />
@@ -213,6 +214,7 @@
     <ClInclude Include="cheat\render\render.h" />
     <ClInclude Include="cheat\structs.h" />
     <ClInclude Include="cheat\collection\collection.h" />
+    <ClInclude Include="cheat\syncer\syncer.h" />
     <ClInclude Include="cheat\update\update.h" />
     <ClInclude Include="config\config.h" />
     <ClInclude Include="crt\crt.h" />

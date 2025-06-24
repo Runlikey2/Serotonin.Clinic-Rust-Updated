@@ -6,6 +6,7 @@
 #include "cheat/render/render.h"
 #include "cheat/collection/collection.h"
 #include "cheat/update/update.h"
+#include "cheat/syncer/syncer.h"
 
 bool lPopulatedClasses;
 int lPopulateClassesTries;
@@ -140,7 +141,7 @@ bool PopulateClasses() {
 void Cleanup() {
     utility::Mutex mutex( &uRunLock );
 
-    while ( uRunning[ 1 ] || uRunning[ 2 ] ) {
+    while ( uRunning[ 1 ] || uRunning[ 2 ] || uRunning[ 3 ] ) {
         Sleep( 100 );
     }
 
@@ -177,8 +178,12 @@ int main() {
 
     uRunning[ 0 ] = true;
 
-    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tCollect, NULL, NULL, NULL );
-    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tRender, NULL, NULL, NULL );
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tCollect, NULL, 0, NULL );
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tRender, NULL, 0, NULL );
+
+#ifndef WATCH
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tSyncer, NULL, 0, NULL );
+#endif
 
     tUpdate();
     
@@ -253,8 +258,12 @@ void MainThread() {
 
     uRunning[ 0 ] = true;
 
-    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tCollect - 0x20 ), NULL, NULL );
-    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tRender - 0x20 ), NULL, NULL );
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tCollect - 0x20 ), 0, NULL );
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tRender - 0x20 ), 0, NULL );
+
+#ifndef WATCH
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tSyncer - 0x20 ), 0, NULL );
+#endif
 
     tUpdate();
 
@@ -264,7 +273,7 @@ void MainThread() {
 bool DllMain( void*, unsigned long fdwReason, void* ) {
     if ( fdwReason == DLL_PROCESS_ATTACH ) {
         if ( InitializeExceptionHandler() ) {
-            CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )MainThread - 0x20 ), NULL, NULL );
+            CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )MainThread - 0x20 ), 0, NULL );
         }
     }
 

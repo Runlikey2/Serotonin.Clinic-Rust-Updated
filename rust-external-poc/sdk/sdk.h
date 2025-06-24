@@ -357,6 +357,7 @@ namespace Unity {
         namespace TimeManager {
             constexpr const static size_t m_RealTime = 0x70;
             constexpr const static size_t m_ActiveTime = 0x90;
+            constexpr const static size_t m_FrameCount = 0xC8;
         }
     }
 
@@ -562,6 +563,14 @@ public:
         }
 
         return ( float )ReadMemory<double>( sTimeManager + Unity::Offsets::TimeManager::m_ActiveTime );
+    }
+
+    static int get_frameCount() {
+        if ( !sTimeManager ) {
+            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + Unity::Offsets::g_TimeManager );
+        }
+
+        return ReadMemory<int>( sTimeManager + Unity::Offsets::TimeManager::m_FrameCount );
     }
 }; 
 

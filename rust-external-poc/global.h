@@ -6,7 +6,7 @@ inline bool uMenuOpen = true;
 inline bool uCursorVisible;
 inline bool uWindowFocused;
 
-inline bool uRunning[ 3 ];
+inline bool uRunning[ 4 ];
 inline char uRunLock;
 
 inline uintptr_t hGameAssembly;

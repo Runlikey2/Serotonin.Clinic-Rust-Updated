@@ -8,6 +8,7 @@
 #include "../../interaction/crocus/sdk/SafeOSD.h"
 #include "../remote_call/remote_call.h"
 #include "../registry.h"
+#include "../syncer/syncer.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -599,7 +600,9 @@ void tRender() {
 
     while ( uRunning[ 0 ] ) {
 #ifdef WATCH
-        fWaitForWatchStats( StatType::CountFailure, 150 );
+        fWaitForWatchStats( StatType::CountFailure, 100 );
+#else
+        WaitForSingleObject( uSyncEvents[ 0 ], 100 );
 #endif
 
         Message* msg = nullptr;

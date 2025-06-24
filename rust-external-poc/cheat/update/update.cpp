@@ -4,6 +4,7 @@
 #include "../../input/input.h"
 #include "../../interaction/crocus/sdk/Watch.h"
 #include "../../config/config.h"
+#include "../syncer/syncer.h"
 
 struct UpdateContext {
     Players* mPlayers;
@@ -29,6 +30,8 @@ void tUpdate() {
             uRunning[ 0 ] = false;
             break;
         }
+#else
+        WaitForSingleObject( uSyncEvents[ 1 ], 100 );
 #endif
 
         Players* msg = nullptr;
