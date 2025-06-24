@@ -137,6 +137,16 @@ bool PopulateClasses() {
     return true;
 }
 
+void Cleanup() {
+    utility::Mutex mutex( &uRunLock );
+
+    while ( uRunning[ 1 ] || uRunning[ 2 ] ) {
+        Sleep( 100 );
+    }
+
+    Watch_SetProcess( 0 );
+}
+
 int main() {
     crt::init();
 
@@ -168,9 +178,11 @@ int main() {
     uRunning[ 0 ] = true;
 
     CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tCollect, NULL, NULL, NULL );
-    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tUpdate, NULL, NULL, NULL );
+    CreateThread( NULL, NULL, ( LPTHREAD_START_ROUTINE )tRender, NULL, NULL, NULL );
 
-    tRender();
+    tUpdate();
+    
+    Cleanup();
 
     return 0;
 }
@@ -209,16 +221,6 @@ bool InitializeExceptionHandler() {
         ( uint64_t )GetProcAddress( ntdll, S( "KiUserExceptionDispatcher" ) );
 
     return CORE_SDK_OK( CoreSDK_SetExceptionHandler( lKiUserExceptionDispatcherStub ) );
-}
-
-void Cleanup() {
-    utility::Mutex mutex( &uRunLock );
-
-    while ( uRunning[ 1 ] || uRunning[ 2 ] ) {
-        Sleep( 100 );
-    }
-
-    Watch_SetProcess( 0 );
 }
 
 void MainThread() {

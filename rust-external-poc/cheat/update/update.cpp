@@ -18,8 +18,6 @@ bool ShouldUpdate( Player& player ) {
 }
 
 void tUpdate() {
-    utility::Timer<TimeUnit::milliseconds> tUpdateCamera;
-
     while ( uRunning[ 0 ] ) {
         utility::Mutex mutex( &uRunLock );
 
