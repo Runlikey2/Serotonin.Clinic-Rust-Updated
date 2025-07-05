@@ -1185,7 +1185,7 @@ public:
 
     WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime, {},
         {
-            uint32_t a = 2LL * ( ( ( values[ i ] << 11 ) | 
+            int64_t a = 2LL * ( ( ( values[ i ] << 11 ) |
                 ( values[ i ] >> 21 ) ) - 240994033 );
 
             values[ i ] = ( ( unsigned int )a | HIDWORD( a ) ) ^ 0xA069DBF3;
