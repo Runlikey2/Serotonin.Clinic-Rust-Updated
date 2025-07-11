@@ -1060,7 +1060,7 @@ public:
     }
 };
 
-enum Flags : int{
+enum Flags {
     Placeholder = 1,
     On = 2,
     OnFire = 4,
@@ -1121,7 +1121,7 @@ public:
     }
 };
 
-enum HitArea : int {
+enum HitArea {
     Head = 1,
     Chest = 2,
     Stomach = 4,
@@ -1145,7 +1145,7 @@ public:
     WRAP_PLACEMENT( Type, quickLookup, Offsets::SkeletonProperties::quickLookup );
 };
 
-enum LifeState : int {
+enum LifeState {
     Alive,
     Dead
 };
@@ -1249,7 +1249,7 @@ public:
     WRAP_PLACEMENT( Vector4, bodyRotation, Offsets::PlayerEyes::bodyRotation );
 };
 
-enum PlayerFlags : int {
+enum PlayerFlags {
     Unused1 = 1,
     Unused2 = 2,
     IsAdmin = 4,
@@ -1298,7 +1298,7 @@ public:
 
     WRAP_PLACEMENT( PlayerModel*, playerModel, Offsets::BasePlayer::playerModel );
     WRAP_PLACEMENT( PlayerInput*, input, Offsets::BasePlayer::input );
-    WRAP_PLACEMENT( BaseMovement*, movement, Offsets::BasePlayer::movement );
+    WRAP_PLACEMENT( PlayerWalkMovement*, movement, Offsets::BasePlayer::movement );
     WRAP_PLACEMENT( uint64_t, currentTeam, Offsets::BasePlayer::currentTeam );
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem,

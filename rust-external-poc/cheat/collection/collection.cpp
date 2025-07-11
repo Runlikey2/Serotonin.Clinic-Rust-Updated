@@ -1234,7 +1234,7 @@ void tCollect() {
                     continue;
 
                 auto [ klass, model, lifestate, health, input, movement, currentTeam, clActiveItem, playerFlags, eyes, userID, inventory, _displayName ] =
-                    ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, BaseMovement*, uint64_t, uint64_t, int, uintptr_t, uint64_t, uintptr_t, String*>(
+                    ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, PlayerWalkMovement*, uint64_t, uint64_t, int, uintptr_t, uint64_t, uintptr_t, String*>(
                             player, {
                                 Offsets::Il2CppObject::klass,
                                 Offsets::BaseEntity::model,

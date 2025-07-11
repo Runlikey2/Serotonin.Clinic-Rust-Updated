@@ -280,7 +280,7 @@ struct PlayerInfo {
     uintptr_t mEyes;
     float mHealth;
     PlayerInput* mInput;
-    BaseMovement* mMovement;
+    PlayerWalkMovement* mMovement;
     uint64_t mCurrentTeam;
     uint64_t mActiveItem;
     uint64_t mUserID;
@@ -288,7 +288,7 @@ struct PlayerInfo {
     String* mDisplayName;
 
     PlayerInfo( BasePlayer* entity, Model* model, int lifestate, int playerFlags, uintptr_t eyes, float health, PlayerInput* input,
-        BaseMovement* movement, uint64_t currentTeam, uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName )
+        PlayerWalkMovement* movement, uint64_t currentTeam, uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName )
         : mEntity( entity ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mEyes( eyes ), mHealth( health ), mInput( input ), 
         mMovement( movement ), mCurrentTeam( currentTeam ), mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
 };
