@@ -349,7 +349,7 @@ namespace Unity {
         }
 
         namespace Camera {
-            constexpr const static size_t m_WorldToClipMatrix = 0x30C;
+            constexpr const static size_t m_CullingMatrix = 0x30C;
             constexpr const static size_t m_CullingMask = 0x43C;
             constexpr const static size_t m_LastPosition = 0x454;
         }
@@ -538,7 +538,7 @@ namespace Unity {
 
     class Camera {
     public:
-        WRAP_PLACEMENT( Matrix4x4, m_WorldToClipMatrix, Offsets::Camera::m_WorldToClipMatrix );
+        WRAP_PLACEMENT( Matrix4x4, m_CullingMatrix, Offsets::Camera::m_CullingMatrix );
         WRAP_PLACEMENT( int, m_CullingMask, Offsets::Camera::m_CullingMask );
         WRAP_PLACEMENT( Vector3, m_LastPosition, Offsets::Camera::m_LastPosition );
     };
@@ -1707,12 +1707,12 @@ public:
         WRAP_PLACEMENT( Action*, action, Offsets::CameraUpdateHook_Static::action );
     };
 
-    inline static StaticFields* static_fields;
+    static inline StaticFields* static_fields;
 };
 
 class Server {
 public:
-    inline static uintptr_t static_fields;
+    static inline uintptr_t static_fields;
 };
 
 class Poolable : public Component {
@@ -1746,19 +1746,19 @@ public:
 
     WRAP_PLACEMENT( PrefabPoolCollection*, pool, Offsets::GameManager::pool );
 
-    inline static StaticFields* static_fields;
+    static inline StaticFields* static_fields;
 };
 
 class CameraMan {
 public:
-    inline static Il2CppClass* klass;
+    static inline Il2CppClass* klass;
 };
 
 class LoadingScreen {
 public:
     WRAP_PLACEMENT( Component*, panel, Offsets::LoadingScreen::panel );
 
-    inline static Il2CppClass* klass;
+    static inline Il2CppClass* klass;
 };
 
 class MixerSnapshotManager {
@@ -1766,7 +1766,7 @@ public:
     WRAP_PLACEMENT( uintptr_t, defaultSnapshot, Offsets::MixerSnapshotManager::defaultSnapshot );
     WRAP_PLACEMENT( uintptr_t, loadingSnapshot, Offsets::MixerSnapshotManager::loadingSnapshot );
 
-    inline static Il2CppClass* klass;
+    static inline Il2CppClass* klass;
 };
 
 class CraftingQueueIcon {
@@ -1784,13 +1784,13 @@ public:
 
     WRAP_PLACEMENT( List<CraftingQueueIcon*>*, icons, Offsets::CraftingQueue::icons );
 
-    inline static Il2CppClass* klass;
-    inline static StaticFields* static_fields;
+    static inline Il2CppClass* klass;
+    static inline StaticFields* static_fields;
 };
 
 class FreeableLootContainer {
 public:
-    inline static Il2CppClass* klass;
+    static inline Il2CppClass* klass;
 };
 
 class LootableCorpse {
@@ -1812,7 +1812,7 @@ public:
         WRAP_PLACEMENT( int, _size, Offsets::World_Static::_size );
     };
 
-    inline static StaticFields* static_fields;
+    static inline StaticFields* static_fields;
 };
 
 class MapHelper {
@@ -1862,12 +1862,12 @@ public:
 
 class BaseLauncher {
 public:
-    inline static Il2CppClass* klass;
+    static inline Il2CppClass* klass;
 };
 
 class BlowPipeWeapon : public BaseProjectile {
 public: 
-    inline static Il2CppClass* klass;
+    static inline Il2CppClass* klass;
 };
 
 class StringPool {
@@ -1878,5 +1878,5 @@ public:
         WRAP_PLACEMENT( Type, toNumber, Offsets::StringPool::toNumber );
     };
 
-    inline static StaticFields* static_fields;
+    static inline StaticFields* static_fields;
 };

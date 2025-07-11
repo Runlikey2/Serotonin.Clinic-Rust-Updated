@@ -21,7 +21,7 @@ struct ParentLookup {
     Il2CppClass** mStart;
     Il2CppClass** mValue;
     void* mStaticFields;
-    int mCount;
+    int mDepth;
 };
 
 ClassLookup lClasses[] = {
@@ -81,57 +81,57 @@ bool PopulateClasses() {
 
     for ( ClassLookup& lookup : lClasses ) {
         Il2CppClass* klass = ReadMemory<Il2CppClass*>( sTypeInfoDefinitionTable + ( lookup.mIndex * 0x8llu ) );
+        if ( !klass ) {
+#ifdef DEBUG
+            LOG( "Failed to resolve class at index %d\n", lookup.mIndex );
+#endif
+            return false;
+        }
 
         if ( lookup.mValue ) {
             *lookup.mValue = klass;
         }
 
         if ( lookup.mStaticFields ) {
-            *( ( uintptr_t* )lookup.mStaticFields ) = klass->static_fields;
-        }
-    }
-
-    for ( int k = 0; k < _countof( lClasses ); k++ ) {
-        ClassLookup* lookup = &lClasses[ k ];
-
-        if ( ( lookup->mStaticFields && !*( uintptr_t* )lookup->mStaticFields ) || ( lookup->mValue && !*lookup->mValue ) ) {
+            uintptr_t static_fields = klass->static_fields;
+            if ( !static_fields ) {
 #ifdef DEBUG
-            LOG( "Failed to resolve index %d\n", k );
-            continue;
-#else
-            return false;
+                LOG( "Failed to resolve static fields for class at index %d\n", lookup.mIndex );
 #endif
+                return false;
+            }
+
+            *( ( uintptr_t* )lookup.mStaticFields ) = static_fields;
         }
     }
 
-    for ( int l = 0; l < _countof( lParentedClasses ); l++ ) {
-        ParentLookup* lookup = &lParentedClasses[ l ];
-        Il2CppClass* klass = *lookup->mStart;
+    for ( ParentLookup& lookup : lParentedClasses ) {
+        Il2CppClass* klass = *lookup.mStart;
 
-        for ( int m = 0; m < lookup->mCount; m++ ) {
-            if ( !klass ) {
-                break;
-            }
-
+        while ( lookup.mDepth-- ) {
             klass = klass->parent;
-        }
-
-        if ( klass ) {
-            if ( lookup->mValue ) {
-                *lookup->mValue = klass;
-            }
-
-            if ( lookup->mStaticFields ) {
-                *( ( uintptr_t* )lookup->mStaticFields ) = klass->static_fields;
+            if ( !klass ) {
+#ifdef DEBUG
+                LOG( "Failed to resolve parented class at depth %d\n", lookup.mDepth );
+#endif
+                return false;
             }
         }
-    }
 
-    for ( int n = 0; n < _countof( lParentedClasses ); n++ ) {
-        ParentLookup* lookup = &lParentedClasses[ n ];
+        if ( lookup.mValue ) {
+            *lookup.mValue = klass;
+        }
 
-        if ( ( lookup->mStaticFields && !*( uintptr_t* )lookup->mStaticFields ) || ( lookup->mValue && !*lookup->mValue ) ) {
-            return false;
+        if ( lookup.mStaticFields ) {
+            uintptr_t static_fields = klass->static_fields;
+            if ( !static_fields ) {
+#ifdef DEBUG
+                LOG( "Failed to resolve static fields for parented class\n" );
+#endif
+                return false;
+            }
+
+            *( ( uintptr_t* )lookup.mStaticFields ) = static_fields;
         }
     }
 
