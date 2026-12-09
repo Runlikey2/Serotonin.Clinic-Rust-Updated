@@ -2,11 +2,72 @@
 #include "memoryi.h"
 
 #define PAGE_SIZE 0x1000
-#define MAX_PATTERN_SIZE 128
+#define MAX_SIGNATURE_SIZE 128
 
-bool ComparePattern( uint8_t* base, uint8_t* pattern, size_t mask ) {
-	for ( ; mask; ++base, ++pattern, mask-- ) {
-		if ( *pattern != 0xCC && *base != *pattern ) {
+struct Signature {
+	uint8_t bytes[ MAX_SIGNATURE_SIZE ];
+	bool wildcard[ MAX_SIGNATURE_SIZE ];
+	size_t size;
+};
+
+int HexNibble( char c ) {
+	if ( c >= '0' && c <= '9' ) {
+		return c - '0';
+	}
+
+	if ( c >= 'A' && c <= 'F' ) {
+		return c - 'A' + 10;
+	}
+
+	if ( c >= 'a' && c <= 'f' ) {
+		return c - 'a' + 10;
+	}
+
+	return -1;
+}
+
+bool ParseSignature( const char* text, Signature& signature ) {
+	signature.size = 0;
+
+	while ( *text ) {
+		if ( *text == ' ' ) {
+			text++;
+			continue;
+		}
+
+		if ( signature.size == MAX_SIGNATURE_SIZE ) {
+			return false;
+		}
+
+		size_t index = signature.size++;
+
+		if ( *text == '?' ) {
+			signature.wildcard[ index ] = true;
+			signature.bytes[ index ] = 0;
+			text += ( text[ 1 ] == '?' ) ? 2 : 1;
+		} else {
+			int high = HexNibble( text[ 0 ] );
+			int low = HexNibble( text[ 1 ] );
+			if ( high < 0 || low < 0 ) {
+				return false;
+			}
+
+			signature.wildcard[ index ] = false;
+			signature.bytes[ index ] = ( uint8_t )( ( high << 4 ) | low );
+			text += 2;
+		}
+
+		if ( *text && *text != ' ' ) {
+			return false;
+		}
+	}
+
+	return signature.size > 0;
+}
+
+bool ComparePattern( const uint8_t* base, const Signature& signature ) {
+	for ( size_t i = 0; i < signature.size; i++ ) {
+		if ( !signature.wildcard[ i ] && base[ i ] != signature.bytes[ i ] ) {
 			return false;
 		}
 	}
@@ -14,21 +75,26 @@ bool ComparePattern( uint8_t* base, uint8_t* pattern, size_t mask ) {
 	return true;
 }
 
-uintptr_t FindPattern( uint8_t* base, size_t size, uint8_t* pattern, size_t mask ) {
-	size -= mask;
+uintptr_t FindPattern( const uint8_t* base, size_t size, const Signature& signature ) {
+	if ( size < signature.size ) {
+		return 0;
+	}
 
-	for ( size_t i = 0; i <= size; i++ ) {
-		uint8_t* address = &base[ i ];
-
-		if ( ComparePattern( address, pattern, mask ) ) {
-			return ( uintptr_t )address;
+	for ( size_t i = 0; i <= size - signature.size; i++ ) {
+		if ( ComparePattern( base + i, signature ) ) {
+			return ( uintptr_t )( base + i );
 		}
 	}
 
 	return 0;
 }
 
-uintptr_t FindPatternImage( uintptr_t image, const char* pattern ) {
+uintptr_t FindPatternImage( uintptr_t image, const char* text ) {
+	Signature signature;
+	if ( !ParseSignature( text, signature ) ) {
+		return 0;
+	}
+
 	IMAGE_DOS_HEADER dosHeader = *( IMAGE_DOS_HEADER* )( image );
 	IMAGE_NT_HEADERS ntHeaders = *( IMAGE_NT_HEADERS* )( image + dosHeader.e_lfanew );
 
@@ -44,8 +110,8 @@ uintptr_t FindPatternImage( uintptr_t image, const char* pattern ) {
 			continue;
 		}
 
-		uintptr_t result = FindPattern( ( uint8_t* )image + section.VirtualAddress,
-			max( section.SizeOfRawData, section.Misc.VirtualSize ), ( uint8_t* )pattern, crt::strlen( pattern ) );
+		uintptr_t result = FindPattern( ( const uint8_t* )image + section.VirtualAddress,
+			max( section.SizeOfRawData, section.Misc.VirtualSize ), signature );
 
 		if ( result ) {
 			return result;
@@ -55,24 +121,39 @@ uintptr_t FindPatternImage( uintptr_t image, const char* pattern ) {
 	return 0;
 }
 
-uintptr_t FindPatternRemote( uintptr_t address, size_t size, const char* pattern, size_t mask ) {
-	uint8_t buffer[ PAGE_SIZE + MAX_PATTERN_SIZE ];
-	memset( buffer, 0xCC, mask );
+uintptr_t FindPatternRemote( uintptr_t address, size_t size, const Signature& signature ) {
+	uint8_t buffer[ PAGE_SIZE + MAX_SIGNATURE_SIZE ];
+	size_t carried = 0;
 
-	for ( int i = 0; i < ( size / PAGE_SIZE ); i++ ) {
-		uintptr_t va = address + ( i * PAGE_SIZE );
-		ReadMemory( va, &buffer[ mask ], PAGE_SIZE );
-
-		uintptr_t result = FindPattern( buffer, PAGE_SIZE + mask, ( uint8_t* )pattern, mask );
-		if ( result ) {
-			return va + ( result - ( uintptr_t )&buffer[ mask ] );
+	for ( size_t offset = 0; offset < size; offset += PAGE_SIZE ) {
+		size_t chunk = ( size - offset < PAGE_SIZE ) ? size - offset : PAGE_SIZE;
+		if ( !ReadMemory( address + offset, buffer + carried, chunk ) ) {
+			return 0;
 		}
 
-		memcpy( buffer, &buffer[ PAGE_SIZE ], mask );
+		size_t length = carried + chunk;
+		if ( length >= signature.size ) {
+			uintptr_t result = FindPattern( buffer, length, signature );
+			if ( result ) {
+				return address + offset - carried + ( result - ( uintptr_t )buffer );
+			}
+		}
+
+		carried = ( signature.size - 1 < length ) ? signature.size - 1 : length;
+		for ( size_t i = 0; i < carried; i++ ) {
+			buffer[ i ] = buffer[ length - carried + i ];
+		}
 	}
+
+	return 0;
 }
 
-uintptr_t FindPatternImageRemote( uintptr_t image, const char* pattern ) {
+uintptr_t FindPatternImageRemote( uintptr_t image, const char* text ) {
+	Signature signature;
+	if ( !ParseSignature( text, signature ) ) {
+		return 0;
+	}
+
 	IMAGE_DOS_HEADER dosHeader = ReadMemory<IMAGE_DOS_HEADER>( image );
 	IMAGE_NT_HEADERS ntHeaders = ReadMemory<IMAGE_NT_HEADERS>( image + dosHeader.e_lfanew );
 
@@ -89,7 +170,7 @@ uintptr_t FindPatternImageRemote( uintptr_t image, const char* pattern ) {
 		}
 
 		uintptr_t result = FindPatternRemote( image + section.VirtualAddress,
-			max( section.SizeOfRawData, section.Misc.VirtualSize ), pattern, crt::strlen( pattern ) );
+			max( section.SizeOfRawData, section.Misc.VirtualSize ), signature );
 
 		if ( result ) {
 			return result;

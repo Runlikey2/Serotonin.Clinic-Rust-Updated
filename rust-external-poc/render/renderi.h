@@ -14,6 +14,11 @@
 #define SMALL_FONT ( 1 << 6 )
 #define UI_FONT ( 1 << 7 )
 
+enum DrawColor : uint32_t {
+	Gray = 0x808080FF,
+	White = 0xFFFFFFFF
+};
+
 void BeginFrame();
 void EndFrame();
 void DrawRect( float x, float y, float width, float height, float thickness, uint32_t color, float radius = 0.f );

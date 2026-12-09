@@ -29,9 +29,10 @@ struct IEntity : Entity {
     String mName;
     int mAmount;
     int mCategory;
+    int mItemId;
 
-    IEntity( int id, int flags, const CachedTransform& cachedTransform, Vector3 position, bool parented, String* name, int amount, int category ) :
-        Entity( id, flags, cachedTransform, position, parented ), mAmount( amount ), mCategory( category ) {
+    IEntity( int id, int flags, const CachedTransform& cachedTransform, Vector3 position, bool parented, String* name, int amount, int category, int itemId ) :
+        Entity( id, flags, cachedTransform, position, parented ), mAmount( amount ), mCategory( category ), mItemId( itemId ) {
         name->Copy( &mName );
     };
 };
@@ -126,25 +127,27 @@ struct Raid {
 inline Raid uRaids[ 128 ];
 
 enum Bones {
-    neck = 46,
-    head = 47,
-    spine1 = 18,
-    spine3 = 21,
-    spine4 = 22,
-    l_clavicle = 23,
-    r_clavicle = 54,
-    l_upperarm = 24,
-    r_upperarm = 55,
-    l_forearm = 25,
-    r_forearm = 56,
-    l_hand = 26,
-    r_hand = 57,
+    pelvis = 0,
+    neck = 52,
+    head = 53,
+    spine1 = 20,
+    spine2 = 21,
+    spine3 = 22,
+    spine4 = 23,
+    l_clavicle = 24,
+    r_clavicle = 60,
+    l_upperarm = 25,
+    r_upperarm = 61,
+    l_forearm = 26,
+    r_forearm = 62,
+    l_hand = 29,
+    r_hand = 65,
     l_hip = 1,
-    r_hip = 13,
-    l_knee = 2,
-    r_knee = 14,
-    l_foot = 3,
-    r_foot = 15
+    r_hip = 14,
+    l_knee = 3,
+    r_knee = 16,
+    l_foot = 4,
+    r_foot = 17
 };
 
 static int gSkeletonBones[] = {

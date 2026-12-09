@@ -95,10 +95,6 @@ void ftTOD() {
     bool active = cvarTOD.mBrightNight && cvarTOD.mActive;
 
     if ( active || cvarTOD.mDirty ) {
-        RustCamera* rustCamera = SingletonComponent<RustCamera>::static_fields->Instance;
-        if ( !rustCamera )
-            return;
-
         TOD_Sky* instance = TOD_Sky::get_Instance();
         if ( !instance )
             return;
@@ -111,24 +107,9 @@ void ftTOD() {
         if ( !night )
             return;
 
-        float ambientLightNight = 0.f;
-        if ( active ) {
-            ambientLightNight = cvarTOD.mAmbientMultiplier;
-        }
-
-        float ambientLightMultiplier = rustCamera->ambientLightMultiplier;
-        if ( active ) {
-            ambientLightMultiplier = 1.f;
-        }
-
-        float saturation = 1.f;
-        if ( active ) {
-            saturation = cvarTOD.mSaturation;
-        }
-
-        rustCamera->ambientLightNight = ambientLightNight;
-        rustCamera->ambientLightMultiplier = ambientLightMultiplier;
-        ambient->Saturation = saturation;
+        night->AmbientMultiplier = active ? ( float )cvarTOD.mAmbientMultiplier : 0.f;
+        night->ReflectionMultiplier = active ? 1.f : 0.f;
+        ambient->Saturation = active ? ( float )cvarTOD.mSaturation : 1.f;
 
         if ( Gradient* ambientColor = night->AmbientColor ) {
             Color color = active ? Color( cvarTOD.mAmbientColor ) : Color( 0.f, 0.0343f, 0.099f, 1.f );
@@ -228,7 +209,7 @@ void ftDebugCamera() {
 
         if ( tKeepAlive.HasElapsed( 50 ) ) {
             remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC, 
-                ( uint64_t )uLocalPlayer.mEntity, remote_call::CreateString( S( L"ClientKeepConnectionAlive" ) ) );
+                ( uint64_t )uLocalPlayer.mEntity, remote_call::CreateString( S( L"ClientKeepConnectionAlive" ), 1 ) );
         }
     }
 
@@ -288,13 +269,13 @@ void ftDebugCamera() {
 
        if ( !cameraMan ) {
            remote_call::Call( hGameAssembly + Offsets::GameManager::CreatePrefab,
-               ( uint64_t )client, remote_call::CreateString( S( L"assets/bundled/prefabs/system/debug/debug_camera.prefab" ) ), true );
+               ( uint64_t )client, remote_call::CreateString( S( L"assets/bundled/prefabs/system/debug/debug_camera.prefab" ), 3 ), true );
 
            remote_call::Call( hGameAssembly + Offsets::BasePlayer::OnViewModeChanged, ( uint64_t )uLocalPlayer.mEntity );
        }
 
        else if ( cameraMan ) {
-           remote_call::Call( hUnityPlayer + Offsets::Behaviour::set_enabled, ( uint64_t )cameraMan, cvarDebugCamera.mActive );
+           remote_call::Call( hGameAssembly + Offsets::Behaviour::set_enabled, ( uint64_t )cameraMan, cvarDebugCamera.mActive );
            remote_call::Call( hGameAssembly + Offsets::BasePlayer::OnViewModeChanged, ( uint64_t )uLocalPlayer.mEntity );
        }
     }
@@ -358,17 +339,10 @@ void ftLookingAt() {
     if ( !lookingAtEntity )
         return;
 
-    if ( cvarLootWithoutUntie.mEnabled && input::GetKeyDown( cvarLootWithoutUntie.mKey ) ) {
-        if ( lookingAtEntity->klass == FreeableLootContainer::klass ) {
-            remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC,
-                ( uint64_t )lookingAtEntity, remote_call::CreateString( S( L"RPC_OpenLoot" ), 2 ) );
-        }
-    }
-
     if ( cvarInstantRevive.mEnabled && input::GetKeyDown( cvarInstantRevive.mKey ) ) {
         if ( lookingAtEntity->klass == BasePlayer::klass && lookingAtEntity != uLocalPlayer.mEntity ) {
-            remote_call::Call( hGameAssembly + Offsets::BasePlayer::Menu_AssistPlayer,
-                ( uint64_t )lookingAtEntity );
+            remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC,
+                ( uint64_t )lookingAtEntity, remote_call::CreateString( S( L"RPC_Assist" ), 2 ) );
         }
     }
 }
@@ -418,16 +392,6 @@ void ftAutoDropBox() {
     }
 }
 
-void ftMovementSlow() {
-    PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
-    if ( !movement )
-        return;
-
-#ifndef DEBUG
-    movement->adminCheat = cvarAlwaysShoot;
-#endif
-}
-
 void ftMovementFast() {
     PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
     if ( !movement )
@@ -440,6 +404,54 @@ void ftMovementFast() {
         movement->jumpTime = time - 1.f;
         movement->landTime = time - 0.4f;
     }
+}
+
+/*
+CanAttack wants both of these, see BasePlayer.CanAttack
+*/
+void ftAlwaysShoot() {
+    if ( !cvarAlwaysShoot || !uLocalPlayer.Valid() )
+        return;
+
+    PlayerWalkMovement* movement = ( PlayerWalkMovement* )uLocalPlayer.mMovement;
+    if ( !movement )
+        return;
+
+    ModelState* modelState = uLocalPlayer.mEntity->modelState;
+    if ( !modelState )
+        return;
+
+    uint32_t flags = modelState->flags;
+    if ( !( flags & ModelState::OnGround ) )
+        modelState->flags = flags | ModelState::OnGround;
+
+    if ( movement->Grounded <= 0.5f )
+        movement->Grounded = 1.f;
+
+    /*
+    rotateAngle is the angle Update applies, zeroing it hides the dip without lying to IsLowered
+    */
+    BaseProjectile* baseProjectile = uLocalPlayer.mBaseProjectile;
+    if ( !baseProjectile )
+        return;
+
+    ViewModel* viewModel = baseProjectile->viewModel;
+    if ( !viewModel )
+        return;
+
+    BaseViewModel* baseViewModel = viewModel->instance;
+    if ( !baseViewModel )
+        return;
+
+    ViewmodelLower* lower = baseViewModel->lower;
+    if ( !lower )
+        return;
+
+    if ( lower->lowerWhenCantAttack )
+        lower->lowerWhenCantAttack = false;
+
+    if ( lower->rotateAngle != 0.f )
+        lower->rotateAngle = 0.f;
 }
 
 void ftHitOverride() {
@@ -477,7 +489,9 @@ void ftHitOverride() {
         if ( !buffer || ( count <= 1 || count > 65565 ) )
             return;
 
-        auto [ _, entries ] = buffer->Get();
+        // The backing array is sized past the entry count, so copy the used
+        // entries only. Array::Get would refuse the whole thing.
+        auto entries = buffer->ReadAll( count );
         if ( !entries )
             return;
 
@@ -550,7 +564,6 @@ void ftSlow() {
     ftWeaponModifications();
     ftAutoResetCrafting();
     ftHitOverride();
-    ftMovementSlow();
 }
 
 void ftFast() {

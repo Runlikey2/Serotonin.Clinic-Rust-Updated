@@ -3,8 +3,6 @@
 #include "global.h"
 #include "pch.h"
 
-#define WATCH
-
 #ifdef DEBUG
 #define LOG( msg, ... ) { \
 	char __buffer[ 256 ]{}; \

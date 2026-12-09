@@ -1,15 +1,15 @@
 #include "../pch.h"
 #include "serotonin.h"
 #include "../config/config.h"
-#include "../interaction/crocus/sdk/CoreSDK.h"
-#include "../interaction/crocus/sdk/SafeOSD.h"
+#include "../render/renderi.h"
+#include "../input/input.h"
 #include "../global.h"
 #include "../math/vector.h"
 #include "../cheat/structs.h"
 #include "../cheat/registry.h"
 
-extern CoreSDK_KeyStates lKeyStates;
-extern CoreSDK_KeyStates lPreviousKeyStates;
+extern KeyStates lKeyStates;
+extern KeyStates lPreviousKeyStates;
 extern POINT lCursorPosition;
 extern POINT lPreviousCursorPosition;
 
@@ -24,55 +24,46 @@ float yOffset;
 
 uint64_t g_MenuFrameCount;
 
-SAFE_OSD_INLINE void DrawFilledRect( const Rect& rect, uint32_t color, float radius = 0.f ) {
-	SafeOSD_AddFilledRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, color, radius );
+__forceinline void DrawFilledRect( const Rect& rect, uint32_t color, float radius = 0.f ) {
+	DrawFilledRect( rect.x, rect.y, rect.w, rect.h, color, radius );
 }
 
-SAFE_OSD_INLINE void DrawFilledRect2( const Vector2& TopLeft, const Vector2& BottomRight, uint32_t Color ) {
-	SafeOSD_AddFilledRect( ( SafeOSD_Context* )hRender, TopLeft.x, TopLeft.y, BottomRight.x - TopLeft.x, BottomRight.y - TopLeft.y, Color );
+__forceinline void DrawFilledRect2( const Vector2& TopLeft, const Vector2& BottomRight, uint32_t Color ) {
+	DrawFilledRect( TopLeft.x, TopLeft.y, BottomRight.x - TopLeft.x, BottomRight.y - TopLeft.y, Color );
 }
 
-SAFE_OSD_INLINE void DrawMenuString( float x, float y, const char* string, float size, uint16_t flags, uint32_t color ) {
-	SafeOSD_AddStringA( ( SafeOSD_Context* )hRender, x, y, size, flags | SAFE_OSD_FLAG_LEAN_FONT, color, string );
+__forceinline void DrawMenuString( float x, float y, const char* string, float size, uint16_t flags, uint32_t color ) {
+	DrawStringA( x, y, size, flags | UI_FONT, color, string );
 }
 
-SAFE_OSD_INLINE void DrawString( float x, float y, const char* string, float size, uint16_t flags, uint32_t color ) {
-	flags |= SAFE_OSD_FLAG_SMALL_FONT;
-	SafeOSD_AddStringA( ( SafeOSD_Context* )hRender, x, y, size, flags, color, string );
+__forceinline void DrawString( float x, float y, const char* string, float size, uint16_t flags, uint32_t color ) {
+	DrawStringA( x, y, size, flags | SMALL_FONT, color, string );
 }
 
-SAFE_OSD_INLINE void DrawRect( const Rect& rect, float thickness, uint32_t color ) {
-	SafeOSD_AddRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, thickness, color );
+__forceinline void DrawRect( const Rect& rect, float thickness, uint32_t color ) {
+	DrawRect( rect.x, rect.y, rect.w, rect.h, thickness, color );
 }
 
-SAFE_OSD_INLINE void DrawRect2( const Vector2& TopLeft, const Vector2& BottomRight, uint32_t Color ) {
-	SafeOSD_AddRect( ( SafeOSD_Context* )hRender, TopLeft.x, TopLeft.y, BottomRight.x - TopLeft.x, BottomRight.y - TopLeft.y, 1.f, Color );
+__forceinline void DrawRect2( const Vector2& TopLeft, const Vector2& BottomRight, uint32_t Color ) {
+	DrawRect( TopLeft.x, TopLeft.y, BottomRight.x - TopLeft.x, BottomRight.y - TopLeft.y, 1.f, Color );
 }
 
-SAFE_OSD_INLINE void DrawOutlinedRect( const Rect& rect, uint32_t color ) {
-	SafeOSD_AddRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, 3.f, SAFE_OSD_MAKE_COLOR( 0, 0, 0, 125 ) );
-	SafeOSD_AddRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, 1.f, color );
+__forceinline void DrawOutlinedRect( const Rect& rect, uint32_t color ) {
+	DrawRect( rect.x, rect.y, rect.w, rect.h, 3.f, COL32( 0, 0, 0, 125 ) );
+	DrawRect( rect.x, rect.y, rect.w, rect.h, 1.f, color );
 }
 
-SAFE_OSD_INLINE void DrawCornerRect( const Rect& rect, uint32_t color ) {
-	SafeOSD_AddCornerRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, 1.f, color );
+__forceinline void DrawCornerRect( const Rect& rect, uint32_t color ) {
+	DrawCornerRect( rect.x, rect.y, rect.w, rect.h, 1.f, color );
 }
 
-SAFE_OSD_INLINE void DrawOutlinedCornerRect( const Rect& rect, uint32_t color ) {
-	SafeOSD_AddCornerRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, 3.f, SAFE_OSD_MAKE_COLOR( 0, 0, 0, 125 ) );
-	SafeOSD_AddCornerRect( ( SafeOSD_Context* )hRender, rect.x, rect.y, rect.w, rect.h, 1.f, color );
+__forceinline void DrawOutlinedCornerRect( const Rect& rect, uint32_t color ) {
+	DrawCornerRect( rect.x, rect.y, rect.w, rect.h, 3.f, COL32( 0, 0, 0, 125 ) );
+	DrawCornerRect( rect.x, rect.y, rect.w, rect.h, 1.f, color );
 }
 
-SAFE_OSD_INLINE void DrawLine( float x1, float y1, float x2, float y2, uint32_t color ) {
-	SafeOSD_AddLine( ( SafeOSD_Context* )hRender, x1, y1, x2, y2, 1.f, color );
-}
-
-SAFE_OSD_INLINE void DrawFilledCircle( float x, float y, float radius, uint32_t color ) {
-	SafeOSD_AddFilledCircle( ( SafeOSD_Context* )hRender, x, y, radius, color );
-}
-
-SAFE_OSD_INLINE void DrawCircle( float x, float y, float radius, float thickness, uint32_t color ) {
-	SafeOSD_AddCircle( ( SafeOSD_Context* )hRender, x, y, radius, thickness, color );
+__forceinline void DrawLine( float x1, float y1, float x2, float y2, uint32_t color ) {
+	DrawLine( x1, y1, x2, y2, 1.f, color );
 }
 
 EventType CurrentEventType;
@@ -275,40 +266,12 @@ static const char* const KeyNames[] = {
 
 uint8_t MenuRecentKeyState[ 32 ];
 
-CORE_SDK_INLINE uint16_t MenuGetKeyState( CoreSDK_KeyStates* keyStates, uint8_t key ) {
-#define GET_KS_BYTE( vk ) ( ( vk ) *2 / 8 )
-#define GET_KS_DOWN_BIT( vk ) ( 1 << ( ( ( vk ) % 4 ) * 2 ) )
-#define IS_KEY_DOWN( ks, vk ) ( ( ( ks )[ GET_KS_BYTE( vk ) ] & GET_KS_DOWN_BIT( vk ) ) ? true : false )
-
-	bool isPressed = IS_KEY_DOWN( keyStates->Data, key );
-	bool wasPressed = MenuRecentKeyState[ key / 8 ] & 1 << key % 8;
-
-	if ( isPressed ) {
-		MenuRecentKeyState[ key / 8 ] |= 1 << key % 8;
-	}
-	else {
-		MenuRecentKeyState[ key / 8 ] &= ~( 1 << key % 8 );
-	}
-
-	uint16_t ret = 0;
-
-	if ( isPressed ) {
-		ret |= 0x8000;
-	}
-
-	if ( isPressed && !wasPressed ) {
-		ret |= 0x1;
-	}
-
-	return ret;
-}
-
 bool GetKeyState( const uint8_t& Key, KeyState State ) {
-	return ( MenuGetKeyState( &lKeyStates, Key ) & ( State == PRESSED ? 0x1 : 0x8000 ) );
+	return ( input::GetState( &lKeyStates, Key, MenuRecentKeyState ) & ( State == PRESSED ? 0x1 : 0x8000 ) );
 }
 
 bool GetKeyStateOld( const uint8_t& Key, KeyState State ) {
-	return ( MenuGetKeyState( &lPreviousKeyStates, Key ) & ( State == PRESSED ? 0x1 : 0x8000 ) );
+	return ( input::GetState( &lPreviousKeyStates, Key, MenuRecentKeyState ) & ( State == PRESSED ? 0x1 : 0x8000 ) );
 }
 
 void Tab( float x, float y, const char* name, const Tabs& tab )
@@ -325,14 +288,14 @@ void Tab( float x, float y, const char* name, const Tabs& tab )
 	{
 		if ( SelectedTab == tab )
 		{
-			DrawFilledRect( { x, y, 2.f, 35.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) );
-			DrawFilledRect( { x + 2.f, y, 99.f, 35.f }, SAFE_OSD_MAKE_COLOR( 19, 19, 19, 255 ) );
-			DrawMenuString( x + 14.f, y + 7.f, name, 18.f, 0, SafeOSD_Color::Gray );
+			DrawFilledRect( { x, y, 2.f, 35.f }, COL32( 194, 100, 255, 255 ) );
+			DrawFilledRect( { x + 2.f, y, 99.f, 35.f }, COL32( 19, 19, 19, 255 ) );
+			DrawMenuString( x + 14.f, y + 7.f, name, 18.f, 0, DrawColor::Gray );
 		}
 
 		else
 		{
-			DrawMenuString( x + 14.f, y + 7.f, name, 18.f, 0, SafeOSD_Color::Gray );
+			DrawMenuString( x + 14.f, y + 7.f, name, 18.f, 0, DrawColor::Gray );
 		}
 	}
 }
@@ -351,13 +314,13 @@ void SubTab( float x, float y, const char* name, int tab, int& _tab )
 	{
 		if ( _tab == tab )
 		{
-			DrawFilledRect( { x, y + 6.f, 74.f, 30.f }, SAFE_OSD_MAKE_COLOR( 80, 80, 80, 40 ), 5.f );
-			DrawMenuString( x + 37.f, y + 11.f, name, 18.f, SAFE_OSD_FLAG_ALIGN_CENTER, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) );
+			DrawFilledRect( { x, y + 6.f, 74.f, 30.f }, COL32( 80, 80, 80, 40 ), 5.f );
+			DrawMenuString( x + 37.f, y + 11.f, name, 18.f, ALIGN_CENTER, COL32( 194, 100, 255, 255 ) );
 		}
 
 		else
 		{
-			DrawMenuString( x + 37.f, y + 11.f, name, 18.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
+			DrawMenuString( x + 37.f, y + 11.f, name, 18.f, ALIGN_CENTER, DrawColor::Gray );
 		}
 	}
 }
@@ -368,10 +331,10 @@ void Groupbox( float x, float y, float width, float height, const char* label, b
 {
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawFilledRect( { x, y, width, height }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
-		DrawFilledRect( { x + 1.f, y + 1.f, width - 2.f, height - 2 }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 20, 20, 20, 255 ) : SAFE_OSD_MAKE_COLOR( 18, 18, 18, 255 ) ), 2.f );
-		DrawFilledRect( { x + 1.f, y + 1.f, width - 2.f, 29.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 31, 31, 31, 255 ) : SAFE_OSD_MAKE_COLOR( 26, 26, 26, 255 ) ), 2.f );
-		DrawMenuString( x + 8.f, y + 7.f, label, 16.f, 0, SafeOSD_Color::Gray );
+		DrawFilledRect( { x, y, width, height }, ( cvarBrightMenu ? COL32( 38, 38, 38, 255 ) : COL32( 23, 23, 23, 255 ) ), 2.f );
+		DrawFilledRect( { x + 1.f, y + 1.f, width - 2.f, height - 2 }, ( cvarBrightMenu ? COL32( 20, 20, 20, 255 ) : COL32( 18, 18, 18, 255 ) ), 2.f );
+		DrawFilledRect( { x + 1.f, y + 1.f, width - 2.f, 29.f }, ( cvarBrightMenu ? COL32( 31, 31, 31, 255 ) : COL32( 26, 26, 26, 255 ) ), 2.f );
+		DrawMenuString( x + 8.f, y + 7.f, label, 16.f, 0, DrawColor::Gray );
 	}
 
 	if ( set ) {
@@ -396,16 +359,16 @@ void Toggle( float x, float y, bool& value, const char* label )
 
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawFilledRect( { x, y, 12.f, 12.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
+		DrawFilledRect( { x, y, 12.f, 12.f }, ( cvarBrightMenu ? COL32( 38, 38, 38, 255 ) : COL32( 23, 23, 23, 255 ) ), 2.f );
 		if ( cvarBrightMenu )
-			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, value ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, value ? COL32( 194, 100, 255, 255 ) : COL32( 28, 28, 28, 255 ), 2.f );
 		else
-			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, value ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 2.f );
-		DrawMenuString( x + 18.f, y - 3.f, label, 16.f, 0, SafeOSD_Color::Gray );
+			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, value ? COL32( 194, 100, 255, 255 ) : COL32( 23, 23, 23, 255 ), 2.f );
+		DrawMenuString( x + 18.f, y - 3.f, label, 16.f, 0, DrawColor::Gray );
 	}
 }
 
-void Toggle2( float x, float y, bool* value, const char* label, uint32_t color = SafeOSD_Color::Gray )
+void Toggle2( float x, float y, bool* value, const char* label, uint32_t color = DrawColor::Gray )
 {
 	if ( CurrentEventType == MOUSE_DOWN )
 	{
@@ -417,11 +380,11 @@ void Toggle2( float x, float y, bool* value, const char* label, uint32_t color =
 
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawFilledRect( { x, y, 12.f, 12.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
+		DrawFilledRect( { x, y, 12.f, 12.f }, ( cvarBrightMenu ? COL32( 38, 38, 38, 255 ) : COL32( 23, 23, 23, 255 ) ), 2.f );
 		if ( cvarBrightMenu )
-			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, *value ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, *value ? COL32( 194, 100, 255, 255 ) : COL32( 28, 28, 28, 255 ), 2.f );
 		else
-			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, *value ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 1.f, 10.f, 10.f }, *value ? COL32( 194, 100, 255, 255 ) : COL32( 23, 23, 23, 255 ), 2.f );
 		DrawMenuString( x + 18.f, y - 3.f, label, 16.f, 0, color );
 	}
 }
@@ -443,27 +406,27 @@ void SliderInt( float x, float y, int& value, float min, float max, const char* 
 		char buffer[ 8 ];
 		crt::snprintf( buffer, 8, S( "%d%ls" ), value, unit );
 
-		DrawMenuString( x, y, label, 16.f, 0, SafeOSD_Color::Gray );
-		DrawMenuString( x + 166.f, y, buffer, 16.f, SAFE_OSD_FLAG_ALIGN_RIGHT, SafeOSD_Color::Gray );
+		DrawMenuString( x, y, label, 16.f, 0, DrawColor::Gray );
+		DrawMenuString( x + 166.f, y, buffer, 16.f, ALIGN_RIGHT, DrawColor::Gray );
 
 		if ( cvarBrightMenu )
 		{
-			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ), 2.f );
-			DrawFilledRect( { x + 1.f, y + 21.f, 164.f, 7.f }, SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, COL32( 38, 38, 38, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 21.f, 164.f, 7.f }, COL32( 28, 28, 28, 255 ), 2.f );
 		}
 
 		else
 		{
-			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, COL32( 23, 23, 23, 255 ), 2.f );
 		}
 
 		if ( value < 0.5f )
 			return;
 
 		if ( cvarBrightMenu )
-			DrawFilledRect( { x + 1.f, y + 21.f, ( ( ( value ) * 166.f ) / max ), 7.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 21.f, ( ( ( value ) * 166.f ) / max ), 7.f }, COL32( 194, 100, 255, 255 ), 2.f );
 		else
-			DrawFilledRect( { x, y + 20.f, ( ( ( value ) * 166.f ) / max ), 9.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, ( ( ( value ) * 166.f ) / max ), 9.f }, COL32( 194, 100, 255, 255 ), 2.f );
 	}
 }
 
@@ -484,27 +447,27 @@ void SliderFloat( float x, float y, float& value, float min, float max, const ch
 		char buffer[ 16 ];
 		crt::snprintf( buffer, 16, fmt, value );
 
-		DrawMenuString( x, y, label, 16.f, 0, SafeOSD_Color::Gray );
-		DrawMenuString( x + 166.f, y, buffer, 16.f, SAFE_OSD_FLAG_ALIGN_RIGHT, SafeOSD_Color::Gray );
+		DrawMenuString( x, y, label, 16.f, 0, DrawColor::Gray );
+		DrawMenuString( x + 166.f, y, buffer, 16.f, ALIGN_RIGHT, DrawColor::Gray );
 
 		if ( cvarBrightMenu )
 		{
-			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ), 2.f );
-			DrawFilledRect( { x + 1.f, y + 21.f, 164.f, 7.f }, SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, COL32( 38, 38, 38, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 21.f, 164.f, 7.f }, COL32( 28, 28, 28, 255 ), 2.f );
 		}
 
 		else
 		{
-			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, 166.f, 9.f }, COL32( 23, 23, 23, 255 ), 2.f );
 		}
 
 		if ( percentage < 0.01f )
 			return;
 
 		if ( cvarBrightMenu )
-			DrawFilledRect( { x + 1.f, y + 21.f, percentage * 167.f, 7.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 21.f, percentage * 167.f, 7.f }, COL32( 194, 100, 255, 255 ), 2.f );
 		else
-			DrawFilledRect( { x, y + 20.f, percentage * 167.f, 9.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, percentage * 167.f, 9.f }, COL32( 194, 100, 255, 255 ), 2.f );
 	}
 }
 
@@ -526,27 +489,27 @@ void SliderInt2( float x, float y, int* value, float min, float max, const char*
 		char buffer[ 16 ];
 		crt::snprintf( buffer, 16, S( "%d%ls" ), *value, unit );
 
-		DrawMenuString( x, y, label, 16.f, 0, SafeOSD_Color::Gray );
-		DrawMenuString( x + 167, y, buffer, 16.f, SAFE_OSD_FLAG_ALIGN_RIGHT, SafeOSD_Color::Gray );
+		DrawMenuString( x, y, label, 16.f, 0, DrawColor::Gray );
+		DrawMenuString( x + 167, y, buffer, 16.f, ALIGN_RIGHT, DrawColor::Gray );
 
 		if ( cvarBrightMenu )
 		{
-			DrawFilledRect( { x, y + 20.f, 167.f, 9.f }, SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ), 2.f );
-			DrawFilledRect( { x + 1.f, y + 21.f, 165.f, 7.f }, SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, 167.f, 9.f }, COL32( 38, 38, 38, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 21.f, 165.f, 7.f }, COL32( 28, 28, 28, 255 ), 2.f );
 		}
 
 		else
 		{
-			DrawFilledRect( { x, y + 20.f, 167.f, 9.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, 167.f, 9.f }, COL32( 23, 23, 23, 255 ), 2.f );
 		}
 
 		if ( percentage < 0.01f )
 			return;
 
 		if ( cvarBrightMenu )
-			DrawFilledRect( { x + 1.f, y + 21.f, percentage * 167.f, 7.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ), 2.f );
+			DrawFilledRect( { x + 1.f, y + 21.f, percentage * 167.f, 7.f }, COL32( 194, 100, 255, 255 ), 2.f );
 		else
-			DrawFilledRect( { x, y + 20.f, percentage * 167.f, 9.f }, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ), 2.f );
+			DrawFilledRect( { x, y + 20.f, percentage * 167.f, 9.f }, COL32( 194, 100, 255, 255 ), 2.f );
 	}
 }
 
@@ -594,19 +557,19 @@ void Keybind( float x, float y, const char* label, int* key, bool show = false, 
 	if ( CurrentEventType == REPAINT )
 	{
 		if ( show )
-			DrawMenuString( x, y - 2.f, label, 16.f, 0, SafeOSD_Color::Gray );
+			DrawMenuString( x, y - 2.f, label, 16.f, 0, DrawColor::Gray );
 
-		DrawFilledRect( { x + 100.f, y,     width, 14.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 3.f );
-		DrawFilledRect( { x + 101.f, y + 1.f, width - 2.f, 12.f }, SAFE_OSD_MAKE_COLOR( 26, 26, 26, 255 ), 3.f );
+		DrawFilledRect( { x + 100.f, y,     width, 14.f }, COL32( 23, 23, 23, 255 ), 3.f );
+		DrawFilledRect( { x + 101.f, y + 1.f, width - 2.f, 12.f }, COL32( 26, 26, 26, 255 ), 3.f );
 
 		if ( active && waiting )
 		{
-			DrawMenuString( x + 100.f + ( width * 0.5f ), y, S( "..." ), 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
+			DrawMenuString( x + 100.f + ( width * 0.5f ), y, S( "..." ), 12.f, ALIGN_CENTER, DrawColor::Gray );
 		}
 
 		else
 		{
-			DrawMenuString( x + 100.f + ( width * 0.5f ), y, KeyNames[ *key ], 12.f, SAFE_OSD_FLAG_ALIGN_CENTER, SafeOSD_Color::Gray );
+			DrawMenuString( x + 100.f + ( width * 0.5f ), y, KeyNames[ *key ], 12.f, ALIGN_CENTER, DrawColor::Gray );
 		}
 	}
 }
@@ -644,8 +607,8 @@ void ColorPicker( float x, float y, uint32_t* color, bool alpha, const char* lab
 
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawFilledRect( { x, y, 20.f, 12.f }, SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ), 2.f );
-		DrawFilledRect( { x + 1.f, y + 1.f, 18.f, 10.f }, SAFE_OSD_MAKE_COLOR( clr->r, clr->g, clr->b, clr->a ), 2.f );
+		DrawFilledRect( { x, y, 20.f, 12.f }, COL32( 23, 23, 23, 255 ), 2.f );
+		DrawFilledRect( { x + 1.f, y + 1.f, 18.f, 10.f }, COL32( clr->r, clr->g, clr->b, clr->a ), 2.f );
 
 		if ( lActiveColor == hash )
 		{
@@ -713,16 +676,16 @@ void Combo( float x, float y, const char* label, uint64_t chash, int* value, std
 
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawMenuString( x + 13.f, y, label, 16.f, 0, SafeOSD_Color::Gray );
-		DrawFilledRect( { x + 13.f, y + 20.f, 165.f, 23.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
-		DrawMenuString( x + 20.f, y + 23.f, options.begin()[ *value ], 16.f, 0, SafeOSD_Color::Gray );
+		DrawMenuString( x + 13.f, y, label, 16.f, 0, DrawColor::Gray );
+		DrawFilledRect( { x + 13.f, y + 20.f, 165.f, 23.f }, ( cvarBrightMenu ? COL32( 28, 28, 28, 255 ) : COL32( 23, 23, 23, 255 ) ), 2.f );
+		DrawMenuString( x + 20.f, y + 23.f, options.begin()[ *value ], 16.f, 0, DrawColor::Gray );
 
 		if ( active )
 		{
 			for ( int i = 0; i < options.size(); i++ )
 			{
-				DrawFilledRect( { x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ) );
-				DrawMenuString( x + 20.f, y + 43.f + ( ( float )i * 23.f ) + 2.f, options.begin()[ i ], 16.f, 0, Rect( x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f ).Contains(lCursorPosition) ? SafeOSD_Color::White : SafeOSD_Color::Gray );
+				DrawFilledRect( { x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f }, ( cvarBrightMenu ? COL32( 28, 28, 28, 255 ) : COL32( 23, 23, 23, 255 ) ) );
+				DrawMenuString( x + 20.f, y + 43.f + ( ( float )i * 23.f ) + 2.f, options.begin()[ i ], 16.f, 0, Rect( x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f ).Contains(lCursorPosition) ? DrawColor::White : DrawColor::Gray );
 			}
 		}
 	}
@@ -764,19 +727,19 @@ void MultiCombo( float x, float y, const char* label, uint64_t chash, std::initi
 		
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawMenuString( x + 13.f, y, label, 16.f, 0, SafeOSD_Color::Gray );
-		DrawFilledRect( { x + 13.f, y + 20.f, 165.f, 23.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
+		DrawMenuString( x + 13.f, y, label, 16.f, 0, DrawColor::Gray );
+		DrawFilledRect( { x + 13.f, y + 20.f, 165.f, 23.f }, ( cvarBrightMenu ? COL32( 28, 28, 28, 255 ) : COL32( 23, 23, 23, 255 ) ), 2.f );
 		
 		if ( active )
 		{
 			for ( int i = 0; i < options.size(); i++ )
 			{
-				DrawFilledRect( { x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ) );
+				DrawFilledRect( { x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f }, ( cvarBrightMenu ? COL32( 28, 28, 28, 255 ) : COL32( 23, 23, 23, 255 ) ) );
 		
 				if ( *options.begin()[ i ].second )
-					DrawMenuString( x + 20.f, y + 43.f + ( ( float )i * 23.f ) + 2.f, options.begin()[ i ].first, 16.f, 0, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) );
+					DrawMenuString( x + 20.f, y + 43.f + ( ( float )i * 23.f ) + 2.f, options.begin()[ i ].first, 16.f, 0, COL32( 194, 100, 255, 255 ) );
 				else
-					DrawMenuString( x + 20.f, y + 43.f + ( ( float )i * 23.f ) + 2.f, options.begin()[ i ].first, 16.f, 0, Rect( x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f ).Contains(lCursorPosition) ? SafeOSD_Color::White : SafeOSD_Color::Gray );
+					DrawMenuString( x + 20.f, y + 43.f + ( ( float )i * 23.f ) + 2.f, options.begin()[ i ].first, 16.f, 0, Rect( x + 13.f, y + 43.f + ( ( float )i * 23.f ), 165.f, 23.f ).Contains(lCursorPosition) ? DrawColor::White : DrawColor::Gray );
 			}
 		}
 		
@@ -794,10 +757,10 @@ void MultiCombo( float x, float y, const char* label, uint64_t chash, std::initi
 		crt::snprintf( buffer, 32, S( "%d" ), true_count );
 
 		if ( true_count == 0 )
-			DrawMenuString( x + 20.f, y + 23.f, S( "-" ), 16.f, 0, SafeOSD_Color::Gray );
+			DrawMenuString( x + 20.f, y + 23.f, S( "-" ), 16.f, 0, DrawColor::Gray );
 		
 		else
-			DrawMenuString( x + 20.f, y + 23.f, buffer, 16.f, 0, SafeOSD_Color::Gray );
+			DrawMenuString( x + 20.f, y + 23.f, buffer, 16.f, 0, DrawColor::Gray );
 	}
 }
 
@@ -827,9 +790,9 @@ void Button( float x, float y, const Vector2& ButtonSize, const char* m_Name, vo
 
 	if ( CurrentEventType == REPAINT )
 	{
-		DrawFilledRect( { x, y, ButtonSize.x, ButtonSize.y }, SAFE_OSD_MAKE_COLOR( 31, 31, 31, 255 ), 2.f );
-		DrawFilledRect( { x + 1.f, y + 1.f, ButtonSize.x - 2.f, ButtonSize.y - 2.f }, ( cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 28, 28, 28, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) ), 2.f );
-		DrawMenuString( x + ButtonSize.x / 2.f, y + 3.f + lol, m_Name, 16.f, SAFE_OSD_FLAG_ALIGN_CENTER, active ? SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) : SafeOSD_Color::Gray );
+		DrawFilledRect( { x, y, ButtonSize.x, ButtonSize.y }, COL32( 31, 31, 31, 255 ), 2.f );
+		DrawFilledRect( { x + 1.f, y + 1.f, ButtonSize.x - 2.f, ButtonSize.y - 2.f }, ( cvarBrightMenu ? COL32( 28, 28, 28, 255 ) : COL32( 23, 23, 23, 255 ) ), 2.f );
+		DrawMenuString( x + ButtonSize.x / 2.f, y + 3.f + lol, m_Name, 16.f, ALIGN_CENTER, active ? COL32( 194, 100, 255, 255 ) : DrawColor::Gray );
 	}
 }
 
@@ -847,13 +810,13 @@ void TestTab( float x, float y, const char* name, int tab, int& _tab )
 	{
 		if ( _tab == tab )
 		{
-			DrawFilledRect( { x + 2.f, y, 188.f, 32.f }, SAFE_OSD_MAKE_COLOR( 20, 20, 20, 255 ) );
-			DrawMenuString( x + 10.f, y + 7.f, name, 16.f, 0, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) );
+			DrawFilledRect( { x + 2.f, y, 188.f, 32.f }, COL32( 20, 20, 20, 255 ) );
+			DrawMenuString( x + 10.f, y + 7.f, name, 16.f, 0, COL32( 194, 100, 255, 255 ) );
 		}
 
 		else
 		{
-			DrawMenuString( x + 10.f, y + 7.f, name, 16.f, 0, SafeOSD_Color::Gray );
+			DrawMenuString( x + 10.f, y + 7.f, name, 16.f, 0, DrawColor::Gray );
 		}
 	}
 }
@@ -896,15 +859,15 @@ void DrawMenuBackground( float xPosition, float yPosition ) {
 	lMenu.location.x = xPosition;
 	lMenu.location.y = yPosition;
 
-	DrawFilledRect( { xPosition, yPosition, 525.f, 490.f }, cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) );
-	DrawFilledRect( { xPosition + 1.f, yPosition + 1.f, 523.f, 488.f }, SAFE_OSD_MAKE_COLOR( 15, 15, 15, 255 ) );
+	DrawFilledRect( { xPosition, yPosition, 525.f, 490.f }, cvarBrightMenu ? COL32( 38, 38, 38, 255 ) : COL32( 23, 23, 23, 255 ) );
+	DrawFilledRect( { xPosition + 1.f, yPosition + 1.f, 523.f, 488.f }, COL32( 15, 15, 15, 255 ) );
 
-	DrawFilledRect( { xPosition + 1.f,   yPosition + 1.f, 523.f, 40.f }, cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 31, 31, 31, 255 ) : SAFE_OSD_MAKE_COLOR( 26, 26, 26, 255 ) );
-	DrawFilledRect( { xPosition + 101.f, yPosition + 41.f, 1.f, 448.f }, cvarBrightMenu ? SAFE_OSD_MAKE_COLOR( 38, 38, 38, 255 ) : SAFE_OSD_MAKE_COLOR( 23, 23, 23, 255 ) );
-	DrawFilledRect( { xPosition + 102.f, yPosition + 41.f, 422.f, 448.f }, SAFE_OSD_MAKE_COLOR( 18, 18, 18, 255 ) );
+	DrawFilledRect( { xPosition + 1.f,   yPosition + 1.f, 523.f, 40.f }, cvarBrightMenu ? COL32( 31, 31, 31, 255 ) : COL32( 26, 26, 26, 255 ) );
+	DrawFilledRect( { xPosition + 101.f, yPosition + 41.f, 1.f, 448.f }, cvarBrightMenu ? COL32( 38, 38, 38, 255 ) : COL32( 23, 23, 23, 255 ) );
+	DrawFilledRect( { xPosition + 102.f, yPosition + 41.f, 422.f, 448.f }, COL32( 18, 18, 18, 255 ) );
 
-	DrawMenuString( xPosition + 10.f, yPosition + 11.f, S( "serotonin" ), 18.f, 0, SafeOSD_Color::White );
-	DrawMenuString( xPosition + 68.f, yPosition + 11.f, S( ".clinic" ), 18.f, 0, SAFE_OSD_MAKE_COLOR( 194, 100, 255, 255 ) );
+	DrawMenuString( xPosition + 10.f, yPosition + 11.f, S( "serotonin" ), 18.f, 0, DrawColor::White );
+	DrawMenuString( xPosition + 68.f, yPosition + 11.f, S( ".clinic" ), 18.f, 0, COL32( 194, 100, 255, 255 ) );
 }
 
 bool AcceptedDisclaimer = false;
@@ -919,8 +882,8 @@ void DoWarning()
 {
 	if ( CurrentEventType == REPAINT ) {
 		Groupbox( ( g_DisplaySize.w * 0.5f ) - 150.f, ( g_DisplaySize.h * 0.5f ) - 75.f, 300, 150, S( "Disclaimer" ) );
-		DrawMenuString( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) - 30.f, S( "If you experience laggy visuals in game, press F1" ), 16.f, 0, SafeOSD_Color::Gray );
-		DrawMenuString( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) - 12.f, S( "while in game to fix it." ), 16.f, 0, SafeOSD_Color::Gray );
+		DrawMenuString( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) - 30.f, S( "If you experience laggy visuals in game, press F1" ), 16.f, 0, DrawColor::Gray );
+		DrawMenuString( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) - 12.f, S( "while in game to fix it." ), 16.f, 0, DrawColor::Gray );
 	}
 
 	Button( ( g_DisplaySize.w * 0.5f ) - 130.f, ( g_DisplaySize.h * 0.5f ) + 20.f, Vector2( 260.f, 30.f ), S( "OK" ), AcceptDisclaimer, 3.f );
@@ -971,11 +934,11 @@ void DrawRadar() {
 	float x = lRadar.x;
 	float y = lRadar.y;
 
-	DrawFilledCircle( x, y, cvarRadar.mRadius, SAFE_OSD_MAKE_COLOR( 0, 0, 0, 128 ) );
-	DrawFilledCircle( x, y, 4.f, SAFE_OSD_MAKE_COLOR( 150, 150, 150, 255 ) );
+	DrawFilledCircle( x, y, cvarRadar.mRadius, COL32( 0, 0, 0, 128 ) );
+	DrawFilledCircle( x, y, 4.f, COL32( 150, 150, 150, 255 ) );
 
-	DrawCircle( x, y, cvarRadar.mRadius * 0.33f, 1.f, SAFE_OSD_MAKE_COLOR( 150, 150, 150, 128 ) );
-	DrawCircle( x, y, cvarRadar.mRadius * 0.66f, 1.f, SAFE_OSD_MAKE_COLOR( 150, 150, 150, 128 ) );
+	DrawCircle( x, y, cvarRadar.mRadius * 0.33f, 1.f, COL32( 150, 150, 150, 128 ) );
+	DrawCircle( x, y, cvarRadar.mRadius * 0.66f, 1.f, COL32( 150, 150, 150, 128 ) );
 }
 
 void DrawRadarBlip( Vector3 cameraPosition, Vector3 position, float cameraYaw, uint32_t color ) {
@@ -1002,7 +965,7 @@ void DrawCrosshair( float x, float y, float S, float G, int T, float oS )
 	int Dlt = 0;
 
 	Color_ clr = *( Color_* )&cvarCrosshair.mColor.mValue;
-	uint32_t black = SAFE_OSD_MAKE_COLOR( 0, 0, 0, clr.a );
+	uint32_t black = COL32( 0, 0, 0, clr.a );
 
 	if ( cvarCrosshair.mOutline ) 
 	{
@@ -1341,6 +1304,7 @@ void EventBus( EventType Event ) {
 				VISUAL_OPTIONS( "Traps", cvarDroppedTraps );
 				VISUAL_OPTIONS( "Misc", cvarDroppedMisc );
 				VISUAL_OPTIONS( "Components", cvarDroppedComponent );
+				VISUAL_OPTIONS( "Blueprints", cvarDroppedBlueprint );
 				VISUAL_OPTIONS( "Electrical", cvarDroppedElectrical );
 				VISUAL_OPTIONS( "Fun", cvarDroppedFun );
 
@@ -1553,9 +1517,6 @@ void EventBus( EventType Event ) {
 			Keybind( xPosition + 126, yPosition + 191, S( "Battle Mode Key" ), &cvarBattleMode.mKey, false );
 
 			Toggle2( xPosition + 126, yPosition + 268, &cvarFastLoot, S( "Fast Loot" ) );
-
-			Toggle2( xPosition + 126, yPosition + 288, &cvarLootWithoutUntie.mEnabled, S( "Loot Without Untie" ) );
-			Keybind( xPosition + 156, yPosition + 288, S( "Loot Without Untie Key" ), &cvarLootWithoutUntie.mKey, false, 40.f );
 
 			Toggle2( xPosition + 126, yPosition + 308, &cvarInstantRevive.mEnabled, S( "Instant Revive" ) );
 			Keybind( xPosition + 156, yPosition + 308, S( "Instant Revive Key" ), &cvarInstantRevive.mKey, false, 40.f );

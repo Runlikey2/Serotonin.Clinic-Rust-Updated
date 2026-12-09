@@ -8,4 +8,5 @@ namespace wini {
     bool ReadMemory( uintptr_t address, void* buffer, size_t size );
     bool WriteMemory( uintptr_t address, void* buffer, size_t size );
     bool Initialize( uint32_t processID );
+    void Shutdown();
 }

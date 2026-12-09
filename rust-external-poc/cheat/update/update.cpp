@@ -2,7 +2,6 @@
 #include "update.h"
 #include "../features/features.h"
 #include "../../input/input.h"
-#include "../../interaction/crocus/sdk/Watch.h"
 #include "../../config/config.h"
 #include "../syncer/syncer.h"
 
@@ -22,17 +21,7 @@ void tUpdate() {
     while ( uRunning[ 0 ] ) {
         utility::Mutex mutex( &uRunLock );
 
-#ifdef WATCH
-        fWaitForWatchStats( StatType::CountFailure, 100 );
-
-        uint64_t _;
-        if ( CORE_SDK_FAIL( Watch_GetProcess( &_ ) ) ) {
-            uRunning[ 0 ] = false;
-            break;
-        }
-#else
         WaitForSingleObject( uSyncEvents[ 1 ], 100 );
-#endif
 
         Players* msg = nullptr;
         while ( qUpdate.try_pop( msg ) ) {

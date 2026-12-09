@@ -5,7 +5,7 @@
 #include "../aimbot/aimbot.h"
 #include "../../ui/serotonin.h"
 #include "../../config/config.h"
-#include "../../interaction/crocus/sdk/SafeOSD.h"
+#include "../../interaction/overlay/overlay.h"
 #include "../remote_call/remote_call.h"
 #include "../registry.h"
 #include "../syncer/syncer.h"
@@ -31,6 +31,8 @@ struct RenderContext {
 };
 
 static RenderContext lContext;
+
+constexpr const static int cViewMatrixPolls = 8;
 
 bool WorldToScreen( Vector3* world, Vector2* screen ) {
     float w = Vector3( lContext.mViewMatrix._14, lContext.mViewMatrix._24, lContext.mViewMatrix._34 ).Dot( *world ) + lContext.mViewMatrix._44;
@@ -66,12 +68,28 @@ bool ShouldDraw() {
     if ( !camera )
         return false;
 
-    auto [ viewMatrix, cameraPosition ] =
-        ReadMemory<Matrix4x4, Vector3>(
-            camera, {
-                0x30C, 
-                0x454 
-            }, lContext.mCacheBuffer );
+    Matrix4x4 viewMatrix {};
+    Vector3 cameraPosition {};
+
+    /*
+    Unity does bs so we have to rely on cameras own refresh offset
+    */
+    for ( int poll = 0; poll < cViewMatrixPolls; poll++ ) {
+        auto [ matrix, position ] =
+            ReadMemory<Matrix4x4, Vector3>(
+                camera, {
+                    Unity::Offsets::Camera::m_CullingMatrix,
+                    Unity::Offsets::Camera::m_LastPosition
+                }, lContext.mCacheBuffer );
+
+        viewMatrix = matrix;
+        cameraPosition = position;
+
+        if ( memcmp( &viewMatrix, &lContext.mViewMatrix, sizeof( Matrix4x4 ) ) != 0 )
+            break;
+
+        Sleep( 1 );
+    }
 
     lContext.mViewMatrix = viewMatrix;
     lContext.mCameraPosition = cameraPosition;
@@ -202,10 +220,30 @@ void DrawDroppedItems( ImVector<IEntity>& entities ) {
         if ( entity.mDestroyed )
             continue;
 
-        if ( entity.mCategory < 0 || entity.mCategory >= _countof( sVisuals ) )
-            continue;
+        /*
+        Every dropped item is the same burlap sack prefab, only the item id splits them
+        */
+        static int sBlueprintItemIds[] = {
+            -1896395719,    // blueprintbook
+            -143481979,     // blueprintfragment
+            -1716287874     // blueprintpage
+        };
 
-        Visual* visual = sVisuals[ entity.mCategory ];
+        Visual* visual = nullptr;
+
+        for ( int itemid : sBlueprintItemIds ) {
+            if ( entity.mItemId == itemid ) {
+                visual = &cvarDroppedBlueprint;
+                break;
+            }
+        }
+
+        if ( !visual ) {
+            if ( entity.mCategory < 0 || entity.mCategory >= _countof( sVisuals ) )
+                continue;
+
+            visual = sVisuals[ entity.mCategory ];
+        }
         if ( !visual )
             continue;
 
@@ -584,6 +622,13 @@ void Aimbot( double deltaTime ) {
 
 void tRender() {
     uRunning[ 2 ] = true;
+
+    // The overlay window belongs to whichever thread pumps it, which is this one
+    if ( !gOverlay.Initialize() ) {
+        uRunning[ 2 ] = false;
+        return;
+    }
+
     utility::Timer<TimeUnit::seconds> tTimer;
     config::LoadDefaults();
     config::Load( S( "Config.ini" ) );
@@ -599,11 +644,7 @@ void tRender() {
     );
 
     while ( uRunning[ 0 ] ) {
-#ifdef WATCH
-        fWaitForWatchStats( StatType::CountFailure, 100 );
-#else
         WaitForSingleObject( uSyncEvents[ 0 ], 100 );
-#endif
 
         Message* msg = nullptr;
         while ( qRender.try_pop( msg ) ) {
@@ -628,8 +669,12 @@ void tRender() {
             }
         }
 
-        if ( !cvarUnfocusedRender && !uWindowFocused )
+        if ( !cvarUnfocusedRender && !uWindowFocused ) {
+            // An empty frame still has to be presented or the last one stays on screen
+            BeginFrame();
+            EndFrame();
             continue;
+        }
 
         input::BeginFrame();
         BeginFrame();
@@ -747,6 +792,8 @@ void tRender() {
         EndFrame();
         input::EndFrame();
     }
+
+    gOverlay.Shutdown();
 
     uRunning[ 2 ] = false;
 }

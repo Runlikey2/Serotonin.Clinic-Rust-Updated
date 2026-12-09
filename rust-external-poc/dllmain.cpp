@@ -1,15 +1,26 @@
 #include "pch.h"
 #include "interaction/windows/windows.h"
-#include "interaction/crocus/crocus.h"
-#include "interaction/crocus/sdk/CoreSDK.h"
-#include "interaction/crocus/sdk/Watch.h"
 #include "cheat/render/render.h"
 #include "cheat/collection/collection.h"
 #include "cheat/update/update.h"
 #include "cheat/syncer/syncer.h"
 
+/*
+tSyncer polls Unity's frame counter on a Sleep( 1 ), and since Windows 10 2004
+timer resolution is per process - the system wide value is already 1ms because
+the game raises it, but a process that has not asked gets the default 15.6ms
+granularity. Measured here: Sleep( 1 ) takes a median 15.54ms unraised against
+1.50ms raised, so every frame was being noticed up to two frames late and the
+camera read with it. timeBeginPeriod is the documented door to this, it just
+calls through to here.
+*/
+extern "C" long __stdcall NtSetTimerResolution( unsigned long desired, unsigned char set, unsigned long* current );
+
+constexpr const static unsigned long cTimerResolution = 5000;    // 0.5ms, in 100ns units
+
 bool lPopulatedClasses;
 int lPopulateClassesTries;
+bool lRaisedTimerResolution;
 
 struct ClassLookup {
     Il2CppClass** mValue;
@@ -30,13 +41,14 @@ ClassLookup lClasses[] = {
     { nullptr, &Graphics::static_fields, ConVar_Graphics_Static_TypeDefinitionIndex },
     { nullptr, &TOD_Sky::static_fields, TOD_Sky_Static_TypeDefinitionIndex },
     { nullptr, &ItemIcon::static_fields, ItemIcon_Static_TypeDefinitionIndex },
-    { nullptr, &CameraUpdateHook::static_fields, CameraUpdateHook_Static_TypeDefinitionIndex },
-    { nullptr, &Server::static_fields, ConVar_Server_Static_TypeDefinitionIndex },
+    { nullptr, &Canvas::static_fields, Canvas_Static_TypeDefinitionIndex },
+    { &Server::klass, &Server::static_fields, ConVar_Server_Static_TypeDefinitionIndex },
     { nullptr, &Client::static_fields, ConVar_Client_Static_TypeDefinitionIndex },
     { nullptr, &GameManager::static_fields, GameManager_Static_TypeDefinitionIndex },
     { nullptr, &CraftingQueue::static_fields, CraftingQueue_Static_TypeDefinitionIndex },
     { nullptr, &World::static_fields, World_Static_TypeDefinitionIndex },
     { nullptr, &StringPool::static_fields, StringPool_TypeDefinitionIndex },
+    { nullptr, &Local::static_fields, Local_Static_TypeDefinitionIndex },
     { &MainCamera::klass, &MainCamera::static_fields, MainCamera_TypeDefinitionIndex },
     { &BasePlayer::klass, nullptr, BasePlayer_TypeDefinitionIndex },
     { &ScientistNPC::klass, nullptr, ScientistNPC_TypeDefinitionIndex },
@@ -55,13 +67,11 @@ ClassLookup lClasses[] = {
     { &LoadingScreen::klass, nullptr, LoadingScreen_TypeDefinitionIndex },
     { &MixerSnapshotManager::klass, nullptr, MixerSnapshotManager_TypeDefinitionIndex },
     { &CraftingQueue::klass, nullptr, CraftingQueue_TypeDefinitionIndex },
-    { &FreeableLootContainer::klass, nullptr, FreeableLootContainer_TypeDefinitionIndex },
     { &BaseLauncher::klass, nullptr, BaseLauncher_TypeDefinitionIndex },
     { &BlowPipeWeapon::klass, nullptr, BlowPipeWeapon_TypeDefinitionIndex }
 };
 
 ParentLookup lParentedClasses[] = {
-    { &MainCamera::klass, nullptr, &SingletonComponent<RustCamera>::static_fields, 2 },
     { &CameraMan::klass, nullptr, &SingletonComponent<CameraMan>::static_fields, 1 },
     { &LoadingScreen::klass, nullptr, &SingletonComponent<LoadingScreen>::static_fields, 1 },
     { &MixerSnapshotManager::klass, nullptr, &SingletonComponent<MixerSnapshotManager>::static_fields, 1 },
@@ -69,8 +79,8 @@ ParentLookup lParentedClasses[] = {
 };
 
 bool PopulateClasses() {
-    static uintptr_t sTypeInfoDefinitionTableAddress = Relative32( 
-        FindPatternImageRemote( hGameAssembly, S( "\x48\xF7\xE1\x48\x8B\xCA\x48\xC1\xE9\x04\xBA\x08\x00\x00\x00" ) ) + 21, 3 );
+    static uintptr_t sTypeInfoDefinitionTableAddress = Relative32(
+        FindPatternImageRemote( hGameAssembly, S( "48 8B 0D ?? ?? ?? ?? 48 63 D0 ?? ?? ?? ?? 48 85 C9 74 37" ) ), 3 );
 
     if ( !sTypeInfoDefinitionTableAddress ) 
         return false;
@@ -108,11 +118,11 @@ bool PopulateClasses() {
     for ( ParentLookup& lookup : lParentedClasses ) {
         Il2CppClass* klass = *lookup.mStart;
 
-        while ( lookup.mDepth-- ) {
+        for ( int depth = 0; depth < lookup.mDepth; depth++ ) {
             klass = klass->parent;
             if ( !klass ) {
 #ifdef DEBUG
-                LOG( "Failed to resolve parented class at depth %d\n", lookup.mDepth );
+                LOG( "Failed to resolve parented class at depth %d\n", depth );
 #endif
                 return false;
             }
@@ -145,87 +155,20 @@ void Cleanup() {
         Sleep( 100 );
     }
 
-    Watch_SetProcess( 0 );
-}
-
-int main() {
-    crt::init();
-
-    uint32_t processID = wini::GetProcessID( H( "RustClient.exe" ) );
-    if ( !processID ) 
-        return 1;
-
-    if ( !crocus::Initialize( processID ) )
-        return 2;
-
-    hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
-    if ( !hGameAssembly ) 
-        return 3;
-
-    hUnityPlayer = crocus::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
-    if ( !hUnityPlayer ) 
-        return 4;
-
-    while ( !lPopulatedClasses && lPopulateClassesTries++ < 120 ) {
-        if ( lPopulatedClasses = PopulateClasses() )
-            break;
-
-        Sleep( 1000 );
+    for ( int i = 0; i < _countof( uSyncEvents ); i++ ) {
+        if ( uSyncEvents[ i ] ) {
+            CloseHandle( uSyncEvents[ i ] );
+            uSyncEvents[ i ] = nullptr;
+        }
     }
 
-    if ( !lPopulatedClasses )
-        return 5;
-
-    uRunning[ 0 ] = true;
-
-    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tCollect, NULL, 0, NULL );
-    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tRender, NULL, 0, NULL );
-
-#ifndef WATCH
-    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tSyncer, NULL, 0, NULL );
-#endif
-
-    tUpdate();
-    
-    Cleanup();
-
-    return 0;
-}
-
-static uintptr_t lCallGadget;
-
-static uint8_t lKiUserExceptionDispatcherStub[ 38 ] = {
-    0xFC, 0x48, 0xB8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0xDE, 0x48, 0x89, 0xE1, 0x48, 0x81, 0xC1, 0xF0, 0x04, 0x00,
-    0x00, 0x48, 0x89, 0xE2, 0xFF, 0xD0, 0x48, 0xB8, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xE0
-};
-
-static NTSTATUS( *lNtContinue )( PCONTEXT ThreadContext, BOOLEAN RaiseAlert );
-
-void hkKiUserExceptionDispatcher( EXCEPTION_RECORD* ExceptionRecord, PCONTEXT Context ) {
-    if ( Context->Rip == lCallGadget + 4 ) {
-        Context->Rip = Context->Rcx + 0x20;
-        lNtContinue( Context, false );
+    if ( lRaisedTimerResolution ) {
+        unsigned long current = 0;
+        LI_FN( NtSetTimerResolution )( cTimerResolution, false, &current );
+        lRaisedTimerResolution = false;
     }
-}
 
-bool InitializeExceptionHandler() {
-    HMODULE ntdll = GetModuleHandleA( S( "ntdll.dll" ) );
-    if ( ntdll == INVALID_HANDLE_VALUE )
-        return false;
-
-    lCallGadget = FindPatternImage( ( uintptr_t )ntdll, S( "\x48\x8B\x41\x20\xFF\xD0" ) );
-    if ( !lCallGadget )
-        return false;
-
-    lNtContinue = ( decltype( lNtContinue ) )GetProcAddress( ntdll, S( "NtContinue" ) );
-
-    *( uint64_t* )( lKiUserExceptionDispatcherStub + 0x3 ) = ( uint64_t )hkKiUserExceptionDispatcher;
-    *( uint64_t* )( lKiUserExceptionDispatcherStub + 0x1C ) =
-        ( uint64_t )GetProcAddress( ntdll, S( "KiUserExceptionDispatcher" ) );
-
-    return CORE_SDK_OK( CoreSDK_SetExceptionHandler( lKiUserExceptionDispatcherStub ) );
+    wini::Shutdown();
 }
 
 void MainThread() {
@@ -235,14 +178,14 @@ void MainThread() {
     if ( !processID )
         return;
 
-    if ( !crocus::Initialize( processID ) )
+    if ( !wini::Initialize( processID ) )
         return;
 
-    hGameAssembly = crocus::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
+    hGameAssembly = wini::GetModuleBaseAddress( processID, H( "GameAssembly.dll" ) );
     if ( !hGameAssembly )
         return;
 
-    hUnityPlayer = crocus::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
+    hUnityPlayer = wini::GetModuleBaseAddress( processID, H( "UnityPlayer.dll" ) );
     if ( !hUnityPlayer )
         return;
 
@@ -256,31 +199,39 @@ void MainThread() {
     if ( !lPopulatedClasses )
         return;
 
+    // Has to be up before tSyncer, every Sleep( 1 ) in it depends on this
+    unsigned long current = 0;
+    lRaisedTimerResolution = LI_FN( NtSetTimerResolution )( cTimerResolution, true, &current ) >= 0;
+
+    // The workers wait on these, so they are up before any of them runs
+    for ( int i = 0; i < _countof( uSyncEvents ); i++ ) {
+        uSyncEvents[ i ] = CreateEventA( NULL, FALSE, FALSE, NULL );
+    }
+
     uRunning[ 0 ] = true;
 
-    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tCollect - 0x20 ), 0, NULL );
-    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tRender - 0x20 ), 0, NULL );
-
-#ifndef WATCH
-    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )tSyncer - 0x20 ), 0, NULL );
-#endif
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tCollect, NULL, 0, NULL );
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tRender, NULL, 0, NULL );
+    CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )tSyncer, NULL, 0, NULL );
 
     tUpdate();
 
     Cleanup();
 }
 
+int main() {
+    MainThread();
+
+    return 0;
+}
+
 bool DllMain( void*, unsigned long fdwReason, void* ) {
     if ( fdwReason == DLL_PROCESS_ATTACH ) {
-        if ( InitializeExceptionHandler() ) {
-            CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )lCallGadget, ( LPVOID )( ( uintptr_t )MainThread - 0x20 ), 0, NULL );
-        }
+        CreateThread( NULL, 0, ( LPTHREAD_START_ROUTINE )MainThread, NULL, 0, NULL );
     }
 
-    else if (fdwReason == DLL_PROCESS_DETACH ) {
+    else if ( fdwReason == DLL_PROCESS_DETACH ) {
         Cleanup();
-        Sleep( 250 );
-        CoreSDK_SetExceptionHandler( nullptr );
         Sleep( 250 );
     }
 

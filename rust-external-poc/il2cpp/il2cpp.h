@@ -4,33 +4,45 @@
 #include "../memory/memoryi.h"
 #include "../sdk/offsets.h"
 
-struct HandleData {
-	uintptr_t bitmap;
-	uintptr_t entries;
-	uint32_t size;
-	uint8_t type;
-	uint32_t slotHint : 24;
-	uintptr_t domainIds;
-};
-
-inline uintptr_t il2cpp_gchandle_get_target( uint32_t gchandle ) {
-	uint32_t slot = gchandle >> 3;
-	uint32_t type = ( gchandle & 7 ) - 1;
-	if ( type > 3 )
+/*
+Handles are page tagged pointers now, the gc_handles table in GameAssembly is
+gone (its bitmap and entries read back null). Bit 0 clear means the value is
+already a plain object pointer.
+*/
+inline uintptr_t il2cpp_get_handle( uintptr_t handle ) {
+	if ( !handle )
 		return 0;
 
-	HandleData handles = ReadMemory<HandleData>(
-		hGameAssembly + Offsets::GameAssembly::gc_handles + ( sizeof( HandleData ) * type ) );
+	if ( !( handle & 1 ) )
+		return ReadMemory<uintptr_t>( handle );
 
-	if ( slot < handles.size ) {
-		uint32_t slotBits = ReadMemory<uint32_t>( handles.bitmap + ( sizeof( uint32_t ) * ( slot / 32 ) ) );
+	const uintptr_t page = handle & ~( uintptr_t )0x1FFF;
 
-		if ( slotBits & ( 1 << ( slot % 32 ) ) ) {
-			if ( handles.type > 1 ) {
-				return ReadMemory<uintptr_t>( handles.entries + ( sizeof( uintptr_t ) * slot ) );
-			}
-		}
-	}
+	const uint8_t kind = ReadMemory<uint8_t>( page + Offsets::Il2CppHandlePage::kind );
+	if ( kind >= 4 )
+		return 0;
 
-	return 0;
+	if ( handle < page + Offsets::Il2CppHandlePage::entries )
+		return 0;
+
+	const uint64_t slot = ( handle - page - Offsets::Il2CppHandlePage::entries ) >> 3;
+	if ( slot >= ReadMemory<uint32_t>( page + Offsets::Il2CppHandlePage::size ) )
+		return 0;
+
+	const uintptr_t bitmap = ReadMemory<uintptr_t>( page + Offsets::Il2CppHandlePage::bitmap );
+	if ( !bitmap )
+		return 0;
+
+	const uint32_t word = ReadMemory<uint32_t>( bitmap + ( slot >> 5 ) * sizeof( uint32_t ) );
+	if ( !( ( word >> ( slot & 31 ) ) & 1 ) )
+		return 0;
+
+	const uintptr_t entry = ReadMemory<uintptr_t>(
+		page + Offsets::Il2CppHandlePage::entries + ( slot * sizeof( uintptr_t ) ) );
+
+	if ( kind > 1 )
+		return entry;
+
+	const uintptr_t object = ~entry;
+	return object == ( uintptr_t )-1 ? 0 : object;
 }

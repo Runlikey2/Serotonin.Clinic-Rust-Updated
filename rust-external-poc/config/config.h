@@ -219,11 +219,6 @@ DEFINE_FEATURE( cvarHitOverride,
 
 inline Cvar cvarFastLoot = Cvar( H( "Fast Loot" ), true );
 
-DEFINE_FEATURE( cvarLootWithoutUntie,
-	Cvar mEnabled = Cvar( H( "Loot Without Untie" ), false );
-	CvarI mKey = CvarI( H( "Loot Without Untie Key" ), 'M' );
-);
-
 DEFINE_FEATURE( cvarInstantRevive,
 	Cvar mEnabled = Cvar( H( "Instant Revive" ), false );
 	CvarI mKey = CvarI( H( "Instant Revive Key" ), 'O' );
@@ -411,6 +406,7 @@ inline Visual cvarDroppedAmmunition = WRAP_VISUAL( "Dropped Ammunition", false, 
 inline Visual cvarDroppedTraps = WRAP_VISUAL( "Dropped Traps", false, 500, COL32( 231, 76, 60, 255 ) );
 inline Visual cvarDroppedMisc = WRAP_VISUAL( "Dropped Misc", false, 500, COL32( 142, 68, 173, 255 ) );
 inline Visual cvarDroppedComponent = WRAP_VISUAL( "Dropped Component", false, 500, COL32( 155, 89, 182, 255 ) );
+inline Visual cvarDroppedBlueprint = WRAP_VISUAL( "Dropped Blueprint", false, 500, COL32( 52, 152, 219, 255 ) );
 inline Visual cvarDroppedElectrical = WRAP_VISUAL( "Dropped Electrical", false, 500, COL32( 231, 76, 60, 255 ) );
 inline Visual cvarDroppedFun = WRAP_VISUAL( "Dropped Fun", false, 500, COL32( 142, 68, 173, 255 ) );
 inline CvarI cvarDroppedItemsMaximumDistance = CvarI( H( "Dropped Items Maximum Distance" ), 500 );

@@ -16,6 +16,14 @@
 
 #define _this ( uintptr_t )this
 
+inline uint32_t Rol32( uint32_t value, uint32_t count ) {
+    return ( value << count ) | ( value >> ( 32 - count ) );
+}
+
+inline uint32_t Ror32( uint32_t value, uint32_t count ) {
+    return ( value >> count ) | ( value << ( 32 - count ) );
+}
+
 #define WRAP_PLACEMENT_FN( Type, Name, ... )                                                                     \
     using xstrcat( _Type, Name ) = Type;                                                                         \
     xstrcat( _Type, Name ) xstrcat( _Get, Name )() const {                                                       \
@@ -78,13 +86,15 @@
         uintptr_t _hiddenValue = hiddenValue ?: ReadMemory<uintptr_t>( _this + xstrcat( _Off, Name )( ) );       \
         if ( !_hiddenValue )                                                                                     \
             return nullptr;                                                                                      \
+        if ( !ReadMemory<uint8_t>( _hiddenValue + Offsets::HiddenValue::has_value ) )                            \
+            return nullptr;                                                                                      \
         uint64_t _handle = ReadMemory<uint64_t>( _hiddenValue + Offsets::HiddenValue::_handle );                 \
         uint32_t* values = ( uint32_t* )&_handle;                                                                \ 
         constexpr uint32_t iterations = sizeof( Type ) / sizeof( uint32_t );                                     \
         for ( uint32_t i = 0; i < iterations; i++ ) { Decryption }                                               \
         if ( !_handle )                                                                                          \
             return nullptr;                                                                                      \
-        return ( Type )il2cpp_gchandle_get_target( _handle );                                                    \
+        return ( Type )il2cpp_get_handle( _handle );                                                  \
     }                                                                                                            \
                                                                                                                  \
     __declspec( property( get = xstrcat( _Get, Name ) ) ) Type Name;
@@ -253,10 +263,10 @@ public:
     WRAP_PLACEMENT( Array<T>*, buffer, Offsets::System_BufferList::buffer );
 };
 
-template <typename Key, typename Value>
+template <typename Key, typename TValue>
 class ListDictionary {
 public:
-    WRAP_PLACEMENT( BufferList<Value>*, vals, Offsets::System_ListDictionary::vals );
+    WRAP_PLACEMENT( BufferList<TValue>*, vals, Offsets::System_ListDictionary::vals );
 };
 
 template <typename T>
@@ -276,6 +286,7 @@ public:
     WRAP_PLACEMENT( uintptr_t, namespaze, Offsets::Il2CppClass::namespaze );
     WRAP_PLACEMENT( Il2CppClass*, parent, Offsets::Il2CppClass::parent );
     WRAP_PLACEMENT( uintptr_t, static_fields, Offsets::Il2CppClass::static_fields );
+    WRAP_PLACEMENT( uint32_t, static_fields_size, Offsets::Il2CppClass::static_fields_size );
 };
 
 class Il2CppObject {
@@ -322,42 +333,46 @@ struct TransformData {
 
 namespace Unity {
     namespace Offsets {
-        constexpr const static size_t g_PlayerIsFocused = 0x1C00980;
-        constexpr const static size_t g_TimeManager = 0x1CA3978;
+        /*
+        Both taken from the icall thunks UnityEngine.Application::get_isFocused
+        and UnityEngine.Time::get_frameCount, then verified against the client.
+        */
+        constexpr const static size_t g_PlayerIsFocused = 0x216F6A0; // idfk its legit a sub that just takes the mf byte and rets it
+        constexpr const static size_t g_TimeManager = 0x221BA98; // 40 53 48 83 EC ? 48 8B 0D ? ? ? ? E8 ? ? ? ? 48 8B D8 F0 FF 80 ? ? ? ? 48 8B 0D ? ? ? ? 0F 57 D2 0F 57 C9 83 B9 get the qword for it btw ik u runlikey2
 
         namespace GameObject {
-            constexpr const static size_t m_ScriptingObject = 0x28;
-            constexpr const static size_t m_Component = 0x30;
-            constexpr const static size_t m_IsActive = 0x56;
-            constexpr const static size_t m_Name = 0x60;
+            constexpr const static size_t m_ScriptingObject = 0x18;
+            constexpr const static size_t m_Component = 0x20;
+            constexpr const static size_t m_IsActive = 0x46;
+            constexpr const static size_t m_Name = 0x50;
         }
 
         namespace Component {
-            constexpr const static size_t m_ScriptingObject = 0x28;
-            constexpr const static size_t m_GameObject = 0x30;
+            constexpr const static size_t m_ScriptingObject = 0x18;
+            constexpr const static size_t m_GameObject = 0x20;
         }
 
         namespace TransformHierarchy {
             constexpr const static size_t m_LocalTransforms = 0x18;
             constexpr const static size_t m_ParentIndices = 0x20;
-            constexpr const static size_t m_LocalPosition = 0x90;
         }
 
         namespace Transform {
-            constexpr const static size_t m_TransformAccess = 0x38;
-            constexpr const static size_t m_Children = 0x70;
+            constexpr const static size_t m_TransformAccess = 0x28;
+            constexpr const static size_t m_Children = 0x48;
         }
 
         namespace Camera {
-            constexpr const static size_t m_CullingMatrix = 0x30C;
-            constexpr const static size_t m_CullingMask = 0x43C;
-            constexpr const static size_t m_LastPosition = 0x454;
+            constexpr const static size_t m_CullingMatrix = 0x2FC;
+            constexpr const static size_t m_CullingMask = 0x42C;
+            constexpr const static size_t m_LastPosition = 0x444;
         }
 
         namespace TimeManager {
-            constexpr const static size_t m_RealTime = 0x70;
-            constexpr const static size_t m_ActiveTime = 0x90;
-            constexpr const static size_t m_FrameCount = 0xC8;
+            // Clocks are TimeTicks now, no longer plain doubles
+            constexpr const static size_t m_RealTime = 0x110;
+            constexpr const static size_t m_ActiveTime = 0xF0;
+            constexpr const static size_t m_FrameCount = 0x160;
         }
     }
 
@@ -389,11 +404,11 @@ namespace Unity {
 
     class Component {
     public:
-        WRAP_PLACEMENT( Il2CppObject*, m_ScriptingObject, Offsets::Component::m_ScriptingObject );
+        WRAP_PLACEMENT( uintptr_t, m_ScriptingObject, Offsets::Component::m_ScriptingObject );
         WRAP_PLACEMENT( GameObject*, m_GameObject, Offsets::Component::m_GameObject );
 
         Il2CppObject* GetScriptingObject() {
-            return m_ScriptingObject;
+            return ( Il2CppObject* )il2cpp_get_handle( m_ScriptingObject );
         }
 
         GameObject* GetGameObject() {
@@ -406,13 +421,13 @@ namespace Unity {
         typedef std::pair<int, Component*> ComponentPair;
 
     public:
-        WRAP_PLACEMENT( Il2CppObject*, m_ScriptingObject, Offsets::GameObject::m_ScriptingObject );
+        WRAP_PLACEMENT( uintptr_t, m_ScriptingObject, Offsets::GameObject::m_ScriptingObject );
         WRAP_PLACEMENT( dynamic_array<ComponentPair>, m_Component, Offsets::GameObject::m_Component );
         WRAP_PLACEMENT( bool, m_IsActive, Offsets::GameObject::m_IsActive );
         WRAP_PLACEMENT( uintptr_t, m_Name, Offsets::GameObject::m_Name );
 
         Il2CppObject* GetScriptingObject() {
-            return m_ScriptingObject;
+            return ( Il2CppObject* )il2cpp_get_handle( m_ScriptingObject );
         }
 
         Il2CppObject* GetComponent( Il2CppClass* klass, void* _buffer = nullptr ) {
@@ -476,20 +491,6 @@ namespace Unity {
     public:
         WRAP_PLACEMENT( uintptr_t, m_LocalTransforms, Offsets::TransformHierarchy::m_LocalTransforms );
         WRAP_PLACEMENT( uintptr_t, m_ParentIndices, Offsets::TransformHierarchy::m_ParentIndices );
-        WRAP_PLACEMENT( Vector3, m_LocalPosition, Offsets::TransformHierarchy::m_LocalPosition );
-
-        std::tuple<TransformData, Vector3> Get() {
-            uint8_t buffer[ 0x100 ];
-            auto [ localTransforms, parentIndices, localPosition ] =
-                ReadMemory<uintptr_t, uintptr_t, Vector3>(
-                    _this, {
-                        Offsets::TransformHierarchy::m_LocalTransforms,
-                        Offsets::TransformHierarchy::m_ParentIndices,
-                        Offsets::TransformHierarchy::m_LocalPosition,
-                    }, buffer );
-
-            return { TransformData { localTransforms, parentIndices }, localPosition };
-        }
 
         TransformData GetTransformData() {
             uint8_t buffer[ 0x100 ];
@@ -544,33 +545,54 @@ namespace Unity {
     };
 }
 
+/*
+Unity stores its clocks as a tick count scaled by a rational, the layout
+UnityEngine.Time::get_time reads: ticks * numerator / denominator.
+*/
+struct TimeTicks {
+    int64_t mTicks;
+    int32_t mDenominator;
+    int32_t mNumerator;
+
+    double Seconds() {
+        if ( !mDenominator )
+            return 0.0;
+
+        return ( double )mTicks * ( ( double )mNumerator / ( double )mDenominator );
+    }
+};
+
 class Time {
 private:
     static inline uintptr_t sTimeManager;
 
-public:
-    static float get_realtimeSinceStartup() {
+    static uintptr_t GetTimeManager() {
         if ( !sTimeManager ) {
             sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + Unity::Offsets::g_TimeManager );
         }
 
-        return ( float )ReadMemory<double>( sTimeManager + Unity::Offsets::TimeManager::m_RealTime );
+        return sTimeManager;
+    }
+
+    static float GetSeconds( size_t offset ) {
+        return ( float )ReadMemory<TimeTicks>( GetTimeManager() + offset ).Seconds();
+    }
+
+public:
+    /*
+    The real get_realtimeSinceStartup subtracts a pause bias off a raw
+    QueryPerformanceCounter read, this tracks it to 4ms and needs no clock globals.
+    */
+    static float get_realtimeSinceStartup() {
+        return GetSeconds( Unity::Offsets::TimeManager::m_RealTime );
     }
 
     static float get_time() {
-        if ( !sTimeManager ) {
-            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + Unity::Offsets::g_TimeManager );
-        }
-
-        return ( float )ReadMemory<double>( sTimeManager + Unity::Offsets::TimeManager::m_ActiveTime );
+        return GetSeconds( Unity::Offsets::TimeManager::m_ActiveTime );
     }
 
     static int get_frameCount() {
-        if ( !sTimeManager ) {
-            sTimeManager = ReadMemory<uintptr_t>( hUnityPlayer + Unity::Offsets::g_TimeManager );
-        }
-
-        return ReadMemory<int>( sTimeManager + Unity::Offsets::TimeManager::m_FrameCount );
+        return ReadMemory<int>( GetTimeManager() + Unity::Offsets::TimeManager::m_FrameCount );
     }
 }; 
 
@@ -582,11 +604,11 @@ public:
         TransformData mTransformData;
 
         Vector3 get_localPositionFast() {
-            return mTransformAccess.m_Hierarchy->m_LocalPosition;
+            return TransformInternal( this ).get_localPosition();
         }
 
         void set_localPositionFast( Vector3 value ) {
-            mTransformAccess.m_Hierarchy->m_LocalPosition = value;
+            TransformInternal( this ).set_localPosition( value );
         }
 
         Vector3 get_position( bool checkCurrent = true ) {
@@ -726,6 +748,11 @@ public:
     Vector3 get_localPosition() {
         return ReadMemory<trsX>( 
             mTransformData.mLocalTransforms + mTransformAccess.m_Index * sizeof( trsX ) ).t;
+    }
+
+    void set_localPosition( Vector3 value ) {
+        WriteMemory<Vector3>(
+            mTransformData.mLocalTransforms + mTransformAccess.m_Index * sizeof( trsX ), value );
     }
 
     Vector3 get_localScale() {
@@ -888,10 +915,7 @@ public:
         typedef ListDictionary<uint64_t, BaseNetworkable*>* Type;
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, entityList, Offsets::BaseNetworkable_EntityRealm::entityList,
             {
-                uint32_t a = *( ( uint16_t* )values + 1 );
-
-                values[ i ] = ( ( ( ( ( values[ i ] << 16 ) | a ) - 1463206567 ) << 16 ) |
-                    ( ( ( ( values[ i ] << 16 ) | a ) - 1463206567 ) >> 16 ) ) ^ 0xC551EAE4;
+                values[ i ] = Rol32( ( ( values[ i ] ^ 0x631555BE ) - 0x188E59B1 ) ^ 0xA8AA6EE4, 27 );
             }
         );
     };
@@ -900,13 +924,16 @@ public:
     public:
         WRAP_PLACEMENT_HIDDEN_VALUE( EntityRealm*, clientEntities, Offsets::BaseNetworkable_Static::clientEntities,
             {
-                values[ i ] = ( ( ( ( ( values[ i ] << 12 ) | ( values[ i ] >> 20 ) ) - 30244476 ) << 27 ) |
-                    ( ( ( ( values[ i ] << 12 ) | ( values[ i ] >> 20 ) ) - 30244476 ) >> 5 ) ) ^ 0xF713D580;
+                values[ i ] = Rol32( Rol32( values[ i ], 11 ) + 0x37DEA97E, 11 );
             }
         );
     };
 
-    WRAP_PLACEMENT( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID );
+    WRAP_PLACEMENT_ENCRYPTED( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID,
+        {
+            values[ i ] = Rol32( ( values[ i ] + 0x20966D2A ) ^ 0x97E4FE5B, 13 );
+        }, {}
+    );
     WRAP_PLACEMENT( int, net, Offsets::BaseNetworkable::net );
     WRAP_PLACEMENT( BaseEntity*, parentEntity, Offsets::BaseNetworkable::parentEntity );
     WRAP_PLACEMENT( List<BaseEntity*>*, children, Offsets::BaseNetworkable::children );
@@ -1160,31 +1187,51 @@ public:
 
 class BaseMovement {
 public:
-    WRAP_PLACEMENT( bool, adminCheat, Offsets::BaseMovement::adminCheat );
+    WRAP_PLACEMENT( float, Grounded, Offsets::BaseMovement::Grounded );
+};
+
+class ViewmodelLower {
+public:
+    WRAP_PLACEMENT( bool, lowerWhenCantAttack, Offsets::ViewmodelLower::lowerWhenCantAttack );
+    WRAP_PLACEMENT( float, rotateAngle, Offsets::ViewmodelLower::rotateAngle );
+};
+
+class BaseViewModel {
+public:
+    WRAP_PLACEMENT( ViewmodelLower*, lower, Offsets::BaseViewModel::lower );
+};
+
+class ViewModel {
+public:
+    WRAP_PLACEMENT( BaseViewModel*, instance, Offsets::ViewModel::instance );
 };  
 
 class PlayerWalkMovement : public BaseMovement {
 public:
-    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime, {},
+    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime,
         {
-            values[ i ] = ( ( ( ( ( values[ i ] << 25 ) | ( values[ i ] >> 7 ) ) + 1347381742 ) << 13 ) |
-                ( ( ( ( values[ i ] << 25 ) | ( values[ i ] >> 7 ) ) + 1347381742 ) >> 19 ) )  + 664812088;
+            values[ i ] = ( ( values[ i ] + 0xEB7DE9CFu ) ^ 0x544C8B11u ) + 0x304A5C01u;
+        },
+        {
+            values[ i ] = ( ( values[ i ] + 0xCFB5A3FFu ) ^ 0x544C8B11u ) + 0x14821631u;
         }
     );
 
-    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime, {},
+    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime,
         {
-            values[ i ] = ( ( ( ( ( values[ i ] << 6 ) | ( values[ i ] >> 26 ) ) ^ 0x4D008DE5 ) << 25 ) |
-                ( ( ( ( values[ i ] << 6 ) | ( values[ i ] >> 26 ) ) ^ 0x4D008DE5 ) >> 7 ) ) ^ 0x96D99F14LL;
+            values[ i ] = Rol32( ( values[ i ] ^ 0x779865BEu ) + 0x8C2F15C2u, 14 ) + 0x0D468285u;
+        },
+        {
+            values[ i ] = ( Rol32( values[ i ] + 0xF2B97D7Bu, 18 ) + 0x73D0EA3Eu ) ^ 0x779865BEu;
         }
     );
 
-    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime, {},
+    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime,
         {
-            int64_t a = 8LL * ( ( ( values[ i ] << 29 ) |
-                ( values[ i ] >> 3 ) ) ^ 0x85AF1F38 );
-
-            values[i] = ( ( unsigned int )a | HIDWORD( a ) ) + 514177667;
+            values[ i ] = Rol32( ( Rol32( values[ i ], 24 ) ^ 0x84D136F2u ) + 0xCDAE1426u, 20 );
+        },
+        {
+            values[ i ] = Rol32( ( Rol32( values[ i ], 12 ) + 0x3251EBDAu ) ^ 0x84D136F2u, 8 );
         }
     );
 };
@@ -1282,6 +1329,15 @@ enum PlayerFlags {
     WaitingForGestureInteraction = 1073741824
 };
 
+class ModelState {
+public:
+    enum Flags : uint32_t {
+        OnGround = 0x4
+    };
+
+    WRAP_PLACEMENT( uint32_t, flags, Offsets::ModelState::flags );
+};
+
 class BasePlayer : public BaseCombatEntity {
 public:
     class StaticFields {
@@ -1290,8 +1346,7 @@ public:
         typedef ListDictionary<uint64_t, BasePlayer*>* Type;
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, visiblePlayerList, Offsets::BasePlayer_Static::visiblePlayerList,
             {
-                values[ i ] = ( ( ( ( ( values[ i ] << 12 ) | ( values[ i ] >> 20 ) ) - 30244476 ) << 27 ) |
-                    ( ( ( ( values[ i ] << 12 ) | ( values[ i ] >> 20 ) ) - 30244476 ) >> 5 ) ) ^ 0xF713D580;
+                values[ i ] = Rol32( Rol32( values[ i ], 11 ) + 0x37DEA97E, 11 );
             }
         );
     };
@@ -1303,7 +1358,7 @@ public:
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem,
         {
-            values[ i ] = ( ( values[ i ] ^ 0x3224908A ) + 466935262 ) ^ 0x6F0AB186;
+            values[ i ] = Rol32( Rol32( values[ i ], 16 ) + 0x4CE31265, 21 ) + 0x1A999560;
         }, {}
     );
 
@@ -1312,22 +1367,19 @@ public:
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerEyes*, eyes, Offsets::BasePlayer::eyes,
         {
-            values[ i ] = ( ( ( ( values[ i ] ^ 0x40F5EC02 ) << 9 ) | 
-                ( ( values[ i ] ^ 0x40F5EC02u ) >> 23 ) ) + 137997525 ) ^ 0x30988BFD;
+            values[ i ] = Rol32( Rol32( values[ i ] + 0x72B7309B, 9 ) + 0x718D472D, 4 );
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, userID, Offsets::BasePlayer::userID,
         {
-            values[ i ] = ( ( ( ( values[ i ] + 503103713 ) << 26 ) | 
-                ( ( unsigned int )( values[ i ] + 503103713 ) >> 6 ) ) ^ 0x84A8CAEB ) - 1157468285;
+            values[ i ] = Rol32( ( values[ i ] + 0xADFA4BF3 ) ^ 0xA1B07BB6, 5 );
         }, {}
     );
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory,
-        { 
-            values[ i ] = ( ( ( ( values[ i ] ^ 0xD1393AD7 ) - 660934940 ) << 14 ) |
-                ( ( ( values[ i ] ^ 0xD1393AD7 ) - 660934940 ) >> 18 ) ) - 63375238;
+        {
+            values[ i ] = Rol32( ( values[ i ] ^ 0x15952128 ) + 0x99F55764, 24 );
         }
     );
 
@@ -1378,6 +1430,22 @@ public:
     static inline StaticFields* static_fields;
 };
 
+// Rust's LocalPlayer static. Named Local because the cheat already has a
+// LocalPlayer struct holding the cached context.
+class Local {
+public:
+    class StaticFields {
+    public:
+        WRAP_PLACEMENT_HIDDEN_VALUE( BasePlayer*, entity, Offsets::LocalPlayer::entity,
+            {
+                values[ i ] = Rol32( Rol32( values[ i ], 11 ) + 0x37DEA97E, 11 );
+            }
+        );
+    };
+
+    static inline StaticFields* static_fields;
+};
+
 class ProjectileWeaponMod {
 public:
     struct Modifier {
@@ -1421,6 +1489,7 @@ public:
 class HeldEntity : public BaseEntity {
 public:
     WRAP_PLACEMENT( List<PunchEntry*>*, _punches, Offsets::HeldEntity::_punches );
+    WRAP_PLACEMENT( ViewModel*, viewModel, Offsets::HeldEntity::viewModel );
 };
 
 class AttackEntity : public HeldEntity {
@@ -1523,8 +1592,6 @@ public:
 
 class RustCamera {
 public:
-    WRAP_PLACEMENT( float, ambientLightNight, Offsets::RustCamera::ambientLightNight );
-    WRAP_PLACEMENT( float, ambientLightMultiplier, Offsets::RustCamera::ambientLightMultiplier );
 };
 
 class MainCamera {
@@ -1548,10 +1615,13 @@ class Graphics {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov, {},
+        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov,
             {
-                values[ i ] = ( ( values[ i ] + 1755139314 ) ^ 0x49D7CAF5u ) - 75156459;
-            } 
+                values[ i ] = Rol32( Rol32( values[ i ] + 0x5B9E2FAEu, 1 ) ^ 0x2ABA59BAu, 14 );
+            },
+            {
+                values[ i ] = Ror32( Ror32( values[ i ], 14 ) ^ 0x2ABA59BAu, 1 ) - 0x5B9E2FAEu;
+            }
         );
     };
 
@@ -1627,6 +1697,8 @@ public:
 class TOD_NightParameters {
 public:
     WRAP_PLACEMENT( Gradient*, AmbientColor, Offsets::TOD_NightParameters::AmbientColor );
+    WRAP_PLACEMENT( float, AmbientMultiplier, Offsets::TOD_NightParameters::AmbientMultiplier );
+    WRAP_PLACEMENT( float, ReflectionMultiplier, Offsets::TOD_NightParameters::ReflectionMultiplier );
 };
 
 class TOD_AmbientParameters {
@@ -1700,11 +1772,12 @@ public:
     uintptr_t method_code;
 };
 
-class CameraUpdateHook {
+class Canvas {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT( Action*, action, Offsets::CameraUpdateHook_Static::action );
+        WRAP_PLACEMENT( Action*, preWillRenderCanvases, Offsets::Canvas_Static::preWillRenderCanvases );
+        WRAP_PLACEMENT( Action*, willRenderCanvases, Offsets::Canvas_Static::willRenderCanvases );
     };
 
     static inline StaticFields* static_fields;
@@ -1712,6 +1785,7 @@ public:
 
 class Server {
 public:
+    static inline Il2CppClass* klass;
     static inline uintptr_t static_fields;
 };
 
@@ -1723,7 +1797,8 @@ public:
 template <typename T>
 class Stack {
 public:
-    WRAP_PLACEMENT( Array<T>*, _array, 0x10 );
+    WRAP_PLACEMENT( Array<T>*, _array, Offsets::Stack::_array );
+    WRAP_PLACEMENT( int, _size, Offsets::Stack::_size );
 };
 
 class PrefabPool {
@@ -1731,10 +1806,20 @@ public:
     WRAP_PLACEMENT( Stack<Poolable*>*, stack, Offsets::PrefabPool::stack );
 };
 
+class PrefabPoolSeed {
+public:
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, value, Offsets::PrefabPoolSeed::value,
+        {
+            values[ i ] = Rol32( Rol32( values[ i ] + 0x6A57DB7F, 19 ) - 0x7242E76A, 6 );
+        }, {}
+    );
+};
+
 class PrefabPoolCollection {
 public:
-    typedef Dictionary<uint32_t, PrefabPool*>* Type;
+    typedef Dictionary<uint64_t, PrefabPool*>* Type;
     WRAP_PLACEMENT( Type, storage, Offsets::PrefabPoolCollection::storage );
+    WRAP_PLACEMENT( PrefabPoolSeed*, seed, Offsets::PrefabPoolCollection::seed );
 };
 
 class GameManager {
@@ -1786,11 +1871,6 @@ public:
 
     static inline Il2CppClass* klass;
     static inline StaticFields* static_fields;
-};
-
-class FreeableLootContainer {
-public:
-    static inline Il2CppClass* klass;
 };
 
 class LootableCorpse {

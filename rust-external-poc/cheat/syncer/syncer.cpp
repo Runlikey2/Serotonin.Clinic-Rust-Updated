@@ -2,29 +2,27 @@
 #include "syncer.h"
 #include "../../common.h"
 #include "../../sdk/sdk.h"
-#include "../structs.h"
+#include "../features/features.h"
 
-struct SyncerContext {
-	int mLastFrameCount;
-};
-
-static SyncerContext lContext;
+static int lFrameCount;
 
 void tSyncer() {
 	uRunning[ 3 ] = true;
 
-	for ( int i = 0; i < _countof( uSyncEvents ); i++ ) {
-		uSyncEvents[ i ] = CreateEventA( NULL, FALSE, FALSE, NULL );
-	}
-
 	while ( uRunning[ 0 ] ) {
-		int frameCount = Time::get_frameCount();
-		if ( frameCount != lContext.mLastFrameCount ) {
-			for ( int i = 0; i < _countof( uSyncEvents ); i++ ) {
-				SetEvent( uSyncEvents[ i ] );
-			}
+		Sleep( 1 );
 
-			lContext.mLastFrameCount = frameCount;
+		int frameCount = Time::get_frameCount();
+		if ( frameCount == lFrameCount )
+			continue;
+
+		lFrameCount = frameCount;
+
+		// Timed off the frame tick, so it needs no loop of its own
+		ftAlwaysShoot();
+
+		for ( int i = 0; i < _countof( uSyncEvents ); i++ ) {
+			SetEvent( uSyncEvents[ i ] );
 		}
 	}
 

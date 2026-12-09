@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -70,6 +70,10 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
@@ -191,8 +195,7 @@
     <ClCompile Include="include\imgui\imgui_tables.cpp" />
     <ClCompile Include="include\imgui\imgui_widgets.cpp" />
     <ClCompile Include="input\input.cpp" />
-    <ClCompile Include="interaction\crocus\crocus.cpp" />
-    <ClCompile Include="interaction\crocus\sdk\CoreSDK.cpp" />
+    <ClCompile Include="interaction\overlay\overlay.cpp" />
     <ClCompile Include="interaction\windows\windows.cpp" />
     <ClCompile Include="memory\memoryi.cpp" />
     <ClCompile Include="pch.cpp">
@@ -237,12 +240,7 @@
     <ClInclude Include="include\spsc-queue.h" />
     <ClInclude Include="include\xorstr.h" />
     <ClInclude Include="input\input.h" />
-    <ClInclude Include="interaction\crocus\crocus.h" />
-    <ClInclude Include="interaction\crocus\sdk\CoreSDK.h" />
-    <ClInclude Include="interaction\crocus\sdk\SafeOSD.h" />
-    <ClInclude Include="interaction\crocus\sdk\String.h" />
-    <ClInclude Include="interaction\crocus\sdk\Watch.h" />
-    <ClInclude Include="interaction\windows.h" />
+    <ClInclude Include="interaction\overlay\overlay.h" />
     <ClInclude Include="interaction\windows\windows.h" />
     <ClInclude Include="math\vector.h" />
     <ClInclude Include="memory\memoryi.h" />

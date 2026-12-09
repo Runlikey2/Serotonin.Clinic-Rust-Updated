@@ -17,7 +17,6 @@ static CollectionContext lContext;
 
 struct TransformInfo {
     CachedTransform cachedTransform;
-    Vector3 localPosition;
 };
 
 bool GetTransformInfo( BaseNetworkable* entity, TransformInfo& transformInfo ) {
@@ -37,11 +36,11 @@ bool GetTransformInfo( BaseNetworkable* entity, TransformInfo& transformInfo ) {
     if ( !transformAccess.Valid() )
         return false;
 
-    auto [ transformData, localPosition ] = transformAccess.m_Hierarchy->Get();
+    TransformData transformData = transformAccess.m_Hierarchy->GetTransformData();
     if ( !transformData.Valid() )
         return false;
 
-    transformInfo = { CachedTransform { transform, transformAccess, transformData }, localPosition };
+    transformInfo = { CachedTransform { transform, transformAccess, transformData } };
 
     return true;
 }
@@ -52,7 +51,7 @@ void CacheEntity( int id, ImVector<Entity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
@@ -65,7 +64,7 @@ void CacheHEntity( int id, ImVector<HEntity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
@@ -91,11 +90,12 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( !info )
         return;
 
-    auto [ displayName, category ] =
-        ReadMemory<Phrase*, int>(
+    auto [ displayName, category, itemid ] =
+        ReadMemory<Phrase*, int, int>(
             info, {
                 Offsets::ItemDefinition::displayName,
-                Offsets::ItemDefinition::category
+                Offsets::ItemDefinition::category,
+                Offsets::ItemDefinition::itemid
             }, lContext.mCacheBuffer );
 
     if ( !displayName )
@@ -106,11 +106,11 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
         return;
 
     bool parented = _info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, english, amount, category );
+    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, english, amount, category, itemid );
 }
 
 void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
@@ -138,7 +138,7 @@ void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
     }
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
@@ -155,7 +155,7 @@ void CacheToolCupboard( ImVector<ToolCupboard>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
@@ -178,7 +178,7 @@ void CacheCorpse( ImVector<NEntity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
@@ -195,11 +195,40 @@ void CacheBackpack( ImVector<NEntity>& entities, EntityInfo* info ) {
         return;
 
     bool parented = info->mParentEntity != nullptr;
-    Vector3 position = parented ? transformInfo.cachedTransform.get_position( false ) : transformInfo.localPosition;
+    Vector3 position = transformInfo.cachedTransform.get_position( false );
     if ( position.Empty() )
         return;
 
     entities.emplace_back( EntityRegistry::PLAYER_BACKPACK, info->mFlags, transformInfo.cachedTransform, position, parented, droppedItemContainer->_playerName );
+}
+
+/*
+Instance names are empty now, the world model keeps its own short name
+*/
+static bool MatchCharge( Player& player, Unity::Transform* transform ) {
+    if ( !transform )
+        return false;
+
+    Unity::GameObject* gameObject = transform->GetGameObject();
+    if ( !gameObject )
+        return false;
+
+    char name[ 128 ] {};
+    gameObject->GetName( name, sizeof( name ) - 1 );
+
+    uint64_t hash = utility::Hash( name );
+
+    if ( hash == H( "w_satchel_charge" ) ) {
+        player.mInventoryFlags |= InventoryFlags::SatchelCharge;
+        return true;
+    }
+
+    if ( hash == H( "w_c4_charge" ) ) {
+        player.mInventoryFlags |= InventoryFlags::TimedExplosive;
+        return true;
+    }
+
+    return false;
 }
 
 void CheckForCharges( Player& player, Transform* transform ) {
@@ -220,24 +249,20 @@ void CheckForCharges( Player& player, Transform* transform ) {
         if ( !transform )
             continue;
 
-        Unity::GameObject* gameObject = transform->GetGameObject();
-        if ( !gameObject )
+        if ( MatchCharge( player, transform ) )
+            break;
+
+        // The charge hangs off an unnamed holder now, so look one deeper
+        auto grandChildren = transform->m_Children;
+        if ( !grandChildren.m_data || grandChildren.m_size > 64 )
             continue;
 
-        char buffer[ 128 ] {};
-        gameObject->GetName( buffer, sizeof( buffer ) - 1 );
+        bool matched = false;
+        for ( int j = ( int )grandChildren.m_size - 1; j >= 0 && !matched; j-- )
+            matched = MatchCharge( player, grandChildren.Get( j ) );
 
-        uint64_t hash = utility::Hash( buffer );
-
-        if ( hash == H( "assets/prefabs/weapons/satchelcharge/explosive.satchel.entity.prefab" ) ) {
-            player.mInventoryFlags |= InventoryFlags::SatchelCharge;
+        if ( matched )
             break;
-        }
-
-        if ( hash == H( "assets/prefabs/tools/c4/explosive.timed.entity.prefab" ) ) {
-            player.mInventoryFlags |= InventoryFlags::TimedExplosive;
-            break;
-        }
     }
 }
 
@@ -521,6 +546,12 @@ void CacheRaids() {
     if ( !storage )
         return;
 
+    PrefabPoolSeed* poolSeed = pool->seed;
+    if ( !poolSeed )
+        return;
+
+    uint64_t seed = poolSeed->value;
+
     auto [ count, buffer ] = storage->Get();
     if ( !buffer || ( count > 65536 ) )
         return;
@@ -531,7 +562,7 @@ void CacheRaids() {
 
     for ( int i = 0; i < count; i++ ) {
         for ( int j = 0; j < _countof( uRaidEffects ); j++ ) {
-            if ( entries[ i ].key != uRaidEffects[ j ] )
+            if ( entries[ i ].key != GeneratePoolKey( uRaidEffects[ j ], seed ) )
                 continue;
 
             if ( !*uExplosives[ j ] )
@@ -549,9 +580,14 @@ void CacheRaids() {
             if ( !_array )
                 continue;
 
-            auto [ _count, _buffer ] = _array->Get();
-            if ( !_buffer || ( _count > 65536 ) )
-                return;
+            // The stack keeps capacity past its count, those slots are stale
+            int _count = stack->_size;
+            if ( _count <= 0 || _count > 65536 )
+                continue;
+
+            Poolable** _buffer = _array->ReadAll( _count );
+            if ( !_buffer )
+                continue;
 
             for ( int k = 0; k < _count; k++ ) {
                 Poolable* poolable = _buffer[ k ];
@@ -578,8 +614,14 @@ void CacheRaids() {
                 if ( !transformHierarchy )
                     continue;
 
-                Vector3 localPosition = transformHierarchy->m_LocalPosition;
-                if ( localPosition.Empty() )
+                TransformData transformData = transformHierarchy->GetTransformData();
+                if ( !transformData.Valid() )
+                    continue;
+
+                CachedTransform cachedTransform { transform, transformAccess, transformData };
+
+                Vector3 position = cachedTransform.get_position( false );
+                if ( position.Empty() )
                     continue;
 
                 bool present = false;
@@ -594,7 +636,7 @@ void CacheRaids() {
                         continue;
                     }
 
-                    if ( localPosition.DistanceSquared( raid->mPosition ) < _pow2f( 30.f ) ) {
+                    if ( position.DistanceSquared( raid->mPosition ) < _pow2f( 30.f ) ) {
                         raid->mEffects[ j ]++;
                         raid->mActiveTime = uTimer.GetElapsed();
                         present = true;
@@ -607,7 +649,7 @@ void CacheRaids() {
                 if ( !present ) {
                     // Use the empty slot we've already found
                     if ( useIndex != -1 ) {
-                        uRaids[ useIndex ] = Raid( localPosition, uTimer.GetElapsed(), j );
+                        uRaids[ useIndex ] = Raid( position, uTimer.GetElapsed(), j );
                     }
 
                     // Try to find an empty slot starting at the top index we've cached
@@ -617,14 +659,14 @@ void CacheRaids() {
                             if ( raid->mActiveTime == UINT64_MAX )
                                 continue;
 
-                            uRaids[ m ] = Raid( localPosition, uTimer.GetElapsed(), j );
+                            uRaids[ m ] = Raid( position, uTimer.GetElapsed(), j );
                             break;
                         }
                     }
                 }
 
                 // "Kill" the effect
-                transformHierarchy->m_LocalPosition = Vector3();
+                cachedTransform.set_localPositionFast( Vector3() );
             }
 
             crt::free( _buffer );
@@ -651,7 +693,7 @@ void UpdateEntityPositions( ImVector<T>& entities, bool moves = true ) {
         if ( !WorldToScreen( &entity.mPosition ) )
             continue;
 
-        Vector3 position = entity.mParented ? entity.mCachedTransform.get_position() : entity.mCachedTransform.get_localPositionFast();
+        Vector3 position = entity.mCachedTransform.get_position();
         if ( position.Empty() || ( position.DistanceSquared( entity.mPreviousPosition ) > _pow2f( 100.f ) ) ) {
             entity.mDestroyed = true;
             continue;
@@ -742,7 +784,7 @@ void tCollect() {
 
                 EntityInfo entityInfo( entity, cachedPtr, parentEntity, flags, lifestate, health );
 
-                switch ( prefabID ) {
+                switch ( BaseNetworkable::_DecryptprefabID( prefabID ) ) {
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores/stone-ore.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_sand/stone-ore.prefab" ):
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores_snow/stone-ore.prefab" ):
@@ -1228,6 +1270,9 @@ void tCollect() {
             if ( !msg )
                 continue;
 
+            // The list is not ordered, the local player is rarely slot zero
+            BasePlayer* localPlayer = Local::static_fields->entity;
+
             for ( int i = 0; i < count; i++ ) {
                 BasePlayer* player = players[ i ];
                 if ( !player )
@@ -1255,7 +1300,7 @@ void tCollect() {
                 PlayerInfo playerInfo( player, model, lifestate, playerFlags, eyes, health, input, movement, currentTeam,
                     BasePlayer::_DecryptclActiveItem( clActiveItem ), BasePlayer::_DecryptuserID( userID ), player->_Getinventory( inventory ), _displayName );
                 
-                if ( i == 0 ) {
+                if ( player == localPlayer ) {
                     CacheLocalPlayer( &playerInfo );
                     continue;
                 }
