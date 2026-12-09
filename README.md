@@ -7,4 +7,4 @@ Ai has been used in the process to update this i will be cleaning up the code if
 
 All features including there remote calls have been updated.
 
-![image](https://imgur.com/a/wMgEqRB)
+![image](example.png)
