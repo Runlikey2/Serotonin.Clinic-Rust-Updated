@@ -915,7 +915,7 @@ public:
         typedef ListDictionary<uint64_t, BaseNetworkable*>* Type;
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, entityList, Offsets::BaseNetworkable_EntityRealm::entityList,
             {
-                values[ i ] = Rol32( ( ( values[ i ] ^ 0x631555BE ) - 0x188E59B1 ) ^ 0xA8AA6EE4, 27 );
+                values[ i ] = ( Rol32( values[ i ] + 0xF4B1106A, 17 ) + 0x9DEDD031 ) ^ 0xFA5519B3;
             }
         );
     };
@@ -924,14 +924,14 @@ public:
     public:
         WRAP_PLACEMENT_HIDDEN_VALUE( EntityRealm*, clientEntities, Offsets::BaseNetworkable_Static::clientEntities,
             {
-                values[ i ] = Rol32( Rol32( values[ i ], 11 ) + 0x37DEA97E, 11 );
+                values[ i ] = Rol32( ( Rol32( values[ i ], 7 ) ^ 0xA3A47336 ) + 0x7F7483D7, 30 );
             }
         );
     };
 
     WRAP_PLACEMENT_ENCRYPTED( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID,
         {
-            values[ i ] = Rol32( ( values[ i ] + 0x20966D2A ) ^ 0x97E4FE5B, 13 );
+            values[ i ] = Rol32( Rol32( values[ i ], 7 ) + 0xC3CD8EE9, 11 );
         }, {}
     );
     WRAP_PLACEMENT( int, net, Offsets::BaseNetworkable::net );
@@ -1210,35 +1210,35 @@ class PlayerWalkMovement : public BaseMovement {
 public:
     WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime,
         {
-            values[ i ] = ( ( values[ i ] + 0xEB7DE9CFu ) ^ 0x544C8B11u ) + 0x304A5C01u;
+            values[ i ] = Rol32( Rol32( values[ i ], 21 ) + 0x5C88E544u, 30 );
         },
         {
-            values[ i ] = ( ( values[ i ] + 0xCFB5A3FFu ) ^ 0x544C8B11u ) + 0x14821631u;
+            values[ i ] = Rol32( Rol32( values[ i ], 2 ) + 0xA3771ABCu, 11 );
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime,
         {
-            values[ i ] = Rol32( ( values[ i ] ^ 0x779865BEu ) + 0x8C2F15C2u, 14 ) + 0x0D468285u;
+            values[ i ] = Rol32( Rol32( values[ i ] + 0xF97D2570u, 16 ) + 0x25D42895u, 13 );
         },
         {
-            values[ i ] = ( Rol32( values[ i ] + 0xF2B97D7Bu, 18 ) + 0x73D0EA3Eu ) ^ 0x779865BEu;
+            values[ i ] = Rol32( Rol32( values[ i ], 19 ) + 0xDA2BD76Bu, 16 ) + 0x0682DA90u;
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime,
         {
-            values[ i ] = Rol32( ( Rol32( values[ i ], 24 ) ^ 0x84D136F2u ) + 0xCDAE1426u, 20 );
+            values[ i ] = Rol32( Rol32( values[ i ] ^ 0xE8ACD2FCu, 24 ) + 0x24692FFAu, 6 );
         },
         {
-            values[ i ] = Rol32( ( Rol32( values[ i ], 12 ) + 0x3251EBDAu ) ^ 0x84D136F2u, 8 );
+            values[ i ] = Rol32( Rol32( values[ i ], 26 ) + 0xDB96D006u, 8 ) ^ 0xE8ACD2FCu;
         }
     );
 };
 
 class Phrase {
 public:
-    WRAP_PLACEMENT( String*, english, Offsets::Translate_Phrase::english );
+    WRAP_PLACEMENT( String*, text, Offsets::Translate_Phrase::text );
 };
 
 class Item {
@@ -1346,7 +1346,7 @@ public:
         typedef ListDictionary<uint64_t, BasePlayer*>* Type;
         WRAP_PLACEMENT_HIDDEN_VALUE( Type, visiblePlayerList, Offsets::BasePlayer_Static::visiblePlayerList,
             {
-                values[ i ] = Rol32( Rol32( values[ i ], 11 ) + 0x37DEA97E, 11 );
+                values[ i ] = Rol32( ( Rol32( values[ i ], 7 ) ^ 0xA3A47336 ) + 0x7F7483D7, 30 );
             }
         );
     };
@@ -1358,7 +1358,7 @@ public:
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem,
         {
-            values[ i ] = Rol32( Rol32( values[ i ], 16 ) + 0x4CE31265, 21 ) + 0x1A999560;
+            values[ i ] = Rol32( ( values[ i ] ^ 0x1224453D ) + 0x18581B58, 1 ) + 0x3F4FBB99;
         }, {}
     );
 
@@ -1367,19 +1367,19 @@ public:
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerEyes*, eyes, Offsets::BasePlayer::eyes,
         {
-            values[ i ] = Rol32( Rol32( values[ i ] + 0x72B7309B, 9 ) + 0x718D472D, 4 );
+            values[ i ] = Rol32( Rol32( values[ i ], 9 ) + 0x10380645, 28 );
         }
     );
 
     WRAP_PLACEMENT_ENCRYPTED( uint64_t, userID, Offsets::BasePlayer::userID,
         {
-            values[ i ] = Rol32( ( values[ i ] + 0xADFA4BF3 ) ^ 0xA1B07BB6, 5 );
+            values[ i ] = ( Rol32( values[ i ], 18 ) ^ 0xD1AC4D61 ) + 0xB34E4C37;
         }, {}
     );
 
     WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory,
         {
-            values[ i ] = Rol32( ( values[ i ] ^ 0x15952128 ) + 0x99F55764, 24 );
+            values[ i ] = ( Rol32( values[ i ], 19 ) + 0xE242AD20 ) ^ 0x5BB0238C;
         }
     );
 
@@ -1438,7 +1438,7 @@ public:
     public:
         WRAP_PLACEMENT_HIDDEN_VALUE( BasePlayer*, entity, Offsets::LocalPlayer::entity,
             {
-                values[ i ] = Rol32( Rol32( values[ i ], 11 ) + 0x37DEA97E, 11 );
+                values[ i ] = Rol32( ( Rol32( values[ i ], 7 ) ^ 0xA3A47336 ) + 0x7F7483D7, 30 );
             }
         );
     };
@@ -1561,6 +1561,12 @@ public:
     static inline Il2CppClass* klass;
 };
 
+class ScientistNPC2 {
+public:
+
+    static inline Il2CppClass* klass;
+};
+
 class TunnelDweller {
 public:
 
@@ -1617,10 +1623,10 @@ public:
     public:
         WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov,
             {
-                values[ i ] = Rol32( Rol32( values[ i ] + 0x5B9E2FAEu, 1 ) ^ 0x2ABA59BAu, 14 );
+                values[ i ] = ( Rol32( values[ i ] + 0xAAF7C681u, 24 ) ^ 0xD8904807u ) + 0x83937A34u;
             },
             {
-                values[ i ] = Ror32( Ror32( values[ i ], 14 ) ^ 0x2ABA59BAu, 1 ) - 0x5B9E2FAEu;
+                values[ i ] = Rol32( ( values[ i ] + 0x7C6C85CCu ) ^ 0xD8904807u, 8 ) + 0x5508397Fu;
             }
         );
     };
@@ -1856,6 +1862,7 @@ public:
 
 class CraftingQueueIcon {
 public:
+    WRAP_PLACEMENT( int, taskUID, Offsets::CraftingQueueIcon::taskUID );
     WRAP_PLACEMENT( float, endTime, Offsets::CraftingQueueIcon::endTime );
     WRAP_PLACEMENT( ItemDefinition*, item, Offsets::CraftingQueueIcon::item );
 };

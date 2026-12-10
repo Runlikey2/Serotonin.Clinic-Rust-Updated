@@ -530,6 +530,23 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
             }
         }
 
+        /*
+        Only gen2 scientists replicate health, every other class reads nothing useful
+        */
+        if ( visuals->mHealth && player.mNpc2 && player.mMaxHealth > 0.f ) {
+            float fraction = player.mHealth / player.mMaxHealth;
+            if ( fraction > 1.f ) {
+                fraction = 1.f;
+            }
+
+            float height = bounds.bottom - bounds.top;
+            float filled = height * fraction;
+
+            DrawFilledRect( bounds.left - 6.f, bounds.top, 4.f, height, COL32( 0, 0, 0, 150 ), 1.f );
+            DrawFilledRect( bounds.left - 5.f, bounds.top + ( height - filled ) + 1.f, 2.f, filled - 2.f,
+                COL32( ( uint8_t )( 255.f * ( 1.f - fraction ) ), ( uint8_t )( 255.f * fraction ), 60, 255 ), 1.f );
+        }
+
         if ( visuals->mSkeleton ) {
             uint32_t color = PLAYER_COLOR( visuals->mSkeletonColor );
 
@@ -593,11 +610,22 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
     }
 }
 
+/*
+The y projection row length is cot(fov/2), which is 1 at the default 90, so it scales the radius
+*/
+float GetAimbotFOV() {
+    float scale = Vector3( lContext.mViewMatrix._12, lContext.mViewMatrix._22, lContext.mViewMatrix._32 ).Length();
+    if ( scale <= 0.f )
+        return ( float )cvarAimbot.mFOV;
+
+    return ( float )cvarAimbot.mFOV * scale;
+}
+
 void Aimbot( double deltaTime ) {
     if ( !lContext.mTarget )
         return;
 
-    if ( lContext.mTargetDistance > cvarAimbot.mFOV )
+    if ( lContext.mTargetDistance > GetAimbotFOV() )
         return;
 
     if ( !input::GetKey( cvarAimbot.mKey ) )
@@ -742,7 +770,7 @@ void tRender() {
             }
 
             if ( cvarAimbot.mEnabled && cvarAimbot.mDrawFOV ) {
-                DrawCircle( lContext.mCenter.x, lContext.mCenter.y, cvarAimbot.mFOV, 1.f, cvarAimbot.mFOVColor );
+                DrawCircle( lContext.mCenter.x, lContext.mCenter.y, GetAimbotFOV(), 1.f, cvarAimbot.mFOVColor );
             }
 
             if ( lContext.mTarget ) {

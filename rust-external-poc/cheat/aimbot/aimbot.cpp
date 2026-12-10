@@ -116,15 +116,11 @@ void ftAimbot( Player* target, const Vector3& localPosition, double deltaTime ) 
     if ( !baseProjectile )
         return;
 
-    WeaponAmmoData* weaponAmmoData = uLocalPlayer.mWeaponAmmoData;
-    if ( !weaponAmmoData )
-        return;
-
     AmmoData* ammoData = uLocalPlayer.mAmmoData;
     if ( !ammoData )
         return;
 
-    float projectileVelocity = weaponAmmoData->mVelocity * uLocalPlayer.mVelocityScale;
+    float projectileVelocity = uLocalPlayer.mVelocity * uLocalPlayer.mVelocityScale;
     float drag = ammoData->mDrag;
     float gravityModifier = ammoData->mGravityModifier;
     float initialDistance = ammoData->mInitialDistance;

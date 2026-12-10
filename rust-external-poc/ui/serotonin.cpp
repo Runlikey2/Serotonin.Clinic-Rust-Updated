@@ -1179,9 +1179,10 @@ void EventBus( EventType Event ) {
 			Toggle2( xPosition + 126, yPosition + 230, &cvarScientists.mDistance, S( "Distance" ) );
 			ColorPicker( xPosition + 276, yPosition + 230, &cvarScientists.mDistanceColor, false, S( "Scientist Distance Color" ) );
 			Toggle2( xPosition + 126, yPosition + 250, &cvarScientists.mHeldItem, S( "Held Item" ) );
+			Toggle2( xPosition + 126, yPosition + 270, &cvarScientists.mHealth, S( "Health" ) );
 			ColorPicker( xPosition + 276, yPosition + 250, &cvarScientists.mHeldItemColor, false, S( "Scientist Held Item Color" ) );
 			Combo( xPosition + 116, yPosition + 134, S("Box Type"), 800, &cvarScientists.mBoxType, { S( "Normal" ), S( "Corner" ) } );
-			SliderInt2( xPosition + 128, yPosition + 271, &cvarScientists.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+			SliderInt2( xPosition + 128, yPosition + 291, &cvarScientists.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
 
 			Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Options" ) );
 			Toggle2( xPosition + 330, yPosition + 94, &cvarScientists.mBelt, S( "Belt" ) );
@@ -1394,6 +1395,8 @@ void EventBus( EventType Event ) {
 			TestTab( xPosition + 115, yPosition + 295, S( "Rhib" ), 6, TestTabIndex3 );
 			TestTab( xPosition + 115, yPosition + 330, S( "Submarine" ), 7, TestTabIndex3 );
 			TestTab( xPosition + 115, yPosition + 365, S( "Hot Air Balloon" ), 8, TestTabIndex3 );
+			TestTab( xPosition + 115, yPosition + 400, S( "Attack Helicopter" ), 9, TestTabIndex3 );
+			TestTab( xPosition + 115, yPosition + 435, S( "DPV" ), 10, TestTabIndex3 );
 
 			switch ( TestTabIndex3 )
 			{
@@ -1443,9 +1446,14 @@ void EventBus( EventType Event ) {
 				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarHotAirBalloon.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			case 9:
-				//Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Train" ) );
-				//VISUAL_OPTIONS( "Enabled", cvarSubmarine );
-				//SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarSubmarine.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "Attack Helicopter" ), true );
+				VISUAL_OPTIONS2( "Attack Helicopter", cvarAttackHelicopter );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarAttackHelicopter.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
+				break;
+			case 10:
+				Groupbox( xPosition + 320, yPosition + 55, 190, 420, S( "DPV" ), true );
+				VISUAL_OPTIONS2( "DPV", cvarDiverPropulsionVehicle );
+				SliderInt2( xPosition + 332, yPosition + yOffset + 95.f, &cvarDiverPropulsionVehicle.mMaximumDistance, 0.f, 10000.f, S( "Maximum Distance" ), S( "m" ) );
 				break;
 			}
 			break;

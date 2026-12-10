@@ -101,8 +101,8 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( !displayName )
         return;
 
-    String* english = displayName->english;
-    if ( !english )
+    String* text = displayName->text;
+    if ( !text )
         return;
 
     bool parented = _info->mParentEntity != nullptr;
@@ -110,7 +110,7 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, english, amount, category, itemid );
+    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, text, amount, category, itemid );
 }
 
 void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
@@ -295,18 +295,18 @@ void CheckForLauncher( Player& player, Transform* transform ) {
     }
 }
 
-void CacheInventoryFlags( Player& player, Transform** transforms ) {
-    Transform* l_hip = transforms[ Bones::l_hip ];
+void CacheInventoryFlags( Player& player, Transform** transforms, const int* bones ) {
+    Transform* l_hip = transforms[ bones[ 0 ] ];
     if ( l_hip ) {
         CheckForCharges( player, l_hip );
     }
 
-    Transform* spine3 = transforms[ Bones::spine3 ];
+    Transform* spine3 = transforms[ bones[ 1 ] ];
     if ( spine3 ) {
         CheckForLauncher( player, spine3 );
     }
 
-    Transform* spine4 = transforms[ Bones::spine4 ];
+    Transform* spine4 = transforms[ bones[ 2 ] ];
     if ( !( player.mInventoryFlags & InventoryFlags::RocketLauncher ) && spine4 ) {
         CheckForLauncher( player, spine4 );
     }
@@ -325,15 +325,17 @@ void CacheBones( Player& player, PlayerInfo* playerInfo ) {
     if ( !buffer || ( count < 0 || count > 65536 ) )
         return;
 
+    const int* skeleton = player.mNpc2 ? gSkeletonBonesNpc2 : gSkeletonBones;
+
     for ( int i = 0; i < _countof( gSkeletonBones ); i++ ) {
-        Transform* transform = buffer[ gSkeletonBones[ i ] ];
+        Transform* transform = buffer[ skeleton[ i ] ];
         if ( !transform )
             continue;
 
         player.mBoneTransforms[ i ] = transform->m_CachedPtr;
     }
 
-    CacheInventoryFlags( player, buffer );
+    CacheInventoryFlags( player, buffer, player.mNpc2 ? gInventoryBonesNpc2 : gInventoryBones );
     
     player.Update( true );
 }
@@ -382,15 +384,43 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
         if ( !displayName )
             continue;
 
-        String* english = displayName->english;
-        if ( !english )
+        String* text = displayName->text;
+        if ( !text )
             continue;
 
         if ( uid == playerInfo->mActiveItem )
             player.mActiveItem = position;
 
-        player.mBeltItems[ position ] = BeltItem( true, uid == playerInfo->mActiveItem, english, amount );
+        player.mBeltItems[ position ] = BeltItem( true, uid == playerInfo->mActiveItem, text, amount );
     }
+}
+
+/*
+The player list and the entity list both hand us raw players, read them the same way
+*/
+PlayerInfo ReadPlayerInfo( BasePlayer* player ) {
+    auto [ klass, model, lifestate, health, maxHealth, input, movement, currentTeam, clActiveItem, playerFlags, eyes, userID, inventory, _displayName ] =
+        ReadMemory<Il2CppClass*, Model*, int, float, float, PlayerInput*, PlayerWalkMovement*, uint64_t, uint64_t, int, uintptr_t, uint64_t, uintptr_t, String*>(
+                player, {
+                    Offsets::Il2CppObject::klass,
+                    Offsets::BaseEntity::model,
+                    Offsets::BaseCombatEntity::lifestate,
+                    Offsets::BaseCombatEntity::_health,
+                    Offsets::BaseCombatEntity::_maxHealth,
+                    Offsets::BasePlayer::input,
+                    Offsets::BasePlayer::movement,
+                    Offsets::BasePlayer::currentTeam,
+                    Offsets::BasePlayer::clActiveItem,
+                    Offsets::BasePlayer::playerFlags,
+                    Offsets::BasePlayer::eyes,
+                    Offsets::BasePlayer::userID,
+                    Offsets::BasePlayer::inventory,
+                    Offsets::BasePlayer::_displayName
+                }, lContext.mCacheBuffer 
+            );
+
+    return PlayerInfo( player, klass, model, lifestate, playerFlags, eyes, health, maxHealth, input, movement, currentTeam,
+        BasePlayer::_DecryptclActiveItem( clActiveItem ), BasePlayer::_DecryptuserID( userID ), player->_Getinventory( inventory ), _displayName );
 }
 
 void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
@@ -401,6 +431,9 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
     player.mEntity = playerInfo->mEntity;
     player.mLifestate = playerInfo->mLifestate;
     player.mTeamID = playerInfo->mCurrentTeam > 65536 ? 0 : playerInfo->mCurrentTeam;
+    player.mNpc2 = playerInfo->mKlass == ScientistNPC2::klass;
+    player.mHealth = playerInfo->mHealth;
+    player.mMaxHealth = playerInfo->mMaxHealth;
 
     if ( id == EntityRegistry::PLAYER ) {
         playerInfo->mDisplayName->Copy( &player.mName );
@@ -408,6 +441,32 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
 
     CacheBones( player, playerInfo );
     CacheBelt( player, playerInfo );
+}
+
+/*
+Only the first equip is pristine, the modifiers overwrite these same fields every tick after that
+*/
+WeaponData* CaptureWeaponData( BaseProjectile* baseProjectile ) {
+    if ( uWeaponDataCount >= ( int )( sizeof( uWeaponData ) / sizeof( uWeaponData[ 0 ] ) ) )
+        return nullptr;
+
+    RecoilProperties* recoilProperties = baseProjectile->recoil;
+    if ( !recoilProperties )
+        return nullptr;
+
+    recoilProperties = recoilProperties->newRecoilOverride ?: recoilProperties;
+
+    WeaponData* weaponData = &uWeaponData[ uWeaponDataCount++ ];
+    weaponData->mPrefabID = baseProjectile->prefabID;
+    weaponData->mAutomatic = baseProjectile->automatic;
+    weaponData->mAimCone = baseProjectile->aimCone;
+    weaponData->mRecoil.mYawMin = recoilProperties->recoilYawMin;
+    weaponData->mRecoil.mYawMax = recoilProperties->recoilYawMax;
+    weaponData->mRecoil.mPitchMin = recoilProperties->recoilPitchMin;
+    weaponData->mRecoil.mPitchMax = recoilProperties->recoilPitchMax;
+    weaponData->mSpread.mSightAimConeScale = baseProjectile->sightAimConeScale;
+    weaponData->mSpread.mHipAimConeScale = baseProjectile->hipAimConeScale;
+    return weaponData;
 }
 
 void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
@@ -427,6 +486,10 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
         return;
 
     WeaponData* weaponData = GetWeaponData( baseProjectile->prefabID );
+    if ( !weaponData ) {
+        weaponData = CaptureWeaponData( baseProjectile );
+    }
+
     if ( !weaponData )
         return;
 
@@ -442,15 +505,11 @@ void CacheHeldEntity( BasePlayer* localPlayer, LocalPlayer* context ) {
     if ( !ammoData )
         return;
 
-    WeaponAmmoData* weaponAmmoData = GetWeaponAmmoData( weaponData, ammoType->itemid );
-    if ( !weaponAmmoData )
-        return;
-
     context->mBaseProjectile = baseProjectile;
     context->mBaseProjectileClass = klass;
     context->mRecoilData = &weaponData->mRecoil;
     context->mSpreadData = &weaponData->mSpread;
-    context->mWeaponAmmoData = weaponAmmoData;
+    context->mVelocity = ammoData->mVelocity * baseProjectile->projectileVelocityScale;
     context->mAmmoData = ammoData;
     context->mAutomatic = weaponData->mAutomatic;
     context->mAimCone = weaponData->mAimCone;
@@ -531,6 +590,143 @@ void CacheLocalPlayer( PlayerInfo* playerInfo ) {
 
     // Run features that don't need to be updated often here
     ftSlow();
+}
+
+// assets/prefabs/weapons/mp5/mp5.entity.prefab becomes mp5
+void TrimPrefabName( String* name ) {
+    int limit = name->_stringLength > 128 ? 128 : name->_stringLength;
+    int start = 0;
+
+    for ( int i = 0; i < limit; i++ ) {
+        if ( name->_firstChar[ i ] == L'/' ) {
+            start = i + 1;
+        }
+    }
+
+    int length = 0;
+    while ( ( start + length ) < limit && name->_firstChar[ start + length ] != L'.' ) {
+        length++;
+    }
+
+    for ( int i = 0; i < length; i++ ) {
+        name->_firstChar[ i ] = name->_firstChar[ start + i ];
+    }
+
+    name->_firstChar[ length ] = L' ';
+    name->_stringLength = length;
+}
+
+/*
+The pool is the only id to name map we have, walk it once per weapon we have not seen
+*/
+String* CapturePrefabName( uint32_t prefabID ) {
+    if ( uPrefabNameCount >= ( int )( sizeof( uPrefabNames ) / sizeof( uPrefabNames[ 0 ] ) ) )
+        return nullptr;
+
+    Dictionary<String*, uint32_t>* toNumber = StringPool::static_fields->toNumber;
+    if ( !toNumber )
+        return nullptr;
+
+    auto [ count, buffer ] = toNumber->Get();
+    if ( !buffer || ( count <= 1 || count > 65565 ) )
+        return nullptr;
+
+    auto entries = buffer->ReadAll( count );
+    if ( !entries )
+        return nullptr;
+
+    String* name = nullptr;
+
+    for ( int i = 0; i < count; i++ ) {
+        if ( entries[ i ].value != prefabID || !entries[ i ].key )
+            continue;
+
+        PrefabName* prefabName = &uPrefabNames[ uPrefabNameCount++ ];
+        prefabName->mPrefabID = prefabID;
+        entries[ i ].key->Copy( &prefabName->mName );
+        TrimPrefabName( &prefabName->mName );
+        name = &prefabName->mName;
+        break;
+    }
+
+    crt::free( entries );
+    return name;
+}
+
+void CacheNpc2( Players* msg ) {
+    if ( !lContext.mEntityList )
+        return;
+
+    auto [ count, buffer ] = lContext.mEntityList->Get();
+    if ( !buffer || ( count < 0 || count > 65536 ) )
+        return;
+
+    BaseNetworkable** entities = buffer->ReadAll( count );
+    if ( !entities )
+        return;
+
+    BaseEntity* owners[ 64 ];
+    uint32_t weapons[ 64 ];
+    int weaponCount = 0;
+    int first = msg->mScientists.Size;
+
+    for ( int i = 0; i < count; i++ ) {
+        BaseNetworkable* entity = entities[ i ];
+        if ( !entity )
+            continue;
+
+        Il2CppClass* klass = ReadMemory<Il2CppClass*>( ( uintptr_t )entity + Offsets::Il2CppObject::klass );
+
+        if ( klass == ScientistNPC2::klass ) {
+            PlayerInfo playerInfo = ReadPlayerInfo( ( BasePlayer* )entity );
+            CachePlayer( EntityRegistry::SCIENTIST, msg->mScientists, &playerInfo );
+            continue;
+        }
+
+        /*
+        Gen2 keeps no client side inventory, the gun is a child entity instead
+        */
+        if ( klass == BaseProjectile::klass && weaponCount < ( int )( sizeof( weapons ) / sizeof( weapons[ 0 ] ) ) ) {
+            auto [ parentEntity, prefabID ] =
+                ReadMemory<BaseEntity*, uint32_t>(
+                    entity, {
+                        Offsets::BaseNetworkable::parentEntity,
+                        Offsets::BaseNetworkable::prefabID
+                    }, lContext.mCacheBuffer );
+
+            if ( parentEntity ) {
+                owners[ weaponCount ] = parentEntity;
+                weapons[ weaponCount ] = BaseNetworkable::_DecryptprefabID( prefabID );
+                weaponCount++;
+            }
+        }
+    }
+
+    for ( int i = first; i < msg->mScientists.Size; i++ ) {
+        Player& player = msg->mScientists[ i ];
+
+        for ( int j = 0; j < weaponCount; j++ ) {
+            if ( ( BaseEntity* )player.mEntity != owners[ j ] )
+                continue;
+
+            String* name = GetPrefabName( weapons[ j ] );
+            if ( !name ) {
+                name = CapturePrefabName( weapons[ j ] );
+            }
+
+            if ( name ) {
+                player.mBeltItems[ 0 ].mPresent = true;
+                player.mBeltItems[ 0 ].mActive = true;
+                player.mBeltItems[ 0 ].mAmount = 1;
+                player.mBeltItems[ 0 ].mName = *name;
+                player.mActiveItem = 0;
+            }
+
+            break;
+        }
+    }
+
+    crt::free( entities );
 }
 
 void CacheRaids() {
@@ -1278,63 +1474,48 @@ void tCollect() {
                 if ( !player )
                     continue;
 
-                auto [ klass, model, lifestate, health, input, movement, currentTeam, clActiveItem, playerFlags, eyes, userID, inventory, _displayName ] =
-                    ReadMemory<Il2CppClass*, Model*, int, float, PlayerInput*, PlayerWalkMovement*, uint64_t, uint64_t, int, uintptr_t, uint64_t, uintptr_t, String*>(
-                            player, {
-                                Offsets::Il2CppObject::klass,
-                                Offsets::BaseEntity::model,
-                                Offsets::BaseCombatEntity::lifestate,
-                                Offsets::BaseCombatEntity::_health,
-                                Offsets::BasePlayer::input,
-                                Offsets::BasePlayer::movement,
-                                Offsets::BasePlayer::currentTeam,
-                                Offsets::BasePlayer::clActiveItem,
-                                Offsets::BasePlayer::playerFlags,
-                                Offsets::BasePlayer::eyes,
-                                Offsets::BasePlayer::userID,
-                                Offsets::BasePlayer::inventory,
-                                Offsets::BasePlayer::_displayName
-                            }, lContext.mCacheBuffer 
-                        );
-
-                PlayerInfo playerInfo( player, model, lifestate, playerFlags, eyes, health, input, movement, currentTeam,
-                    BasePlayer::_DecryptclActiveItem( clActiveItem ), BasePlayer::_DecryptuserID( userID ), player->_Getinventory( inventory ), _displayName );
+                PlayerInfo playerInfo = ReadPlayerInfo( player );
                 
                 if ( player == localPlayer ) {
                     CacheLocalPlayer( &playerInfo );
                     continue;
                 }
 
-                else if ( klass == BasePlayer::klass ) {
+                else if ( playerInfo.mKlass == BasePlayer::klass ) {
                     CachePlayer( EntityRegistry::PLAYER, msg->mPlayers, &playerInfo );
                     continue;
                 }
 
-                else if ( klass == ScientistNPC::klass ) {
+                else if ( playerInfo.mKlass == ScientistNPC::klass ) {
                     CachePlayer( EntityRegistry::SCIENTIST, msg->mScientists, &playerInfo );
                     continue;
                 }
 
-                else if ( klass == TunnelDweller::klass ) {
+                else if ( playerInfo.mKlass == TunnelDweller::klass ) {
                     CachePlayer( EntityRegistry::TUNNEL_DWELLER, msg->mScientists, &playerInfo );
                     continue;
                 }
 
-                else if ( klass == UnderwaterDweller::klass ) {
+                else if ( playerInfo.mKlass == UnderwaterDweller::klass ) {
                     CachePlayer( EntityRegistry::UNDERWATER_DWELLER, msg->mScientists, &playerInfo );
                     continue;
                 }
 
-                else if ( klass == ScarecrowNPC::klass ) {
+                else if ( playerInfo.mKlass == ScarecrowNPC::klass ) {
                     CachePlayer( EntityRegistry::SCARECROW_NPC, msg->mScientists, &playerInfo );
                     continue;
                 }
 
-                else if ( klass == GingerbreadNPC::klass ) {
+                else if ( playerInfo.mKlass == GingerbreadNPC::klass ) {
                     CachePlayer( EntityRegistry::GINGERBREAD_NPC, msg->mScientists, &playerInfo );
                     continue;
                 }
             }
+
+            /*
+            Gen2 scientists never enter the visible player list, they only exist in the entity list
+            */
+            CacheNpc2( msg );
 
             lContext.mSentPlayers = msg;
             qUpdate.push( msg );

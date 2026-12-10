@@ -65,6 +65,7 @@ struct PlayerVisuals {
 	Cvar mBox;
 	CvarI mBoxType;
 	CvarUI mBoxColor;
+	Cvar mHealth;
 	Cvar mSkeleton;
 	CvarUI mSkeletonColor;
 	Cvar mName;
@@ -83,6 +84,7 @@ struct PlayerVisuals {
 	Cvar( H( Name " Box" ), true ), \
     CvarI( H( Name " Box Type" ), 0 ), \
 	CvarUI( H( Name " Box Color" ), Color ), \
+	Cvar( H( Name " Health" ), true ), \
 	Cvar( H( Name " Skeleton" ), true ), \
 	CvarUI( H( Name " Skeleton Color" ), Color ), \
 	Cvar( H( Name " Name" ), true ), \

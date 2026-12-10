@@ -268,7 +268,8 @@ void ftDebugCamera() {
        CameraMan* cameraMan = SingletonComponent<CameraMan>::static_fields->Instance;
 
        if ( !cameraMan ) {
-           remote_call::Call( hGameAssembly + Offsets::GameManager::CreatePrefab,
+		   // CreatePrefab_PathActive is the name for the non overloaded offset (shitty dumper names CreatePrefab with the overload one)
+           remote_call::Call( hGameAssembly + Offsets::GameManager::CreatePrefab_PathActive,
                ( uint64_t )client, remote_call::CreateString( S( L"assets/bundled/prefabs/system/debug/debug_camera.prefab" ), 3 ), true );
 
            remote_call::Call( hGameAssembly + Offsets::BasePlayer::OnViewModeChanged, ( uint64_t )uLocalPlayer.mEntity );
@@ -489,8 +490,6 @@ void ftHitOverride() {
         if ( !buffer || ( count <= 1 || count > 65565 ) )
             return;
 
-        // The backing array is sized past the entry count, so copy the used
-        // entries only. Array::Get would refuse the whole thing.
         auto entries = buffer->ReadAll( count );
         if ( !entries )
             return;
@@ -556,6 +555,33 @@ void ftRestore() {
     for ( const auto& entry : cvarHitOverride.mEntries ) {
         WriteMemory<uint32_t>( entry.second, entry.first );
     }
+
+    /*
+    The captured values are the only copy of the originals, put them back before we let go
+    */
+    BaseProjectile* baseProjectile = uLocalPlayer.mBaseProjectile;
+    if ( !baseProjectile )
+        return;
+
+    WeaponData* weaponData = GetWeaponData( baseProjectile->prefabID );
+    if ( !weaponData )
+        return;
+
+    baseProjectile->automatic = weaponData->mAutomatic;
+    baseProjectile->aimCone = weaponData->mAimCone;
+    baseProjectile->sightAimConeScale = weaponData->mSpread.mSightAimConeScale;
+    baseProjectile->hipAimConeScale = weaponData->mSpread.mHipAimConeScale;
+
+    RecoilProperties* recoilProperties = baseProjectile->recoil;
+    if ( !recoilProperties )
+        return;
+
+    recoilProperties = recoilProperties->newRecoilOverride ?: recoilProperties;
+
+    recoilProperties->recoilYawMin = weaponData->mRecoil.mYawMin;
+    recoilProperties->recoilYawMax = weaponData->mRecoil.mYawMax;
+    recoilProperties->recoilPitchMin = weaponData->mRecoil.mPitchMin;
+    recoilProperties->recoilPitchMax = weaponData->mRecoil.mPitchMax;
 }
 
 void ftSlow() {

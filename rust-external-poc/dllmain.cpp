@@ -52,6 +52,7 @@ ClassLookup lClasses[] = {
     { &MainCamera::klass, &MainCamera::static_fields, MainCamera_TypeDefinitionIndex },
     { &BasePlayer::klass, nullptr, BasePlayer_TypeDefinitionIndex },
     { &ScientistNPC::klass, nullptr, ScientistNPC_TypeDefinitionIndex },
+    { &ScientistNPC2::klass, nullptr, ScientistNPC2_TypeDefinitionIndex },
     { &TunnelDweller::klass, nullptr, TunnelDweller_TypeDefinitionIndex },
     { &UnderwaterDweller::klass, nullptr, UnderwaterDweller_TypeDefinitionIndex },
     { &ScarecrowNPC::klass, nullptr, ScarecrowNPC_TypeDefinitionIndex },
