@@ -8,8 +8,6 @@ struct RemoteCall {
 };
 
 static utility::FIFOQueue<RemoteCall, 64> lQueue;
-// Slot 0 is the forged mA/mB pair plus its self reference, 1-3 are string
-// slots, stride 0x140 to clear a 0x116 byte String.
 static int lAllocationOffsets[] = { 0x000, 0x100, 0x240, 0x380 };
 static char lLock;
 static uintptr_t lStringKlass;
@@ -21,13 +19,8 @@ static uintptr_t lOriginalMethod;
 static uintptr_t lOriginalMethodCode;
 static utility::Timer<TimeUnit::milliseconds> tHold;
 
-// Measured invoke latency against this delegate: 0.24-7.06ms across 5
-// trials. This holds well past the worst case instead of guessing a tick.
 constexpr static uint64_t cHoldMilliseconds = 50;
 
-/*
-Past the end of the static block, otherwise it lands on live cvars
-*/
 uintptr_t GetScratch() {
 	static uintptr_t sScratch;
 
@@ -45,9 +38,6 @@ uintptr_t GetScratch() {
 	return sScratch;
 }
 
-/*
-The arena gap ends at the next page, live data past it
-*/
 uintptr_t GetScratchLimit() {
 	uintptr_t scratch = GetScratch();
 	return scratch ? ( ( scratch + 0x1000ull ) & ~0xFFFull ) : 0;
@@ -87,12 +77,7 @@ void remote_call::Run() {
 		lArmed = true;
 	}
 
-	else if ( tHold.HasElapsed( cHoldMilliseconds ) ) {
-		// lDelegate is restored unconditionally, not just when it is still
-		// the live static value. A combine (+=) during our hold replaces
-		// the static field with a new object and leaves ours un-restored
-		// forever, still pointed at our scratch - it crashed within a
-		// minute of toggling debug cam, which spawns new canvases.
+	else if ( tHold.HasElapsed( cHoldMilliseconds ) ) 
 		WriteMemory<uintptr_t>( lDelegate + Offsets::Il2CppDelegate::invoke_impl, lOriginalInvokeImpl );
 		WriteMemory<uintptr_t>( lDelegate + Offsets::Il2CppDelegate::method, lOriginalMethod );
 		WriteMemory<uintptr_t>( lDelegate + Offsets::Il2CppDelegate::method_code, lOriginalMethodCode );
@@ -117,11 +102,7 @@ void remote_call::Call( uintptr_t function, uint64_t rcx, uint64_t rdx, uint64_t
 }
 
 uintptr_t remote_call::CreateString( const wchar_t* string, int index ) {
-	// String's constructor leaves the object header (klass + monitor)
-	// uninitialised, so the forged string arrived with a garbage klass
-	// pointer and every call that took one did nothing. Lift the real
-	// System.String klass off a live string instead of hardcoding a type
-	// definition index, since that moves every build.
+	
 	if ( !lStringKlass && uLocalPlayer.mEntity ) {
 		uintptr_t name = ReadMemory<uintptr_t>( ( uintptr_t )uLocalPlayer.mEntity + Offsets::BasePlayer::_displayName );
 
@@ -140,9 +121,6 @@ uintptr_t remote_call::CreateString( const wchar_t* string, int index ) {
 	size_t room = ( GetScratchLimit() - slot - Offsets::Il2CppString::chars ) / sizeof( wchar_t ) - 1;
 	int length = ( int )min( crt::wcslen( string ), min( 128ull, room ) );
 
-	/*
-	Field by field, String's ctor leaves the object header garbage
-	*/
 	WriteMemory<uintptr_t>( slot + Offsets::Il2CppObject::klass, lStringKlass );
 	WriteMemory<uintptr_t>( slot + 0x8, 0ull );
 	WriteMemory<int>( slot + Offsets::Il2CppString::length, length );
