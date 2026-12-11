@@ -77,7 +77,7 @@ void remote_call::Run() {
 		lArmed = true;
 	}
 
-	else if ( tHold.HasElapsed( cHoldMilliseconds ) ) 
+	else if ( tHold.HasElapsed( cHoldMilliseconds ) ) {
 		WriteMemory<uintptr_t>( lDelegate + Offsets::Il2CppDelegate::invoke_impl, lOriginalInvokeImpl );
 		WriteMemory<uintptr_t>( lDelegate + Offsets::Il2CppDelegate::method, lOriginalMethod );
 		WriteMemory<uintptr_t>( lDelegate + Offsets::Il2CppDelegate::method_code, lOriginalMethodCode );
