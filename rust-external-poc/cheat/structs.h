@@ -287,8 +287,9 @@ struct Player {
                     Offsets::BasePlayer::playerFlags,
                 }, sCacheBuffer );
 
-        mLifestate = lifestate;
-        mPlayerFlags = playerFlags;
+        mLifestate = BasePlayer::_Decryptlifestate( lifestate );
+        // Gen2 is not a BasePlayer, it has no flags
+        mPlayerFlags = mNpc2 ? 0 : BasePlayer::_DecryptplayerFlags( playerFlags );
 
         if ( ( mLifestate != LifeState::Alive || mPlayerFlags & PlayerFlags::Sleeping ) && !force )
             return;
@@ -303,19 +304,19 @@ struct PlayerInfo {
     Model* mModel;
     int mLifestate;
     int mPlayerFlags;
-    uintptr_t mEyes;
+    uint64_t mEyes;
     float mHealth;
     float mMaxHealth;
-    PlayerInput* mInput;
-    PlayerWalkMovement* mMovement;
+    uint64_t mInput;
+    uint64_t mMovement;
     uint64_t mCurrentTeam;
     uint64_t mActiveItem;
     uint64_t mUserID;
     PlayerInventory* mInventory;
-    String* mDisplayName;
+    uint64_t mDisplayName;
 
-    PlayerInfo( BasePlayer* entity, Il2CppClass* klass, Model* model, int lifestate, int playerFlags, uintptr_t eyes, float health, float maxHealth, PlayerInput* input,
-        PlayerWalkMovement* movement, uint64_t currentTeam, uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, String* displayName )
+    PlayerInfo( BasePlayer* entity, Il2CppClass* klass, Model* model, int lifestate, int playerFlags, uint64_t eyes, float health, float maxHealth, uint64_t input,
+        uint64_t movement, uint64_t currentTeam, uint64_t activeItem, uint64_t userID, PlayerInventory* inventory, uint64_t displayName )
         : mEntity( entity ), mKlass( klass ), mModel( model ), mLifestate( lifestate ), mPlayerFlags( playerFlags ), mEyes( eyes ), mHealth( health ), mMaxHealth( maxHealth ), mInput( input ), 
         mMovement( movement ), mCurrentTeam( currentTeam ), mActiveItem( activeItem ), mUserID( userID ), mInventory( inventory ), mDisplayName( displayName ) {};
 };
@@ -481,10 +482,10 @@ struct LocalPlayer {
         mTime = uTimer.GetElapsed();
         mEntity = playerInfo->mEntity;
         mTeamID = playerInfo->mCurrentTeam;
-        mInput = playerInfo->mInput;
-        mEyes = playerInfo->mEntity->_Geteyes( playerInfo->mEyes );
+        mInput = BasePlayer::_Resolveinput( playerInfo->mInput );
+        mEyes = BasePlayer::_Resolveeyes( playerInfo->mEyes );
         mInventory = playerInfo->mInventory;
-        mMovement = playerInfo->mMovement;
+        mMovement = BasePlayer::_Resolvemovement( playerInfo->mMovement );
     }
 
     bool Valid() {

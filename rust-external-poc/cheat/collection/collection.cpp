@@ -80,13 +80,14 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( !item )
         return;
 
-    auto [ info, amount ] =
-        ReadMemory<ItemDefinition*, int>(
+    auto [ hiddenInfo, amount ] =
+        ReadMemory<uint64_t, int>(
             item, {
                 Offsets::Item::info,
                 Offsets::Item::amount,
             }, lContext.mCacheBuffer );
 
+    ItemDefinition* info = Item::_Resolveinfo( hiddenInfo );
     if ( !info )
         return;
 
@@ -110,7 +111,7 @@ void CacheIEntity( ImVector<IEntity>& entities, EntityInfo* _info ) {
     if ( position.Empty() )
         return;
 
-    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, text, amount, category, itemid );
+    entities.emplace_back( -1, _info->mFlags, transformInfo.cachedTransform, position, parented, text, Item::_Decryptamount( amount ), category, itemid );
 }
 
 void CacheHackableCrate( ImVector<HackableCrate>& entities, EntityInfo* info ) {
@@ -365,8 +366,8 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
         if ( !item )
             continue;
 
-        auto [ info, uid, amount, position ] =
-            ReadMemory<ItemDefinition*, uint64_t, int, int>(
+        auto [ hiddenInfo, hiddenUid, hiddenAmount, hiddenPosition ] =
+            ReadMemory<uint64_t, uint64_t, int, int>(
                 item, {
                     Offsets::Item::info,
                     Offsets::Item::uid,
@@ -374,9 +375,11 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
                     Offsets::Item::position,
                 }, lContext.mCacheBuffer );
 
+        int position = Item::_Decryptposition( hiddenPosition );
         if ( position < 0 || position > 5 )
             continue;
 
+        ItemDefinition* info = Item::_Resolveinfo( hiddenInfo );
         if ( !info )
             continue;
 
@@ -388,10 +391,11 @@ void CacheBelt( Player& player, PlayerInfo* playerInfo ) {
         if ( !text )
             continue;
 
-        if ( uid == playerInfo->mActiveItem )
+        bool active = Item::_Decryptuid( hiddenUid ) == playerInfo->mActiveItem;
+        if ( active )
             player.mActiveItem = position;
 
-        player.mBeltItems[ position ] = BeltItem( true, uid == playerInfo->mActiveItem, text, amount );
+        player.mBeltItems[ position ] = BeltItem( true, active, text, Item::_Decryptamount( hiddenAmount ) );
     }
 }
 
@@ -400,7 +404,7 @@ The player list and the entity list both hand us raw players, read them the same
 */
 PlayerInfo ReadPlayerInfo( BasePlayer* player ) {
     auto [ klass, model, lifestate, health, maxHealth, input, movement, currentTeam, clActiveItem, playerFlags, eyes, userID, inventory, _displayName ] =
-        ReadMemory<Il2CppClass*, Model*, int, float, float, PlayerInput*, PlayerWalkMovement*, uint64_t, uint64_t, int, uintptr_t, uint64_t, uintptr_t, String*>(
+        ReadMemory<Il2CppClass*, Model*, int, float, float, uint64_t, uint64_t, uint64_t, uint64_t, int, uint64_t, uint64_t, uint64_t, uint64_t>(
                 player, {
                     Offsets::Il2CppObject::klass,
                     Offsets::BaseEntity::model,
@@ -419,8 +423,27 @@ PlayerInfo ReadPlayerInfo( BasePlayer* player ) {
                 }, lContext.mCacheBuffer 
             );
 
-    return PlayerInfo( player, klass, model, lifestate, playerFlags, eyes, health, maxHealth, input, movement, currentTeam,
-        BasePlayer::_DecryptclActiveItem( clActiveItem ), BasePlayer::_DecryptuserID( userID ), player->_Getinventory( inventory ), _displayName );
+    return PlayerInfo( player, klass, model, BasePlayer::_Decryptlifestate( lifestate ), BasePlayer::_DecryptplayerFlags( playerFlags ), eyes,
+        BasePlayer::_Decrypt_health( health ), BasePlayer::_Decrypt_maxHealth( maxHealth ), input, movement, currentTeam,
+        BasePlayer::_DecryptclActiveItem( clActiveItem ), BasePlayer::_DecryptuserID( userID ), BasePlayer::_Resolveinventory( inventory ), _displayName );
+}
+
+/*
+Gen2 only shares BaseCombatEntity with players, anything past that reads junk
+*/
+PlayerInfo ReadNpc2Info( BasePlayer* npc ) {
+    auto [ klass, model, lifestate, health, maxHealth ] =
+        ReadMemory<Il2CppClass*, Model*, int, float, float>(
+            npc, {
+                Offsets::Il2CppObject::klass,
+                Offsets::BaseEntity::model,
+                Offsets::BaseCombatEntity::lifestate,
+                Offsets::BaseCombatEntity::_health,
+                Offsets::BaseCombatEntity::_maxHealth
+            }, lContext.mCacheBuffer );
+
+    return PlayerInfo( npc, klass, model, BaseCombatEntity::_Decryptlifestate( lifestate ), 0, 0,
+        BaseCombatEntity::_Decrypt_health( health ), BaseCombatEntity::_Decrypt_maxHealth( maxHealth ), 0, 0, 0, 0, 0, nullptr, 0 );
 }
 
 void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
@@ -436,7 +459,7 @@ void CachePlayer( int id, ImVector<Player>& list, PlayerInfo* playerInfo ) {
     player.mMaxHealth = playerInfo->mMaxHealth;
 
     if ( id == EntityRegistry::PLAYER ) {
-        playerInfo->mDisplayName->Copy( &player.mName );
+        BasePlayer::_Resolve_displayName( playerInfo->mDisplayName )->Copy( &player.mName );
     }
 
     CacheBones( player, playerInfo );
@@ -678,7 +701,7 @@ void CacheNpc2( Players* msg ) {
         Il2CppClass* klass = ReadMemory<Il2CppClass*>( ( uintptr_t )entity + Offsets::Il2CppObject::klass );
 
         if ( klass == ScientistNPC2::klass ) {
-            PlayerInfo playerInfo = ReadPlayerInfo( ( BasePlayer* )entity );
+            PlayerInfo playerInfo = ReadNpc2Info( ( BasePlayer* )entity );
             CachePlayer( EntityRegistry::SCIENTIST, msg->mScientists, &playerInfo );
             continue;
         }
@@ -978,7 +1001,8 @@ void tCollect() {
                             Offsets::BaseCombatEntity::_health 
                         }, lContext.mCacheBuffer );
 
-                EntityInfo entityInfo( entity, cachedPtr, parentEntity, flags, lifestate, health );
+                EntityInfo entityInfo( entity, cachedPtr, parentEntity, flags,
+                    BaseCombatEntity::_Decryptlifestate( lifestate ), BaseCombatEntity::_Decrypt_health( health ) );
 
                 switch ( BaseNetworkable::_DecryptprefabID( prefabID ) ) {
                     case PREFAB( "assets/bundled/prefabs/autospawn/resource/ores/stone-ore.prefab" ):

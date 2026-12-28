@@ -62,22 +62,22 @@ void input::EndFrame() {
     lPreviousKeyStates = lKeyStates;
 }
 
-bool input::GetKeyDown( int key, bool menu, bool cursor ) {
-    if ( !uWindowFocused || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
+bool input::GetKeyDown( int key, bool menu, bool cursor, bool unfocused ) {
+    if ( ( !uWindowFocused && !unfocused ) || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
         return false;
 
     return input::GetState( &lKeyStates, ( uint8_t )key, lRecentKeyState ) & 0x1;
 }
 
-bool input::GetKeyUp( int key, bool menu, bool cursor ) {
-    if ( !uWindowFocused || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
+bool input::GetKeyUp( int key, bool menu, bool cursor, bool unfocused ) {
+    if ( ( !uWindowFocused && !unfocused ) || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
         return false;
 
     return ( input::GetState( &lPreviousKeyStates, ( uint8_t )key, lRecentKeyState ) & 0x1 ) && !GetKey( key );
 }
 
-bool input::GetKey( int key, bool menu, bool cursor ) {
-    if ( !uWindowFocused || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
+bool input::GetKey( int key, bool menu, bool cursor, bool unfocused ) {
+    if ( ( !uWindowFocused && !unfocused ) || ( uMenuOpen && !menu ) || ( uCursorVisible && !cursor ) )
         return false;
 
     return input::GetState( &lKeyStates, ( uint8_t )key, lRecentKeyState );

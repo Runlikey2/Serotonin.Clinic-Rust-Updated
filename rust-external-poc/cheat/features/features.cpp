@@ -204,8 +204,11 @@ void ftDebugCamera() {
     static utility::Timer<TimeUnit::milliseconds> tKeepAlive;
 
     if ( cvarDebugCamera.mActive && cvarDebugCamera.mSet ) {
-        Client::static_fields->camlerp = 1.f;
-        Client::static_fields->camspeed = 1.f;
+        if ( Client::LerpFields* lerp = Client::get_lerp() )
+            lerp->camlerp = 1.f;
+
+        if ( Client::SpeedFields* speed = Client::get_speed() )
+            speed->camspeed = 1.f;
 
         if ( tKeepAlive.HasElapsed( 50 ) ) {
             remote_call::Call( hGameAssembly + Offsets::BaseEntity::ServerRPC, 
@@ -213,7 +216,7 @@ void ftDebugCamera() {
         }
     }
 
-    if ( ( cvarDebugCamera.mEnabled && input::GetKeyDown( cvarDebugCamera.mKey ) ) || cvarDebugCamera.mRestore ) {
+    if ( ( cvarDebugCamera.mEnabled && input::GetKeyDown( cvarDebugCamera.mKey, true, false, cvarDebugCamera.mActive ) ) || cvarDebugCamera.mRestore ) {
        LoadingScreen* loadingScreen = SingletonComponent<LoadingScreen>::static_fields->Instance;
        if ( !loadingScreen )
            return;

@@ -180,6 +180,35 @@ uintptr_t FindPatternImageRemote( uintptr_t image, const char* text ) {
 	return 0;
 }
 
+/*
+Zeroed room between the end of a writable section and its page
+*/
+uintptr_t FindDataPadding( uintptr_t image, size_t size ) {
+	IMAGE_DOS_HEADER dosHeader = ReadMemory<IMAGE_DOS_HEADER>( image );
+	IMAGE_NT_HEADERS ntHeaders = ReadMemory<IMAGE_NT_HEADERS>( image + dosHeader.e_lfanew );
+
+	uintptr_t sectionBase = image + dosHeader.e_lfanew + FIELD_OFFSET( IMAGE_NT_HEADERS, OptionalHeader ) +
+		ntHeaders.FileHeader.SizeOfOptionalHeader;
+
+	for ( int i = 0; i < ntHeaders.FileHeader.NumberOfSections; i++ ) {
+		IMAGE_SECTION_HEADER section =
+			ReadMemory<IMAGE_SECTION_HEADER>( sectionBase + ( i * sizeof( IMAGE_SECTION_HEADER ) ) );
+
+		if ( ( section.Characteristics & IMAGE_SCN_MEM_WRITE ) == 0 ) {
+			continue;
+		}
+
+		uintptr_t end = ( image + section.VirtualAddress + section.Misc.VirtualSize + 0xFull ) & ~0xFull;
+		uintptr_t page = ( end + PAGE_SIZE - 1 ) & ~( uintptr_t )( PAGE_SIZE - 1 );
+
+		if ( page - end >= size ) {
+			return end;
+		}
+	}
+
+	return 0;
+}
+
 uintptr_t Relative32( uintptr_t instruction, int offset ) {
 	int relative = ReadMemory<int>( instruction + offset );
 	return instruction + relative + offset + sizeof( int );

@@ -1059,6 +1059,7 @@ void EventBus( EventType Event ) {
 			Groupbox( xPosition + 116.f, yPosition + 55.f, 190.f, 420.f, S( "Aimbot" ) );
 			Toggle2( xPosition + 126.f, yPosition + 94.f, &cvarAimbot.mEnabled, S( "Enabled" ) );
 			Keybind( xPosition + 126.f, yPosition + 94.f, S( "Aimbot Key" ), &cvarAimbot.mKey.mValue );
+			Toggle2( xPosition + 126.f, cvarAimbot.mType == 0 ? yPosition + 406.f : yPosition + 286.f, &cvarAimbot.mVisibleOnly, S( "Visible Only" ) );
 			Toggle2( xPosition + 126.f, yPosition + 170.f, &cvarAimbot.mDrawFOV, S( "Draw FOV" ) );
 			ColorPicker( xPosition + 276.f, yPosition + 170.f, &cvarAimbot.mFOVColor, true, S( "Aimbot FOV Color" ) );
 			SliderInt2( xPosition + 128.f, yPosition + 190.f, &cvarAimbot.mFOV, 0.f, 1600.f, S( "Field Of View" ), S( "px" ) );
@@ -1139,6 +1140,8 @@ void EventBus( EventType Event ) {
 			Toggle2( xPosition + 126, yPosition + 346, &cvarPlayersTeamID, S( "Team ID" ) );
 			ColorPicker( xPosition + 276, yPosition + 346, &cvarPlayersTeamIDColor, false, S( "Player Team ID Color" ) );
 			SliderInt2( xPosition + 128, yPosition + 367, &cvarPlayers.mMaximumDistance, 0.f, 500.f, S( "Maximum Distance" ), S( "m" ) );
+			Toggle2( xPosition + 126, yPosition + 407, &cvarPlayers.mVisibility, S( "Vis Check" ) );
+			ColorPicker( xPosition + 276, yPosition + 407, &cvarPlayers.mHiddenColor, false, S( "Player Hidden Color" ) );
 
 			MultiCombo( xPosition + 116, yPosition + 210, S( "Flags" ), 0, { 
 				{ S( "C4" ), &cvarPlayersInventoryFlagsC4 }, 

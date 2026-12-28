@@ -89,4 +89,5 @@ inline std::tuple<Types...> ReadMemory( T address, const std::array<size_t, N>& 
 
 uintptr_t FindPatternImage( uintptr_t image, const char* pattern );
 uintptr_t FindPatternImageRemote( uintptr_t image, const char* pattern );
+uintptr_t FindDataPadding( uintptr_t image, size_t size );
 uintptr_t Relative32( uintptr_t instruction, int offset );

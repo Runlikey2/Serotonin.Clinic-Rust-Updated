@@ -9,6 +9,7 @@
 #include "../remote_call/remote_call.h"
 #include "../registry.h"
 #include "../syncer/syncer.h"
+#include "../visibility/visibility.h"
 
 struct RenderContext {
     Entities* mEntities;
@@ -445,11 +446,12 @@ bool GetBounds( Bounds* bounds, Vector2* screen, bool* success, int count, float
 }
 
 #define PLAYER_COLOR( color ) \
-    ( ( player.mID == EntityRegistry::PLAYER ) ? \
+    ( hidden ? ( uint32_t )visuals->mHiddenColor : ( uint32_t ) \
+      ( ( player.mID == EntityRegistry::PLAYER ) ? \
         ( friendly ? cvarPlayersFriendColor : \
             ( wounded ? cvarWounded.mColor : \
                 ( sleeping ? cvarSleeper.mColor : color ) ) ) \
-        : color )
+        : color ) )
 
 void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
     if ( !visuals->mEnabled )
@@ -494,6 +496,9 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
         if ( friendly && !cvarPlayersDrawFriends )
             continue;
 
+        bool traceable = player.mID == EntityRegistry::PLAYER;
+        bool hidden = traceable && visuals->mVisibility && !visibility::IsVisible( ( uintptr_t )player.mEntity );
+
         if ( cvarRadar.mEnabled && player.mID == EntityRegistry::PLAYER ) {
             DrawRadarBlip( lContext.mCameraPosition, player.mBonePositions[ 0 ], lContext.mCameraYaw, PLAYER_COLOR( visuals->mBoxColor ) );
         }
@@ -509,7 +514,13 @@ void DrawPlayers( ImVector<Player>& players, PlayerVisuals* visuals ) {
             continue;
         }
 
-        if ( lContext.mCenter.Distance( screen[ 1 ] ) < lContext.mTargetDistance ) {
+        if ( traceable && ( visuals->mVisibility || ( cvarAimbot.mEnabled && cvarAimbot.mVisibleOnly ) ) ) {
+            visibility::Submit( ( uintptr_t )player.mEntity, player.mBonePositions[ 1 ] );
+        }
+
+        bool unreachable = traceable && cvarAimbot.mVisibleOnly && !visibility::IsVisible( ( uintptr_t )player.mEntity );
+
+        if ( !unreachable && lContext.mCenter.Distance( screen[ 1 ] ) < lContext.mTargetDistance ) {
             lContext.mTargetDistance = lContext.mCenter.Distance( screen[ 1 ] );
             lContext.mTarget = &player;
         }
@@ -767,6 +778,8 @@ void tRender() {
 
                 DrawPlayers( players->mPlayers, &cvarPlayers );
                 DrawPlayers( players->mScientists, &cvarScientists );
+
+                visibility::Tick( lContext.mCameraPosition );
             }
 
             if ( cvarAimbot.mEnabled && cvarAimbot.mDrawFOV ) {

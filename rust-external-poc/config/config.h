@@ -77,6 +77,8 @@ struct PlayerVisuals {
 	Cvar mBelt;
 	CvarI mBeltFOV;
 	CvarI mMaximumDistance;
+	Cvar mVisibility;
+	CvarUI mHiddenColor;
 };
 
 #define WRAP_PLAYER_VISUALS( Name, Color ) { \
@@ -95,7 +97,9 @@ struct PlayerVisuals {
 	CvarUI( H( Name " Held Item Color" ), Color ), \
 	Cvar( H( Name " Belt" ), true ), \
 	CvarI( H( Name " Belt FOV" ), 200 ), \
-	CvarI( H( Name " Maximum Distance" ), 500 ) }
+	CvarI( H( Name " Maximum Distance" ), 500 ), \
+	Cvar( H( Name " Visibility" ), false ), \
+	CvarUI( H( Name " Hidden Color" ), COL32( 130, 130, 130, 255 ) ) }
 
 DEFINE_FEATURE( cvarAimbot,
 	Cvar mEnabled = Cvar( H( "Aimbot Enabled" ), true );
@@ -114,6 +118,7 @@ DEFINE_FEATURE( cvarAimbot,
 	Cvar mTargetLegs = Cvar( H( "Aimbot Target Legs" ), true );
 	Cvar mTargetLine = Cvar( H( "Aimbot Target Line" ), true );
 	CvarUI mTargetLineColor = CvarUI( H( "Aimbot Target Line Color" ), COL32( 255, 255, 255, 128 ) );
+	Cvar mVisibleOnly = Cvar( H( "Aimbot Visible Only" ), false );
 	Cvar mTargetPlayers = Cvar( H( "Aimbot Target Players" ), true );
 	Cvar mTargetScientists = Cvar( H( "Aimbot Target Scientists" ), true );
 );

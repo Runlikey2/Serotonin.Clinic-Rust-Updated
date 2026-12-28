@@ -179,6 +179,7 @@
     <ClCompile Include="cheat\aimbot\prediction\Weapon.cpp" />
     <ClCompile Include="cheat\collection\collection.cpp" />
     <ClCompile Include="cheat\remote_call\remote_call.cpp" />
+    <ClCompile Include="cheat\visibility\visibility.cpp" />
     <ClCompile Include="cheat\features\features.cpp" />
     <ClCompile Include="cheat\render\render.cpp" />
     <ClCompile Include="cheat\syncer\syncer.cpp" />
@@ -211,6 +212,7 @@
     <ClInclude Include="cheat\aimbot\prediction\Predict.h" />
     <ClInclude Include="cheat\aimbot\prediction\Weapon.h" />
     <ClInclude Include="cheat\remote_call\remote_call.h" />
+    <ClInclude Include="cheat\visibility\visibility.h" />
     <ClInclude Include="cheat\features\features.h" />
     <ClInclude Include="cheat\prefab_id.h" />
     <ClInclude Include="cheat\registry.h" />
@@ -246,8 +248,8 @@
     <ClInclude Include="memory\memoryi.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="render\renderi.h" />
+    <ClInclude Include="sdk\decrypts.h" />
     <ClInclude Include="sdk\offsets.h" />
-    <ClInclude Include="sdk\offsets_manual.h" />
     <ClInclude Include="sdk\sdk.h" />
     <ClInclude Include="ui\serotonin.h" />
     <ClInclude Include="utility\utility.h" />

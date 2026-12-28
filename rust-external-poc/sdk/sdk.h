@@ -1,6 +1,7 @@
 #pragma once
 
 #include "offsets.h"
+#include "decrypts.h"
 #include "../global.h"
 #include "../math/vector.h"
 #include "../il2cpp/il2cpp.h"
@@ -16,12 +17,29 @@
 
 #define _this ( uintptr_t )this
 
-inline uint32_t Rol32( uint32_t value, uint32_t count ) {
-    return ( value << count ) | ( value >> ( 32 - count ) );
+// The dumper has no lane for this one yet
+namespace Decrypts {
+    namespace BasePlayer_Static {
+        inline uint64_t visiblePlayerList( uint64_t v ) {
+            v = Rotl64( v, 44 );
+            v ^= 0x190463A4F33700FC;
+            v = Rotl64( v, 2 );
+            v += 0x5F3E404703199C4A;
+            return v;
+        }
+    }
 }
 
-inline uint32_t Ror32( uint32_t value, uint32_t count ) {
-    return ( value >> count ) | ( value << ( 32 - count ) );
+template <typename T, typename Lane>
+inline T RunCipher( T value, Lane( *cipher )( Lane ) ) {
+    static_assert( sizeof( T ) % sizeof( Lane ) == 0 );
+
+    Lane* lanes = ( Lane* )&value;
+    for ( size_t i = 0; i < sizeof( T ) / sizeof( Lane ); i++ ) {
+        lanes[ i ] = cipher( lanes[ i ] );
+    }
+
+    return value;
 }
 
 #define WRAP_PLACEMENT_FN( Type, Name, ... )                                                                     \
@@ -47,54 +65,36 @@ inline uint32_t Ror32( uint32_t value, uint32_t count ) {
                                                                                                                  \
     __declspec( property( get = xstrcat( _Get, Name ), put = xstrcat( _Set, Name ) ) ) Type Name;
 
-#define WRAP_PLACEMENT_ENCRYPTED( Type, Name, Offset, Decryption, Encryption )                                   \
+#define WRAP_PLACEMENT_ENCRYPTED( Type, Name, Offset, Cipher )                                                   \
     decltype( auto ) xstrcat( _Off, Name )() const {                                                             \
         return Offset;                                                                                           \
     }                                                                                                            \
                                                                                                                  \
-    static Type xstrcat( _Decrypt, Name )( Type Value ) {                                                        \ 
-        uint32_t* values = ( uint32_t* )&Value;                                                                  \
-        constexpr uint32_t iterations = sizeof( Type ) / sizeof( uint32_t );                                     \
-        for ( uint32_t i = 0; i < iterations; i++ ) { Decryption }                                               \ 
-        return Value;                                                                                            \
+    static Type xstrcat( _Decrypt, Name )( Type Value ) {                                                        \
+        return RunCipher( Value, Cipher );                                                                       \
     }                                                                                                            \
                                                                                                                  \
-    Type xstrcat( _Get, Name )() const {																		 \
-        Type value = ReadMemory<Type>( _this + xstrcat( _Off, Name )( ) );                                       \
-        return xstrcat( _Decrypt, Name )( value );                                                               \
+    Type xstrcat( _Get, Name )() const {                                                                         \
+        return xstrcat( _Decrypt, Name )( ReadMemory<Type>( _this + xstrcat( _Off, Name )() ) );                 \
     }                                                                                                            \
                                                                                                                  \
-    static Type xstrcat( _Encrypt, Name )( Type Value ) {                                                        \
-        uint32_t* values = ( uint32_t* )&Value;                                                                  \
-        constexpr uint32_t iterations = sizeof( Type ) / sizeof( uint32_t );                                     \
-        for ( uint32_t i = 0; i < iterations; i++ ) { Encryption }                                               \ 
-        return Value;                                                                                            \
-    }                                                                                                            \
-                                                                                                                 \
-    void xstrcat( _Set, Name )( Type Value ) {                                                                   \        
-        WriteMemory<Type>( _this + xstrcat( _Off, Name )( ), xstrcat( _Encrypt, Name )( Value ) );               \
+    void xstrcat( _Set, Name )( Type Value ) {                                                                   \
+        WriteMemory<Type>( _this + xstrcat( _Off, Name )(), RunCipher( Value, Cipher##_Encrypt ) );              \
     }                                                                                                            \
                                                                                                                  \
     __declspec( property( get = xstrcat( _Get, Name ), put = xstrcat( _Set, Name ) ) ) Type Name;
 
-#define WRAP_PLACEMENT_HIDDEN_VALUE( Type, Name, Offset, Decryption )                                            \
+#define WRAP_PLACEMENT_HIDDEN_VALUE( Type, Name, Offset, Cipher )                                                \
     decltype( auto ) xstrcat( _Off, Name )() const {                                                             \
         return Offset;                                                                                           \
     }                                                                                                            \
                                                                                                                  \
-    Type xstrcat( _Get, Name )( uintptr_t hiddenValue = 0 ) const {											     \
-        uintptr_t _hiddenValue = hiddenValue ?: ReadMemory<uintptr_t>( _this + xstrcat( _Off, Name )( ) );       \
-        if ( !_hiddenValue )                                                                                     \
-            return nullptr;                                                                                      \
-        if ( !ReadMemory<uint8_t>( _hiddenValue + Offsets::HiddenValue::has_value ) )                            \
-            return nullptr;                                                                                      \
-        uint64_t _handle = ReadMemory<uint64_t>( _hiddenValue + Offsets::HiddenValue::_handle );                 \
-        uint32_t* values = ( uint32_t* )&_handle;                                                                \ 
-        constexpr uint32_t iterations = sizeof( Type ) / sizeof( uint32_t );                                     \
-        for ( uint32_t i = 0; i < iterations; i++ ) { Decryption }                                               \
-        if ( !_handle )                                                                                          \
-            return nullptr;                                                                                      \
-        return ( Type )il2cpp_get_handle( _handle );                                                  \
+    static Type xstrcat( _Resolve, Name )( uint64_t hidden ) {                                                   \
+        return hidden ? ( Type )il2cpp_get_handle( Cipher( hidden ) ) : nullptr;                                 \
+    }                                                                                                            \
+                                                                                                                 \
+    Type xstrcat( _Get, Name )() const {                                                                         \
+        return xstrcat( _Resolve, Name )( ReadMemory<uint64_t>( _this + xstrcat( _Off, Name )() ) );             \
     }                                                                                                            \
                                                                                                                  \
     __declspec( property( get = xstrcat( _Get, Name ) ) ) Type Name;
@@ -288,6 +288,17 @@ public:
     WRAP_PLACEMENT( uintptr_t, static_fields, Offsets::Il2CppClass::static_fields );
     WRAP_PLACEMENT( uint32_t, static_fields_size, Offsets::Il2CppClass::static_fields_size );
 };
+
+/*
+The slot holds a tagged token until the game first touches the class
+*/
+inline uintptr_t GetStaticFields( uintptr_t typeInfo ) {
+    uintptr_t klass = ReadMemory<uintptr_t>( hGameAssembly + typeInfo );
+    if ( !klass || ( klass & 1 ) )
+        return 0;
+
+    return ( ( Il2CppClass* )klass )->static_fields;
+}
 
 class Il2CppObject {
 public:
@@ -913,27 +924,15 @@ public:
     class EntityRealm {
     public:
         typedef ListDictionary<uint64_t, BaseNetworkable*>* Type;
-        WRAP_PLACEMENT_HIDDEN_VALUE( Type, entityList, Offsets::BaseNetworkable_EntityRealm::entityList,
-            {
-                values[ i ] = ( Rol32( values[ i ] + 0xF4B1106A, 17 ) + 0x9DEDD031 ) ^ 0xFA5519B3;
-            }
-        );
+        WRAP_PLACEMENT_HIDDEN_VALUE( Type, entityList, Offsets::BaseNetworkable_EntityRealm::entityList, Decrypts::BaseNetworkable_EntityRealm::entityList );
     };
 
     class StaticFields {
     public:
-        WRAP_PLACEMENT_HIDDEN_VALUE( EntityRealm*, clientEntities, Offsets::BaseNetworkable_Static::clientEntities,
-            {
-                values[ i ] = Rol32( ( Rol32( values[ i ], 7 ) ^ 0xA3A47336 ) + 0x7F7483D7, 30 );
-            }
-        );
+        WRAP_PLACEMENT_HIDDEN_VALUE( EntityRealm*, clientEntities, Offsets::BaseNetworkable_Static::clientEntities, Decrypts::BaseNetworkable_Static::clientEntities );
     };
 
-    WRAP_PLACEMENT_ENCRYPTED( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID,
-        {
-            values[ i ] = Rol32( Rol32( values[ i ], 7 ) + 0xC3CD8EE9, 11 );
-        }, {}
-    );
+    WRAP_PLACEMENT_ENCRYPTED( uint32_t, prefabID, Offsets::BaseNetworkable::prefabID, Decrypts::BaseNetworkable::prefabID );
     WRAP_PLACEMENT( int, net, Offsets::BaseNetworkable::net );
     WRAP_PLACEMENT( BaseEntity*, parentEntity, Offsets::BaseNetworkable::parentEntity );
     WRAP_PLACEMENT( List<BaseEntity*>*, children, Offsets::BaseNetworkable::children );
@@ -1180,9 +1179,9 @@ enum LifeState {
 class BaseCombatEntity : public BaseEntity {
 public:
     WRAP_PLACEMENT( SkeletonProperties*, skeletonProperties, Offsets::BaseCombatEntity::skeletonProperties );
-    WRAP_PLACEMENT( int, lifestate, Offsets::BaseCombatEntity::lifestate );
-    WRAP_PLACEMENT( float, _health, Offsets::BaseCombatEntity::_health );
-    WRAP_PLACEMENT( float, _maxHealth, Offsets::BaseCombatEntity::_maxHealth );
+    WRAP_PLACEMENT_ENCRYPTED( int, lifestate, Offsets::BaseCombatEntity::lifestate, Decrypts::BaseCombatEntity::lifestate );
+    WRAP_PLACEMENT_ENCRYPTED( float, _health, Offsets::BaseCombatEntity::_health, Decrypts::BaseCombatEntity::_health );
+    WRAP_PLACEMENT_ENCRYPTED( float, _maxHealth, Offsets::BaseCombatEntity::_maxHealth, Decrypts::BaseCombatEntity::_maxHealth );
 };
 
 class BaseMovement {
@@ -1208,32 +1207,11 @@ public:
 
 class PlayerWalkMovement : public BaseMovement {
 public:
-    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime,
-        {
-            values[ i ] = Rol32( Rol32( values[ i ], 21 ) + 0x5C88E544u, 30 );
-        },
-        {
-            values[ i ] = Rol32( Rol32( values[ i ], 2 ) + 0xA3771ABCu, 11 );
-        }
-    );
+    WRAP_PLACEMENT_ENCRYPTED( float, groundTime, Offsets::PlayerWalkMovement::groundTime, Decrypts::PlayerWalkMovement::groundTime );
 
-    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime,
-        {
-            values[ i ] = Rol32( Rol32( values[ i ] + 0xF97D2570u, 16 ) + 0x25D42895u, 13 );
-        },
-        {
-            values[ i ] = Rol32( Rol32( values[ i ], 19 ) + 0xDA2BD76Bu, 16 ) + 0x0682DA90u;
-        }
-    );
+    WRAP_PLACEMENT_ENCRYPTED( float, jumpTime, Offsets::PlayerWalkMovement::jumpTime, Decrypts::PlayerWalkMovement::jumpTime );
 
-    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime,
-        {
-            values[ i ] = Rol32( Rol32( values[ i ] ^ 0xE8ACD2FCu, 24 ) + 0x24692FFAu, 6 );
-        },
-        {
-            values[ i ] = Rol32( Rol32( values[ i ], 26 ) + 0xDB96D006u, 8 ) ^ 0xE8ACD2FCu;
-        }
-    );
+    WRAP_PLACEMENT_ENCRYPTED( float, landTime, Offsets::PlayerWalkMovement::landTime, Decrypts::PlayerWalkMovement::landTime );
 };
 
 class Phrase {
@@ -1243,12 +1221,12 @@ public:
 
 class Item {
 public:
-    WRAP_PLACEMENT( float, _condition, Offsets::Item::_condition );
-    WRAP_PLACEMENT( float, _maxCondition, Offsets::Item::_maxCondition );
-    WRAP_PLACEMENT( ItemDefinition*, info, Offsets::Item::info );
-    WRAP_PLACEMENT( uint64_t, uid, Offsets::Item::uid );
-    WRAP_PLACEMENT( int, amount, Offsets::Item::amount );
-    WRAP_PLACEMENT( int, position, Offsets::Item::position );
+    WRAP_PLACEMENT_ENCRYPTED( float, _condition, Offsets::Item::_condition, Decrypts::Item::_condition );
+    WRAP_PLACEMENT_ENCRYPTED( float, _maxCondition, Offsets::Item::_maxCondition, Decrypts::Item::_maxCondition );
+    WRAP_PLACEMENT_HIDDEN_VALUE( ItemDefinition*, info, Offsets::Item::info, Decrypts::Item::info );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, uid, Offsets::Item::uid, Decrypts::Item::uid );
+    WRAP_PLACEMENT_ENCRYPTED( int, amount, Offsets::Item::amount, Decrypts::Item::amount );
+    WRAP_PLACEMENT_ENCRYPTED( int, position, Offsets::Item::position, Decrypts::Item::position );
     WRAP_PLACEMENT( ItemContainer*, contents, Offsets::Item::contents );
     WRAP_PLACEMENT( BaseEntity*, worldEnt, Offsets::Item::worldEnt );
     WRAP_PLACEMENT( BaseEntity*, heldEntity, Offsets::Item::heldEntity );
@@ -1264,8 +1242,8 @@ public:
 
 class ItemContainer {
 public:
-    WRAP_PLACEMENT( uint64_t, uid, Offsets::ItemContainer::uid );
-    WRAP_PLACEMENT( List<Item*>*, itemList, Offsets::ItemContainer::itemList );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, uid, Offsets::ItemContainer::uid, Decrypts::ItemContainer::uid );
+    WRAP_PLACEMENT_HIDDEN_VALUE( List<Item*>*, itemList, Offsets::ItemContainer::itemList, Decrypts::ItemContainer::itemList );
 };
 
 class PlayerLoot {
@@ -1275,9 +1253,9 @@ public:
 
 class PlayerInventory {
 public:
-    WRAP_PLACEMENT( ItemContainer*, containerMain, Offsets::PlayerInventory::containerMain );
-    WRAP_PLACEMENT( ItemContainer*, containerBelt, Offsets::PlayerInventory::containerBelt );
-    WRAP_PLACEMENT( ItemContainer*, containerWear, Offsets::PlayerInventory::containerWear );
+    WRAP_PLACEMENT_HIDDEN_VALUE( ItemContainer*, containerMain, Offsets::PlayerInventory::containerMain, Decrypts::PlayerInventory::containerMain );
+    WRAP_PLACEMENT_HIDDEN_VALUE( ItemContainer*, containerBelt, Offsets::PlayerInventory::containerBelt, Decrypts::PlayerInventory::containerBelt );
+    WRAP_PLACEMENT_HIDDEN_VALUE( ItemContainer*, containerWear, Offsets::PlayerInventory::containerWear, Decrypts::PlayerInventory::containerWear );
     WRAP_PLACEMENT( PlayerLoot*, loot, Offsets::PlayerInventory::loot );
 };
 
@@ -1288,7 +1266,7 @@ class InputState {
 class PlayerInput {
 public:
     WRAP_PLACEMENT( InputState*, state, Offsets::PlayerInput::state );
-    WRAP_PLACEMENT( Vector2, bodyAngles, Offsets::PlayerInput::bodyAngles );
+    WRAP_PLACEMENT_ENCRYPTED( Vector2, bodyAngles, Offsets::PlayerInput::bodyAngles, Decrypts::PlayerInput::bodyAngles );
 };
 
 class PlayerEyes {
@@ -1344,48 +1322,28 @@ public:
     public:
         // Facepunch.UI.ESPCanvas.Update
         typedef ListDictionary<uint64_t, BasePlayer*>* Type;
-        WRAP_PLACEMENT_HIDDEN_VALUE( Type, visiblePlayerList, Offsets::BasePlayer_Static::visiblePlayerList,
-            {
-                values[ i ] = Rol32( ( Rol32( values[ i ], 7 ) ^ 0xA3A47336 ) + 0x7F7483D7, 30 );
-            }
-        );
+        WRAP_PLACEMENT_HIDDEN_VALUE( Type, visiblePlayerList, Offsets::BasePlayer_Static::visiblePlayerList, Decrypts::BasePlayer_Static::visiblePlayerList );
     };
 
-    WRAP_PLACEMENT( PlayerModel*, playerModel, Offsets::BasePlayer::playerModel );
-    WRAP_PLACEMENT( PlayerInput*, input, Offsets::BasePlayer::input );
-    WRAP_PLACEMENT( PlayerWalkMovement*, movement, Offsets::BasePlayer::movement );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerModel*, playerModel, Offsets::BasePlayer::playerModel, Decrypts::BasePlayer::playerModel );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInput*, input, Offsets::BasePlayer::input, Decrypts::BasePlayer::input );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerWalkMovement*, movement, Offsets::BasePlayer::movement, Decrypts::BasePlayer::movement );
     WRAP_PLACEMENT( uint64_t, currentTeam, Offsets::BasePlayer::currentTeam );
 
-    WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem,
-        {
-            values[ i ] = Rol32( ( values[ i ] ^ 0x1224453D ) + 0x18581B58, 1 ) + 0x3F4FBB99;
-        }, {}
-    );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, clActiveItem, Offsets::BasePlayer::clActiveItem, Decrypts::BasePlayer::clActiveItem );
 
-    WRAP_PLACEMENT( ModelState*, modelState, Offsets::BasePlayer::modelState );
-    WRAP_PLACEMENT( int, playerFlags, Offsets::BasePlayer::playerFlags );
+    WRAP_PLACEMENT_HIDDEN_VALUE( ModelState*, modelState, Offsets::BasePlayer::modelState, Decrypts::BasePlayer::modelState );
+    WRAP_PLACEMENT_ENCRYPTED( int, playerFlags, Offsets::BasePlayer::playerFlags, Decrypts::BasePlayer::playerFlags );
 
-    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerEyes*, eyes, Offsets::BasePlayer::eyes,
-        {
-            values[ i ] = Rol32( Rol32( values[ i ], 9 ) + 0x10380645, 28 );
-        }
-    );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerEyes*, eyes, Offsets::BasePlayer::eyes, Decrypts::BasePlayer::eyes );
 
-    WRAP_PLACEMENT_ENCRYPTED( uint64_t, userID, Offsets::BasePlayer::userID,
-        {
-            values[ i ] = ( Rol32( values[ i ], 18 ) ^ 0xD1AC4D61 ) + 0xB34E4C37;
-        }, {}
-    );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, userID, Offsets::BasePlayer::userID, Decrypts::BasePlayer::userID );
 
-    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory,
-        {
-            values[ i ] = ( Rol32( values[ i ], 19 ) + 0xE242AD20 ) ^ 0x5BB0238C;
-        }
-    );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerInventory*, inventory, Offsets::BasePlayer::inventory, Decrypts::BasePlayer::inventory );
 
-    WRAP_PLACEMENT( String*, _displayName, Offsets::BasePlayer::_displayName );
+    WRAP_PLACEMENT_HIDDEN_VALUE( String*, _displayName, Offsets::BasePlayer::_displayName, Decrypts::BasePlayer::_displayName );
     WRAP_PLACEMENT( BaseEntity*, _lookingAtEntity, Offsets::BasePlayer::_lookingAtEntity );
-    WRAP_PLACEMENT( PlayerTick*, lastSentTick, Offsets::BasePlayer::lastSentTick );
+    WRAP_PLACEMENT_HIDDEN_VALUE( PlayerTick*, lastSentTick, Offsets::BasePlayer::lastSentTick, Decrypts::BasePlayer::lastSentTick );
     WRAP_PLACEMENT( BaseMountable*, mounted, Offsets::BasePlayer::mounted );
     WRAP_PLACEMENT( PlayerBelt*, Belt, Offsets::BasePlayer::Belt );
 
@@ -1432,15 +1390,30 @@ public:
 
 // Rust's LocalPlayer static. Named Local because the cheat already has a
 // LocalPlayer struct holding the cached context.
+struct Ray {
+    Vector3 origin;
+    Vector3 direction;
+};
+
+class HitTest {
+public:
+    WRAP_PLACEMENT( float, MaxDistance, Offsets::HitTest::MaxDistance );
+    WRAP_PLACEMENT( Ray, AttackRay, Offsets::HitTest::AttackRay );
+    WRAP_PLACEMENT( bool, DidHit, Offsets::HitTest::DidHit );
+    WRAP_PLACEMENT( uint32_t, HitPart, Offsets::HitTest::HitPart );
+    WRAP_PLACEMENT( Vector3, HitPoint, Offsets::HitTest::HitPoint );
+    WRAP_PLACEMENT( BaseEntity*, HitEntity, Offsets::HitTest::HitEntity );
+    WRAP_PLACEMENT( BaseEntity*, ignoreEntity, Offsets::HitTest::ignoreEntity );
+    WRAP_PLACEMENT( int, type, Offsets::HitTest::type );
+    WRAP_PLACEMENT( Vector3, HitNormal, Offsets::HitTest::HitNormal );
+    WRAP_PLACEMENT( float, HitDistance, Offsets::HitTest::HitDistance );
+};
+
 class Local {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT_HIDDEN_VALUE( BasePlayer*, entity, Offsets::LocalPlayer::entity,
-            {
-                values[ i ] = Rol32( ( Rol32( values[ i ], 7 ) ^ 0xA3A47336 ) + 0x7F7483D7, 30 );
-            }
-        );
+        WRAP_PLACEMENT_HIDDEN_VALUE( BasePlayer*, entity, Offsets::LocalPlayer::entity, Decrypts::LocalPlayer_Static::Entity );
     };
 
     static inline StaticFields* static_fields;
@@ -1489,7 +1462,7 @@ public:
 class HeldEntity : public BaseEntity {
 public:
     WRAP_PLACEMENT( List<PunchEntry*>*, _punches, Offsets::HeldEntity::_punches );
-    WRAP_PLACEMENT( ViewModel*, viewModel, Offsets::HeldEntity::viewModel );
+    WRAP_PLACEMENT_HIDDEN_VALUE( ViewModel*, viewModel, Offsets::HeldEntity::viewModel, Decrypts::HeldEntity::viewModel );
 };
 
 class AttackEntity : public HeldEntity {
@@ -1605,44 +1578,48 @@ public:
     class StaticFields {
     public:
         WRAP_PLACEMENT( Camera*, mainCamera, Offsets::MainCamera::mainCamera );
-        WRAP_PLACEMENT( Transform*, mainCameraTransform, Offsets::MainCamera::mainCameraTransform );
     };
 
-    static inline Il2CppClass* klass;
     static inline StaticFields* static_fields;
 };
 
 class WorldItem {
 public:
-    WRAP_PLACEMENT( Item*, item, Offsets::WorldItem::item );
+    WRAP_PLACEMENT_HIDDEN_VALUE( Item*, item, Offsets::WorldItem::item, Decrypts::WorldItem::item );
 };
 
 class Graphics {
 public:
     class StaticFields {
     public:
-        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov,
-            {
-                values[ i ] = ( Rol32( values[ i ] + 0xAAF7C681u, 24 ) ^ 0xD8904807u ) + 0x83937A34u;
-            },
-            {
-                values[ i ] = Rol32( ( values[ i ] + 0x7C6C85CCu ) ^ 0xD8904807u, 8 ) + 0x5508397Fu;
-            }
-        );
+        WRAP_PLACEMENT_ENCRYPTED( float, _fov, Offsets::ConVar_Graphics_Static::_fov, Decrypts::ConVar_Graphics_Static::fov );
     };
 
     static inline StaticFields* static_fields;
 };
 
+/*
+Statics get shuffled into random classes now, these two do not even share one
+*/
 class Client {
 public:
-    class StaticFields {
+    class LerpFields {
     public:
         WRAP_PLACEMENT( float, camlerp, Offsets::ConVar_Client_Static::camlerp );
+    };
+
+    class SpeedFields {
+    public:
         WRAP_PLACEMENT( float, camspeed, Offsets::ConVar_Client_Static::camspeed );
     };
 
-    static inline StaticFields* static_fields;
+    static LerpFields* get_lerp() {
+        return ( LerpFields* )GetStaticFields( Offsets::ConVar_Client_Static::camlerp_TypeInfo );
+    }
+
+    static SpeedFields* get_speed() {
+        return ( SpeedFields* )GetStaticFields( Offsets::ConVar_Client_Static::camspeed_TypeInfo );
+    }
 };
 
 struct ColorKey {
@@ -1789,12 +1766,6 @@ public:
     static inline StaticFields* static_fields;
 };
 
-class Server {
-public:
-    static inline Il2CppClass* klass;
-    static inline uintptr_t static_fields;
-};
-
 class Poolable : public Component {
 public:
 
@@ -1814,11 +1785,7 @@ public:
 
 class PrefabPoolSeed {
 public:
-    WRAP_PLACEMENT_ENCRYPTED( uint64_t, value, Offsets::PrefabPoolSeed::value,
-        {
-            values[ i ] = Rol32( Rol32( values[ i ] + 0x6A57DB7F, 19 ) - 0x7242E76A, 6 );
-        }, {}
-    );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, value, Offsets::PrefabPoolSeed::value, Decrypts::PrefabPoolSeed::value );
 };
 
 class PrefabPoolCollection {
@@ -1882,14 +1849,14 @@ public:
 
 class LootableCorpse {
 public:
-    WRAP_PLACEMENT( uint64_t, playerSteamID, Offsets::LootableCorpse::playerSteamID );
-    WRAP_PLACEMENT( String*, _playerName, Offsets::LootableCorpse::_playerName );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, playerSteamID, Offsets::LootableCorpse::playerSteamID, Decrypts::LootableCorpse::playerSteamID );
+    WRAP_PLACEMENT_HIDDEN_VALUE( String*, _playerName, Offsets::LootableCorpse::_playerName, Decrypts::LootableCorpse::_playerName );
 };
 
 class DroppedItemContainer {
 public:
-    WRAP_PLACEMENT( uint64_t, playerSteamID, Offsets::DroppedItemContainer::playerSteamID );
-    WRAP_PLACEMENT( String*, _playerName, Offsets::DroppedItemContainer::_playerName );
+    WRAP_PLACEMENT_ENCRYPTED( uint64_t, playerSteamID, Offsets::DroppedItemContainer::playerSteamID, Decrypts::DroppedItemContainer::playerSteamID );
+    WRAP_PLACEMENT_HIDDEN_VALUE( String*, _playerName, Offsets::DroppedItemContainer::_playerName, Decrypts::DroppedItemContainer::_playerName );
 };
 
 class World {

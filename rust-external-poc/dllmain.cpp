@@ -5,15 +5,6 @@
 #include "cheat/update/update.h"
 #include "cheat/syncer/syncer.h"
 
-/*
-tSyncer polls Unity's frame counter on a Sleep( 1 ), and since Windows 10 2004
-timer resolution is per process - the system wide value is already 1ms because
-the game raises it, but a process that has not asked gets the default 15.6ms
-granularity. Measured here: Sleep( 1 ) takes a median 15.54ms unraised against
-1.50ms raised, so every frame was being noticed up to two frames late and the
-camera read with it. timeBeginPeriod is the documented door to this, it just
-calls through to here.
-*/
 extern "C" long __stdcall NtSetTimerResolution( unsigned long desired, unsigned char set, unsigned long* current );
 
 constexpr const static unsigned long cTimerResolution = 5000;    // 0.5ms, in 100ns units
@@ -42,14 +33,11 @@ ClassLookup lClasses[] = {
     { nullptr, &TOD_Sky::static_fields, TOD_Sky_Static_TypeDefinitionIndex },
     { nullptr, &ItemIcon::static_fields, ItemIcon_Static_TypeDefinitionIndex },
     { nullptr, &Canvas::static_fields, Canvas_Static_TypeDefinitionIndex },
-    { &Server::klass, &Server::static_fields, ConVar_Server_Static_TypeDefinitionIndex },
-    { nullptr, &Client::static_fields, ConVar_Client_Static_TypeDefinitionIndex },
     { nullptr, &GameManager::static_fields, GameManager_Static_TypeDefinitionIndex },
     { nullptr, &CraftingQueue::static_fields, CraftingQueue_Static_TypeDefinitionIndex },
     { nullptr, &World::static_fields, World_Static_TypeDefinitionIndex },
     { nullptr, &StringPool::static_fields, StringPool_TypeDefinitionIndex },
     { nullptr, &Local::static_fields, Local_Static_TypeDefinitionIndex },
-    { &MainCamera::klass, &MainCamera::static_fields, MainCamera_TypeDefinitionIndex },
     { &BasePlayer::klass, nullptr, BasePlayer_TypeDefinitionIndex },
     { &ScientistNPC::klass, nullptr, ScientistNPC_TypeDefinitionIndex },
     { &ScientistNPC2::klass, nullptr, ScientistNPC2_TypeDefinitionIndex },
@@ -115,6 +103,11 @@ bool PopulateClasses() {
             *( ( uintptr_t* )lookup.mStaticFields ) = static_fields;
         }
     }
+
+    // mainCamera sits in another class's statics
+    MainCamera::static_fields = ( MainCamera::StaticFields* )GetStaticFields( Offsets::MainCamera::mainCamera_TypeInfo );
+    if ( !MainCamera::static_fields ) 
+        return false;
 
     for ( ParentLookup& lookup : lParentedClasses ) {
         Il2CppClass* klass = *lookup.mStart;
@@ -200,7 +193,6 @@ void MainThread() {
     if ( !lPopulatedClasses )
         return;
 
-    // Has to be up before tSyncer, every Sleep( 1 ) in it depends on this
     unsigned long current = 0;
     lRaisedTimerResolution = LI_FN( NtSetTimerResolution )( cTimerResolution, true, &current ) >= 0;
 
